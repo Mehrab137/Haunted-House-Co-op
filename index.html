@@ -1215,8 +1215,20 @@ function finale(spirit, x, y, w, h) {
   });
 }
 
-/* Chapter 2 in plain shapes: the closed door, the crank and its gauge, the pans and the bell. */
-const flame = (x, y, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x, y - 8); g.quadraticCurveTo(x + 6, y - 1, x + 3.4, y + 2.6); g.quadraticCurveTo(x, y + 5, x - 3.4, y + 2.6); g.quadraticCurveTo(x - 6, y - 1, x, y - 8); g.fill(); };
+/* Chapter 2: the closed door, the crank and its gauge, the pans and the bell. Plain shapes stand in for any picture that hasn't loaded. */
+const PARTS = { bell: [0, 0, 207, 393], gauge: [217, 0, 146, 612], flame: [373, 0, 158, 236] };        // on the kitchen-parts sheet: x, y, width, height
+const parts = spirit => pic(spirit ? 'kitchen-parts-spirit' : 'kitchen-parts');
+const dyed = {};                           // the flame is painted white, so it can be dyed any colour
+function dye(c) {
+  const i = parts(false); if (!i) return null;
+  if (!dyed[c]) {
+    const [x, y, w, h] = PARTS.flame, d = dyed[c] = document.createElement('canvas'), q = d.getContext('2d');
+    d.width = w / 2; d.height = h / 2; q.drawImage(i, x, y, w, h, 0, 0, d.width, d.height);
+    q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, d.width, d.height);
+  }
+  return dyed[c];
+}
+const flame = (x, y, c) => { const i = dye(c); if (i) return g.drawImage(i, x - 5.2, y - 10.5, 10.4, 15.5); g.fillStyle = c; g.beginPath(); g.moveTo(x, y - 8); g.quadraticCurveTo(x + 6, y - 1, x + 3.4, y + 2.6); g.quadraticCurveTo(x, y + 5, x - 3.4, y + 2.6); g.quadraticCurveTo(x - 6, y - 1, x, y - 8); g.fill(); };
 function kitchen(spirit) {
   const line = spirit ? '#dee8de' : '#2d1c11', t = performance.now() / 1000, gold = '#d9b36a';
   const [dx, dy, dw, dh] = SHUT[0];
@@ -1226,16 +1238,18 @@ function kitchen(spirit) {
   g.lineWidth = 5; g.strokeStyle = spirit ? '#8fa3a3' : '#3a3a3c'; path([[1766, STOVE.y], [STOVE.x, STOVE.y]]);
   g.save(); g.translate(STOVE.x, STOVE.y); g.rotate(turned); if (!thing('crank', spirit, -13, -13, 50, 27)) { g.lineWidth = 6; path([[0, 0], [24, 0]]); } g.restore();
   // the gauge: steam climbs it, and one, two or three flames mark the heats
-  const gx = 1832, top = 538, tall = 98, yAt = h => top + tall * (1 - h);
-  rect([gx - 8, top - 5, 16, tall + 10], spirit ? '#4d5f67' : '#4a3526'); rect([gx - 5, top, 10, tall], spirit ? '#172126' : '#1c140f');
+  const sheet = parts(spirit), gx = 1832, top = sheet ? 547 : 538, tall = sheet ? 86 : 98, half = sheet ? 7.8 : 5, yAt = h => top + tall * (1 - h);
+  if (!sheet) rect([gx - 8, top - 5, 16, tall + 10], spirit ? '#4d5f67' : '#4a3526');
+  rect([gx - half, top, half * 2, tall], spirit ? '#172126' : '#1c140f');
+  const shake = heat > .93 ? Math.sin(t * 60) * .8 : 0;
+  rect([gx - half + 1 + shake, yAt(heat), half * 2 - 2, tall * heat], stove.lock ? '#a63a22' : '#e8e4d6');
   for (let i = 1; i < 4; i++) {
     const at = markNow() === i;
-    rect([gx - 5, yAt(MARKS[i] + SLACK), 10, tall * SLACK * 2], at ? 'rgba(217,179,106,.5)' : 'rgba(217,179,106,.2)');
-    for (let f = 0; f < i; f++) flame(gx + 18 + f * 11, yAt(MARKS[i]) + 2, at ? '#f0c060' : spirit ? '#8fa3a3' : '#d3a75a');
+    rect([gx - half, yAt(MARKS[i] + SLACK), half * 2, tall * SLACK * 2], at ? 'rgba(217,179,106,.6)' : 'rgba(217,179,106,.3)');
+    for (let f = 0; f < i; f++) flame(gx + (sheet ? 24 : 18) + f * 11, yAt(MARKS[i]) + 2, at ? '#ffc24a' : spirit ? '#8fa3a3' : '#d3a75a');
   }
-  rect([gx - 5, top, 10, 3], '#a63a22');
-  const shake = heat > .93 ? Math.sin(t * 60) : 0;
-  rect([gx - 4 + shake, yAt(heat), 8, tall * heat], stove.lock ? '#a63a22' : '#e8e4d6');
+  rect([gx - half, top, half * 2, 3], '#a63a22');
+  if (sheet) { const k = tall / 412; g.drawImage(sheet, ...PARTS.gauge, gx - 73 * k, top - 100 * k, 146 * k, 612 * k); }
   // the pans
   const pan = rattling(), shine = shining(), all = stove.clatter > 0;
   const art = pic(spirit ? 'kitchen-spirit' : 'kitchen');
@@ -1245,9 +1259,16 @@ function kitchen(spirit) {
     else if (!art) { g.strokeStyle = line; g.lineWidth = 3; g.beginPath(); g.arc(p.x + wob, p.y, p.size, 0, 7); g.stroke(); path([[p.x + wob, p.y - p.size], [p.x, p.y - p.size - 16]]); }
     if (pan === p && !shine) { g.strokeStyle = spirit ? 'rgba(222,232,222,.75)' : 'rgba(255,240,210,.7)'; g.lineWidth = 1.8; for (const d of moving ? [-1, 1] : []) { g.beginPath(); g.arc(p.x, p.y, p.size + 6, d < 0 ? 2.6 : -.5, d < 0 ? 3.7 : .6); g.stroke(); } }
   });
-  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(gx - 13 + i * 13, 652, 4, 0, 7); g.fillStyle = i < S.n ? gold : 'rgba(0,0,0,.5)'; g.fill(); }                    // how many are done
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(gx - 13 + i * 13, sheet ? 662 : 652, 4, 0, 7); g.fillStyle = i < S.n ? gold : 'rgba(0,0,0,.5)'; g.fill(); }                    // how many are done
   // the supper bell, tied up under the ceiling until the pans are done
   const free = S.n > 2, bx = BELL.x + 22, by = free ? 432 : 418, swing = S.n === 4 ? Math.sin(struck * 9) * .6 * Math.max(0, 1 - struck / 3) : free ? Math.sin(t * 2.2) * .12 : 0;
+  if (sheet) {
+    if (free && S.n < 4) { const glow = g.createRadialGradient(bx, 436, 4, bx, 436, 34); glow.addColorStop(0, 'rgba(240,200,110,.5)'); glow.addColorStop(1, 'rgba(240,200,110,0)'); g.fillStyle = glow; g.fillRect(bx - 34, 402, 68, 68); }
+    g.save(); g.beginPath(); g.rect(bx - 60, 400, 120, 90); g.clip();
+    g.translate(bx, 400); g.rotate(swing); if (!free) g.translate(0, -16);
+    g.drawImage(sheet, ...PARTS.bell, -14, 0, 28, 53.2); g.restore();
+    return;
+  }
   g.save(); g.translate(bx, 400); g.rotate(swing); g.translate(0, by - 400);
   g.strokeStyle = spirit ? '#8fa3a3' : '#8a6b4b'; g.lineWidth = 2; path([[0, 400 - by], [0, 0]]);
   g.fillStyle = free ? gold : spirit ? '#5d7078' : '#7d6238'; g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(-8, 14, -14, 20); g.lineTo(14, 20); g.quadraticCurveTo(8, 14, 4, 0); g.fill();
@@ -1291,7 +1312,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = () => { i.ready = true; if (n.startsWith('girl')) showLooks(); };
   i.src = 'art/' + n + '.webp';
