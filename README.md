@@ -2,7 +2,7 @@
 
 A two-player co-op puzzle game. One of you is alive, the other is a ghost, and you need each other to get through the house.
 
-**Play:** https://mehrab137.github.io/haunted-house-co-op/
+**Play:** https://mehrab137.github.io/Haunted-House-Co-op/
 
 Create a room, press **Copy link** and send it to a friend. You can also share one keyboard.
 
