@@ -81,23 +81,40 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"]) .near{opacity:1}
 #opening .rain{position:absolute;inset:-160px 0 0;opacity:0;background:repeating-linear-gradient(98deg,transparent 0 37px,rgba(222,232,222,.13) 37px 38px,transparent 38px 61px,rgba(222,232,222,.08) 61px 62px);-webkit-mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px);mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px)}
 #opening[data-page="0"] .rain{opacity:1}
-#book{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(780px,100%);background:var(--card);color:#5a4a3a;border-radius:4px;box-shadow:0 0 0 7px #4a2c1f,0 18px 40px rgba(0,0,0,.5);font:italic clamp(15px,2.1vw,21px)/1.25 FellItalic,Georgia,serif;text-align:left}
-#opening:not([data-page="2"]):not([data-page="3"]) #book{display:none}
-@keyframes appear{from{opacity:0}}#book{animation:appear .9s}
-#book>div{padding:clamp(12px,2.6vw,26px) clamp(11px,2.6vw,28px);min-width:0}
-#book>div:first-child{background:linear-gradient(90deg,transparent 82%,rgba(90,64,40,.28))}
-#book>div:last-child{background:linear-gradient(270deg,transparent 82%,rgba(90,64,40,.28))}
-#book p{margin:0;padding:0 0 8px;border-bottom:1px solid var(--line)}
-#book p+p{padding-top:clamp(8px,1.7vh,14px)}
-#book small{display:block;text-align:right;font-size:.88em;color:#857259}
-#book .line{height:2.5em;display:flex;align-items:flex-end;padding:0 0 3px;font-size:clamp(21px,3.3vw,34px);line-height:1.05;white-space:nowrap}
+/* the guest book: the cover and one loose page swing open on the spine, and the writing is on the pages underneath.
+   Scenes: 1.5 closed on the table, 1.8 opening and open, 2 signing, 3 signed */
+#book{display:none;position:relative;flex:none;width:min(800px,96%,calc((100vh - var(--bar,50px) - 270px)*1.5));aspect-ratio:1.5;container-type:inline-size;perspective:1700px;color:#4d3d2c;font-family:FellItalic,Georgia,serif;text-align:left}
+#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #book{display:block;animation:lay .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes lay{from{opacity:0;transform:translateY(46px) scale(.94)}}
+.tome{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(14deg) translateX(0) rotateZ(0deg);transition:transform 1.7s cubic-bezier(.5,0,.2,1)}
+[data-page="1.5"] .tome{transform:rotateX(20deg) translateX(-25%) rotateZ(-2deg)}
+.tome::before{content:"";position:absolute;inset:3% -1% -5% 49%;background:rgba(0,0,0,.6);filter:blur(16px);transform:translateZ(-3px);transition:left 1.7s cubic-bezier(.5,0,.2,1)}
+#opening:not([data-page="1.5"]) .tome::before{left:-1%}
+.tome>div{position:absolute;top:0;left:50%;width:50%;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
+.tome svg{position:absolute;inset:0;width:100%;height:100%}
+.tome .flip{transform:scaleX(-1)}
+.leaf{transition:transform 1.7s cubic-bezier(.5,0,.2,1);transform:translateZ(0) rotateY(-180deg)}
+.leaf.first{transition-duration:1.5s;transition-delay:.45s;transform:translateZ(2px) rotateY(-180deg)}
+[data-page="1.5"] .leaf{transform:translateZ(4px) rotateY(0deg)}[data-page="1.5"] .leaf.first{transform:translateZ(2px) rotateY(0deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.gilt{position:absolute;inset:0 0 0 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;font:400 6.4cqw/.95 Fell,Georgia,serif;color:#c79a4c;text-align:center;text-shadow:0 1px 0 #2a0f0c,0 -1px 0 rgba(255,226,160,.25)}
+.gilt i{font:2.3cqw/1 FellItalic,Georgia,serif;color:#a8813f}
+.sheet{position:absolute;inset:3% 8% 9% 9%;display:flex;flex-direction:column;font-size:max(2.75cqw,11.5px);line-height:1.18}
+.back .sheet{inset:3% 9% 9% 8%}
+.sheet p{flex:1;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:.35em;border-bottom:1px solid rgba(120,92,56,.45)}
+.sheet small{align-self:flex-end;font-size:.86em;color:#816a4c}
+.sheet .line{font-size:max(4.5cqw,20px);line-height:1.05;white-space:nowrap}
+.sheet .line span{align-self:flex-start}
+.half{align-items:center;justify-content:center;color:#806a4b;text-align:center}
+@media (max-width:560px){#book{aspect-ratio:1.12;width:min(96%,calc((100vh - var(--bar,50px) - 270px)*1.12))}}
 #ink{color:#1d1712;transition:color 1.4s,text-shadow 1.4s}
 #opening[data-page="3"] #ink{color:#b07a1e;text-shadow:0 0 14px rgba(217,179,106,.9)}
 /* the conversation: older lines slide up and fade under the title */
 #talk{position:relative;flex:1 1 0;min-height:0;width:min(860px,100%);overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
 #talk>div{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:clamp(10px,2.4vh,22px);padding:10px 8px 14px}
-#opening[data-page="2"] #talk,#opening[data-page="3"] #talk{flex:0 0 clamp(104px,24vh,170px);-webkit-mask:none;mask:none}
-#opening[data-page="2"] #talk .past,#opening[data-page="3"] #talk .past{visibility:hidden}
+#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #talk{flex:0 0 clamp(104px,24vh,170px);-webkit-mask:none;mask:none}
+#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #talk .past{visibility:hidden}
 .say{display:flex;align-items:center;gap:clamp(20px,2.6vw,30px);max-width:88%;text-align:left;transition:opacity .5s;transform-origin:0 100%;animation:pop .38s cubic-bezier(.2,1.3,.4,1)}
 .say.right{align-self:flex-end;flex-direction:row-reverse;transform-origin:100% 100%}
 .say.past,.aside.past,.slip.past{opacity:.5}
@@ -115,7 +132,9 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .slip span{display:block;border-bottom:1px solid #b9a988;font:clamp(26px,3.6vw,40px)/1.15 FellItalic,Georgia,serif;color:#1d1712;transition:opacity 2.2s 1s}
 .bubble i{font-style:inherit;opacity:0;animation:word .25s forwards}
 @keyframes pop{from{opacity:0;transform:scale(.8) translateY(14px)}}
-@media (max-height:480px){.say canvas,.say.guest canvas{width:52px}#opening{padding-bottom:6px;gap:6px}#opening[data-page] #talk{flex-basis:84px}#book{width:min(560px,100%);font-size:14px}#book>div{padding:8px 14px}#book>div:first-child p:last-child,#book>div:last-child p:nth-child(2){display:none}#book .line{font-size:23px}.bubble{padding:7px 14px 9px}}
+@media (max-height:480px){.say canvas,.say.guest canvas{width:52px}#opening{padding-bottom:6px;gap:6px}.bubble{padding:7px 14px 9px}}
+/* a phone on its side: the book on the left, the talking on the right */
+@media (max-height:480px) and (min-width:561px){#book{width:min(58%,calc((100vh - var(--bar,50px) - 46px)*1.5));margin:auto auto auto 0}#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #talk{position:absolute;right:10px;bottom:34px;width:40%;height:60%}.say{max-width:100%}}
 @media (prefers-reduced-motion:reduce){.say,.aside,.slip{animation:none}.bubble i{animation:none;opacity:1}}
 #turn{position:relative;margin:0;font-size:16px;color:#d9b36a;min-height:1.5em}
 #chapter{position:relative;margin:0;font:400 clamp(17px,2vw,22px)/1.2 Fell,Georgia,serif;color:#d9b36a}
@@ -292,16 +311,52 @@ form input::placeholder{text-transform:none;color:#86775f}
 <div id="opening" data-page="0">
   <div class="view far"></div><div class="view near"></div><div class="rain"></div>
   <p id="chapter"></p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="hide" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .02  0 0 0 0 .01  1.5 0 0 0 -.5"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="aged" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="5" seed="9"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .35  0 0 0 0 .16  .9 0 0 0 -.4"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <linearGradient id="paper"><stop offset="0" stop-color="#7d6845"/><stop offset=".035" stop-color="#ab976f"/><stop offset=".13" stop-color="#dccda9"/><stop offset=".34" stop-color="#efe5cb"/><stop offset=".7" stop-color="#ebdfc2"/><stop offset="1" stop-color="#d3c197"/></linearGradient>
+      <radialGradient id="burnt" cx=".45" cy=".5" r=".75"><stop offset=".62" stop-color="#8a6a3a" stop-opacity="0"/><stop offset="1" stop-color="#7a5628" stop-opacity=".5"/></radialGradient>
+      <radialGradient id="leather" cx=".55" cy=".4" r=".8"><stop offset="0" stop-color="#74342a"/><stop offset="1" stop-color="#3d1814"/></radialGradient>
+      <symbol id="board" viewBox="0 0 400 520" preserveAspectRatio="none"><path d="M0 5H386Q398 5 398 17V503Q398 515 386 515H0Z" fill="url(#leather)" stroke="#1b0b08" stroke-width="3"/><path d="M0 5H386Q398 5 398 17V503Q398 515 386 515H0Z" filter="url(#hide)"/></symbol>
+      <symbol id="leafage" viewBox="0 0 400 520" preserveAspectRatio="none">
+        <g stroke="#7d6843" stroke-width=".8"><path d="M0 38C50 14 200 16 388 26V503C200 493 50 491 0 512Z" fill="#c4b189"/><path d="M0 36C50 12 200 14 385 24V500C200 490 50 488 0 510Z" fill="#e0d2ae"/><path d="M0 34C50 10 200 12 382 22V497C200 487 50 485 0 507Z" fill="#c9b78f"/><path d="M0 32C50 8 200 10 379 20V494C200 484 50 482 0 504Z" fill="#e4d7b5"/><path d="M0 30C50 6 200 8 376 18V491C200 481 50 479 0 501Z" fill="#cdbb94"/></g>
+        <g id="top"><path d="M0 28C50 4 200 6 373 16C376 120 370 260 374 330C376 400 371 450 373 488C200 478 50 476 0 498Z" fill="url(#paper)" stroke="#6d5836" stroke-width="1.2"/><path d="M0 28C50 4 200 6 373 16V488C200 478 50 476 0 498Z" filter="url(#aged)"/><path d="M0 28C50 4 200 6 373 16V488C200 478 50 476 0 498Z" fill="url(#burnt)"/></g>
+      </symbol>
+      <symbol id="loose" viewBox="0 0 400 520" preserveAspectRatio="none"><use href="#top"/></symbol>
+      <symbol id="cover" viewBox="0 0 400 520" preserveAspectRatio="none">
+        <use href="#board" width="400" height="520"/><path d="M0 5H30V515H0Z" fill="rgba(0,0,0,.28)"/><path d="M31 6V514" stroke="#1b0b08" stroke-width="3"/><path d="M35 6V514" stroke="rgba(255,190,150,.16)" stroke-width="2"/>
+        <g fill="none" stroke="#b98b41"><rect x="58" y="34" width="314" height="452" stroke-width="3.5"/><rect x="68" y="44" width="294" height="432" stroke-width="1.2"/></g>
+        <g fill="none" stroke="#b98b41" stroke-width="2"><path id="curl" d="M76 100C76 70 92 54 124 54M84 96C96 92 106 82 106 66M84 62C94 62 100 68 100 78C100 84 90 84 90 77"/><use href="#curl" transform="matrix(-1 0 0 1 430 0)"/><use href="#curl" transform="matrix(1 0 0 -1 0 520)"/><use href="#curl" transform="matrix(-1 0 0 -1 430 520)"/><path d="M150 172H280M150 352H280" /><path d="M215 160L223 172L215 184L207 172ZM215 340L223 352L215 364L207 352Z" fill="#b98b41"/></g>
+        <g fill="#8d7340" stroke="#2a1c0c" stroke-width="2"><path d="M398 5V52L350 5ZM398 515V468L350 515Z"/></g>
+        <path d="M0 5H398V515H0Z" fill="#cbbd9c" opacity=".1"/>
+      </symbol>
+    </defs>
+  </svg>
   <div id="book">
-    <div>
-      <p>Welcome. Stay as long as you like.<small>Grandmother</small></p>
-      <p>Supper at midnight, SHARP!<small>Cook</small></p>
-      <p>Kindly do not run on the landing.<small>The gentleman upstairs</small></p>
-    </div>
-    <div>
-      <p>I can't stay long. My coach is at midnight.<small>The sailor</small></p>
-      <p>Just one more dance!<small>The bride and groom</small></p>
-      <p class="line"><span id="ink"></span></p>
+    <div class="tome">
+      <div>
+        <svg><use href="#board"/></svg><svg><use href="#leafage"/></svg>
+        <div class="sheet">
+          <p>I can't stay long. My coach is at midnight.<small>The sailor</small></p>
+          <p>Just one more dance!<small>The bride and groom</small></p>
+          <p class="line"><span id="ink"></span></p>
+        </div>
+      </div>
+      <div class="leaf first">
+        <div class="face"><svg><use href="#loose"/></svg><div class="sheet half">Guests of the house</div></div>
+        <div class="face back"><svg class="flip"><use href="#leafage"/></svg>
+          <div class="sheet">
+            <p>Welcome. Stay as long as you like.<small>Grandmother</small></p>
+            <p>Supper at midnight, SHARP!<small>Cook</small></p>
+            <p>Kindly do not run on the landing.<small>The gentleman upstairs</small></p>
+          </div>
+        </div>
+      </div>
+      <div class="leaf">
+        <div class="face"><svg><use href="#cover"/></svg><div class="gilt">Guest<br>Book<i>all are welcome</i></div></div>
+        <div class="face back"><svg class="flip"><use href="#board"/></svg></div>
+      </div>
     </div>
   </div>
   <div id="talk" role="log"><div></div></div>
@@ -679,7 +734,7 @@ function easeStudy(dt) {                   // the look of it, and on the ghost's
 
 /* ---------- the opening ----------
    A conversation, one line at a time. Each moves on by itself, or either player can skip ahead, but only the ghost player can sign the book.
-   Each entry is: the scene (0 the hill, 1 the hall, 2 signing the book, 3 signed, 5 this chapter's room), who speaks, what they say, and their expression.
+   Each entry is: the scene (0 the hill, 1 the hall, 1.5 the closed book, 1.8 it opens, 2 signing it, 3 signed, 5 this chapter's room), who speaks, what they say, and their expression.
    Who: 'human', 'ghost', a name from FACES, 'page' for the ghost's name in the guest book (then how strong the ink is), or nothing for the storyteller.
    Expressions are poses on the character sheets. Human: 0 plain, 3 startled, 5 worried. Ghost: 0 surprised, 2 straining, 3 happy. */
 const TALES = { 1: [
@@ -687,8 +742,11 @@ const TALES = { 1: [
   [0, 'human', 'There! A house on the hill. Run!', 3],
   [0, 'ghost', 'It looks empty. Perfect.', 0],
   [1, 'human', 'Hello? The door was open.', 0],
-  [1, 'ghost', 'Can you hear music? And look, somebody left a guest book.', 0],
-  [1, 'human', "It's covered in dust. I don't think we should touch it.", 5],
+  [1, 'ghost', 'Can you hear music?', 0],
+  [1.5, 'ghost', 'Look! Somebody left a guest book.', 0],
+  [1.5, 'human', "It's covered in dust. I don't think we should touch it.", 5],
+  [1.8, '', 'The cover creaks open.'],
+  [1.8, 'human', '"Supper at midnight, SHARP!" Who are all these people?', 5],
   [2, 'ghost', "I'm signing it. Just for fun.", 0],
   [3, '', 'The ink shines, and the music gets louder.'],
   [3, 'human', "Um. Your feet aren't touching the floor.", 3],
@@ -1454,7 +1512,7 @@ function size() {
   const d = Math.min(devicePixelRatio || 1, 2);
   vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
   lowGap = $('pads').hidden ? 0 : 84;
-  $('speaker').style.bottom = lowGap + 'px'; $('opening').style.paddingTop = topGap + 14 + 'px';
+  $('speaker').style.bottom = lowGap + 'px'; $('opening').style.paddingTop = topGap + 14 + 'px'; $('opening').style.setProperty('--bar', topGap + 'px');
   halves().forEach(([r, x, y, w, h]) => {
     Object.assign($('tag' + r).style, { left: x + 8 + 'px', top: y + 8 + 'px', maxWidth: w - 16 + 'px' });
     Object.assign($('line' + r).style, { left: x + 'px', top: y + h - strip(w) + 'px', width: w + 'px', height: strip(w) + 'px' });
@@ -2103,6 +2161,7 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.marks !== was.marks) hit('chalk', gh);
   if (now.open !== was.open) { hit('bolt', BOLT); if (now.open) hit('door', BOLT); }
   if (now.page === 1 && was.page === 0) hit('door');
+  if (now.page === 1.8 && was.page === 1.5) { hit('rung'); hit('whoosh'); }                                             // the cover creaks, the pages turn
   if (now.page === 3 && was.page === 2) hit('whoosh');
   if (now.page === 2 && now.ink > was.ink) hit('chalk');                                                              // the pen scratching
   if (now.snapped && !was.snapped) { if (ringing) ringing.stop(); ringing = null; hit('snap'); hit('bolt'); hit('land'); }     // the chimes are cut short
