@@ -1056,7 +1056,10 @@ function roomOf(role) {                    // a little stickiness at each edge, 
 }
 function half(role, x, y, w, h, dt) {
   const p = P[role], spirit = role === 'ghost', room = roomOf(role), c = cams[role], tall = h - strip(w);
-  const z = clamp(w / ROOM.w, tall / ROOM.h, tall / 230), sw = w / z, sh = tall / z;           // as big as it goes with the room filling the height
+  const wide = room.pic === 'landing' && !S.f ? .7 : 1;                                        // step back for the rotten floor, to see more boards and the drop below
+  c.wide = c.wide === undefined ? wide : c.wide + (wide - c.wide) * (1 - Math.exp(-dt * 3.5));
+  const near = clamp(w / ROOM.w, tall / ROOM.h, tall / 230), z = Math.max(near * c.wide, Math.min(near, w / ROOM.w)), sw = w / z, sh = tall / z;   // as big as it goes with the room filling the height
+  const deep = Math.max(ROOM.h, Math.min(sh, 780 - c.y || ROOM.h));
   const tx = room.x - 15, ty = room.y - 10, first = c.x === undefined || Math.hypot(tx - c.x, ty - c.y) > 900;
   const e = first ? 1 : 1 - Math.exp(-dt * 7);
   if (first) { c.x = tx; c.y = ty; c.look = 0; }
@@ -1070,8 +1073,8 @@ function half(role, x, y, w, h, dt) {
   rect([x, y, w, h], spirit ? '#11191d' : '#17120e');
   g.save(); g.beginPath(); g.rect(x, y, w, tall); g.clip();
   g.translate(x, y); g.scale(z, z); g.translate(-seen.x + shudder(), -seen.y + shudder(1));
-  g.beginPath(); g.rect(c.x, c.y, ROOM.w, ROOM.h); g.clip();                                   // nothing outside the window shows
-  (spirit ? spiritHouse : aliveHouse)(c.x, c.y, ROOM.w, ROOM.h);
+  g.beginPath(); g.rect(c.x, c.y, ROOM.w, deep); g.clip();                                   // nothing outside the window shows
+  (spirit ? spiritHouse : aliveHouse)(c.x, c.y, ROOM.w, deep);
   const gone = r => mode === 'online' && net && r === net.other && !net.friend;
   drawGhost(P.ghost, spirit, gone('ghost')); drawAlive(P.alive, spirit, gone('alive'));
   if (playing() && S.s < 3 && (mode === 'local' || net.role === role)) prompt(role);
