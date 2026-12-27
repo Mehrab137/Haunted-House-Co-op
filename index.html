@@ -41,7 +41,19 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @media (prefers-reduced-motion:reduce){#speaker{transform:none}#speaker i{animation:none;opacity:1}}
 .field{display:block;flex:1;min-width:0;font-size:15px;color:var(--soft)}
 .field input{display:block;width:100%;margin-top:3px;font-size:17px;color:var(--ink);border:1px solid var(--ink);background:#f6efdf;border-radius:3px;padding:8px 11px;user-select:text;-webkit-user-select:text}
-#win{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(21,18,15,.55)}
+/* the end of a chapter: the dark closes in like a lamp being turned down, then a page from the guest book comes up */
+@property --iris{syntax:"<percentage>";inherits:true;initial-value:0%}
+#win{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle farthest-corner at 50% 46%,transparent calc(var(--iris) - 34%),rgba(12,9,7,.86) calc(var(--iris) - 8%),#0c0907 var(--iris));transition:opacity .9s,display .9s allow-discrete;animation:close 2.6s cubic-bezier(.45,0,.35,1) backwards}
+#win[hidden]{opacity:0;pointer-events:none}
+@keyframes close{from{--iris:134%}}
+#win .card{position:relative;margin:auto;width:min(470px,100%);padding:22px 34px 26px;background:radial-gradient(circle at 50% 40%,transparent 55%,rgba(122,86,40,.34)),#ebdfc4;box-shadow:0 0 90px rgba(224,162,74,.2),0 18px 50px #000;animation:lay 1.1s 2.1s cubic-bezier(.2,.8,.3,1) backwards}
+#win canvas{position:static;display:block;height:auto;width:clamp(70px,13vh,112px);aspect-ratio:5/6;margin:4px auto 16px;border-radius:50%;border:4px solid #c79a4c;box-shadow:0 0 0 6px #5b3a22,0 0 0 8px #1c120b,0 8px 18px rgba(0,0,0,.4)}
+#win h1{font:400 clamp(26px,4vw,34px)/1.1 Fell,Georgia,serif}
+#win .name{margin:0 auto 18px;width:min(270px,80%);border-bottom:1px solid #a89069;font:clamp(27px,4vw,36px)/1.2 FellItalic,Georgia,serif;color:#1d1712}
+#win .name span{display:block;opacity:var(--to);animation:fade 2.6s 3.4s ease-in-out backwards}
+@keyframes fade{from{opacity:var(--from)}}
+@media (max-height:480px){#win .card{width:min(600px,100%);padding:10px 24px 14px}#win canvas{display:none}#win .card p{margin-bottom:8px;font-size:14px}#win .card .name{font-size:25px}}
+@media (prefers-reduced-motion:reduce){#win,#win .card,#win .name span{animation:none}}
 /* landing page */
 #menu{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;background:#1b1f1f;color:#efe6d0}
 #bg,#bg svg{position:absolute;inset:0;width:100%;height:100%}
@@ -76,28 +88,77 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #opening .view{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity 1s}
 #opening .far{background-image:url(art/menu.webp);background-position:72% 50%}
 #opening .near{background-image:linear-gradient(rgba(21,18,15,.55),rgba(21,18,15,.78)),url(art/hall.webp);background-position:0 0,58% 50%}
-#opening[data-ch="2"] .near{background-image:linear-gradient(rgba(21,18,15,.5),rgba(21,18,15,.78)),url(art/kitchen.webp);background-position:0 0,20% 50%}
-#opening[data-ch="3"] .near{background-image:linear-gradient(rgba(21,18,15,.5),rgba(21,18,15,.78)),url(art/study.webp);background-position:0 0,16% 50%}
-#opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"]) .near{opacity:1}
+/* Chapters 2 on: the title in the dark, then a little gold light flies in, finds the pale patch on the wall, and lights the room.
+   showOpening works out where that patch is on this screen: --px, --py. --k is how many pixels make one unit of the house, --ox how far the room is slid along */
+@property --lit{syntax:"<percentage>";inherits:true;initial-value:0%}
+#opening .stage{position:absolute;inset:var(--bar,50px) 0 0;overflow:hidden;opacity:0;transform-origin:var(--px) var(--py);transition:--lit 3s .7s cubic-bezier(.2,.6,.3,1),opacity .9s .35s}
+#opening:not([data-ch="1"])[data-page="5"] .stage{opacity:1;--lit:100%}
+#opening:not([data-ch="1"]) .near{display:none}
+.stage>div{position:absolute;inset:0;background-size:calc(var(--k)*800px) auto;background-position:var(--ox) 0;background-repeat:no-repeat}
+[data-ch="2"] .room1{background-image:url(art/kitchen.webp)}[data-ch="2"] .room2{background-image:url(art/kitchen-spirit.webp)}
+[data-ch="3"] .room1{background-image:url(art/study.webp)}[data-ch="3"] .room2{background-image:url(art/study-spirit.webp)}
+[data-ch="4"] .room1{background-image:url(art/landing.webp)}[data-ch="4"] .room2{background-image:url(art/landing-spirit.webp)}
+.stage .room2{opacity:0;filter:sepia(.55) brightness(.95);transition:opacity 2s;-webkit-mask:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--k)*56px),transparent calc(var(--k)*104px));mask:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--k)*56px),transparent calc(var(--k)*104px))}
+#opening.met .room2{opacity:1}
+.stage .gloom{background:linear-gradient(transparent 45%,rgba(12,9,7,.55)),radial-gradient(circle at var(--px) var(--py),transparent calc(var(--lit)*.12),rgba(12,9,7,.42) calc(var(--lit)*.5),rgba(12,9,7,.74) calc(var(--lit)*1.02))}
+.stage .shine{background:radial-gradient(circle at var(--px) var(--py),rgba(255,190,104,.27),rgba(240,160,70,.15) calc(var(--k)*90px),transparent calc(var(--k)*230px));mix-blend-mode:screen}
+.stage>.motes{inset:-300px 0 0;background-size:300px 300px;background-position:0 0;background-repeat:repeat;opacity:.6}
+#wisp{position:absolute;left:0;top:var(--bar,50px);width:0;height:0;opacity:0}
+#wisp::before,#wisp::after{content:"";position:absolute;border-radius:50%;inset:-90px;background:radial-gradient(circle,rgba(255,226,160,.55),rgba(240,180,90,.18) 38%,transparent 68%)}
+#wisp::after{inset:-9px;background:radial-gradient(circle,#fffbe8 22%,rgba(255,232,170,.85) 45%,transparent 72%)}
+@keyframes stray{0%{opacity:0;transform:translate(-6vw,86vh)}12%{opacity:1}35%{transform:translate(24vw,58vh)}60%{transform:translate(66vw,68vh)}82%{transform:translate(61vw,30vh)}100%{opacity:1;transform:translate(50vw,24vh)}}
+@keyframes land{0%{opacity:1;transform:translate(50vw,24vh)}55%{opacity:1;transform:translate(calc(var(--px)*.55 + 30vw),calc(var(--py) + 14vh))}85%{opacity:1;transform:translate(var(--px),var(--py))}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(3)}}
+#name{position:absolute;left:0;right:0;top:50%;translate:0 -46%;padding:0 20px;opacity:0;transition:opacity .7s;font:400 clamp(38px,7.4vw,104px)/1.02 Fell,Georgia,serif;color:#efd9a6;text-shadow:0 0 46px rgba(224,162,74,.5);text-wrap:balance;pointer-events:none}
+#name small{display:block;margin-bottom:.35em;font:clamp(20px,2.6vw,34px)/1.2 FellItalic,Georgia,serif;color:#c79a4c}
+#name svg{display:block;width:min(340px,60vw);margin:.28em auto 0;overflow:visible;fill:none;stroke:#c79a4c;stroke-width:1.6}
+#opening[data-page="4"] #name{opacity:1}#opening[data-page="4"] .view{transition:none}
+#opening[data-page="4"] :is(#chapter,#turn){opacity:0}#chapter,#turn{transition:opacity .8s}
+@keyframes loom{from{opacity:0;filter:blur(9px);letter-spacing:.09em}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@media (prefers-reduced-motion:no-preference){
+#opening[data-page="4"] #name>*{animation:loom 1.7s .5s cubic-bezier(.2,.7,.3,1) backwards}#opening[data-page="4"] #name b{animation-delay:1.1s}
+#opening[data-page="4"] #name path{stroke-dasharray:1;animation:draw 1.4s 1.8s ease-out backwards}
+#opening[data-page="4"] #wisp{animation:stray 4.2s cubic-bezier(.4,.1,.4,1) forwards}
+#opening:not([data-ch="1"])[data-page="5"] #wisp{animation:land 1.9s cubic-bezier(.45,0,.4,1) forwards}
+#opening[data-page="5"] .stage{animation:lean 26s 1s ease-out both}.stage .shine{animation:lamp 5s infinite}}
+@keyframes lean{to{transform:scale(1.07)}}
+#opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"],[data-page="4"]) .near{opacity:1}
 #opening .rain{position:absolute;inset:-160px 0 0;opacity:0;background:repeating-linear-gradient(98deg,transparent 0 37px,rgba(222,232,222,.13) 37px 38px,transparent 38px 61px,rgba(222,232,222,.08) 61px 62px);-webkit-mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px);mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px)}
 #opening[data-page="0"] .rain{opacity:1}
-#book{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(780px,100%);background:var(--card);color:#5a4a3a;border-radius:4px;box-shadow:0 0 0 7px #4a2c1f,0 18px 40px rgba(0,0,0,.5);font:italic clamp(15px,2.1vw,21px)/1.25 FellItalic,Georgia,serif;text-align:left}
-#opening:not([data-page="2"]):not([data-page="3"]) #book{display:none}
-@keyframes appear{from{opacity:0}}#book{animation:appear .9s}
-#book>div{padding:clamp(12px,2.6vw,26px) clamp(11px,2.6vw,28px);min-width:0}
-#book>div:first-child{background:linear-gradient(90deg,transparent 82%,rgba(90,64,40,.28))}
-#book>div:last-child{background:linear-gradient(270deg,transparent 82%,rgba(90,64,40,.28))}
-#book p{margin:0;padding:0 0 8px;border-bottom:1px solid var(--line)}
-#book p+p{padding-top:clamp(8px,1.7vh,14px)}
-#book small{display:block;text-align:right;font-size:.88em;color:#857259}
-#book .line{height:2.5em;display:flex;align-items:flex-end;padding:0 0 3px;font-size:clamp(21px,3.3vw,34px);line-height:1.05;white-space:nowrap}
+/* the guest book: the cover and one loose page swing open on the spine, and the writing is on the pages underneath.
+   Scenes: 1.5 closed on the table, 1.8 opening and open, 2 signing, 3 signed */
+#book{display:none;position:relative;flex:none;width:min(800px,96%,calc((100vh - var(--bar,50px) - 270px)*1.5));aspect-ratio:1.5;container-type:inline-size;perspective:1700px;color:#4d3d2c;font-family:FellItalic,Georgia,serif;text-align:left}
+#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #book{display:block;animation:lay .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes lay{from{opacity:0;transform:translateY(46px) scale(.94)}}
+.tome{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(14deg) translateX(0) rotateZ(0deg);transition:transform 1.7s cubic-bezier(.5,0,.2,1)}
+[data-page="1.5"] .tome{transform:rotateX(20deg) translateX(-25%) rotateZ(-2deg)}
+.tome::before{content:"";position:absolute;inset:3% -1% -5% 49%;background:rgba(0,0,0,.6);filter:blur(16px);transform:translateZ(-3px);transition:left 1.7s cubic-bezier(.5,0,.2,1)}
+#opening:not([data-page="1.5"]) .tome::before{left:-1%}
+.tome>div{position:absolute;top:0;left:50%;width:50%;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
+.tome svg{position:absolute;inset:0;width:100%;height:100%}
+.tome .flip{transform:scaleX(-1)}
+.leaf{transition:transform 1.7s cubic-bezier(.5,0,.2,1);transform:translateZ(0) rotateY(-180deg)}
+.leaf.first{transition-duration:1.5s;transition-delay:.45s;transform:translateZ(2px) rotateY(-180deg)}
+[data-page="1.5"] .leaf{transform:translateZ(4px) rotateY(0deg)}[data-page="1.5"] .leaf.first{transform:translateZ(2px) rotateY(0deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.gilt{position:absolute;inset:0 0 0 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;font:400 6.4cqw/.95 Fell,Georgia,serif;color:#c79a4c;text-align:center;text-shadow:0 1px 0 #2a0f0c,0 -1px 0 rgba(255,226,160,.25)}
+.gilt i{font:2.3cqw/1 FellItalic,Georgia,serif;color:#a8813f}
+.sheet{position:absolute;inset:3% 8% 9% 9%;display:flex;flex-direction:column;font-size:max(2.75cqw,11.5px);line-height:1.18}
+.back .sheet{inset:3% 9% 9% 8%}
+.sheet p{flex:1;margin:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:.35em;border-bottom:1px solid rgba(120,92,56,.45)}
+.sheet small{align-self:flex-end;font-size:.86em;color:#816a4c}
+.sheet .line{font-size:max(4.5cqw,20px);line-height:1.05;white-space:nowrap}
+.sheet .line span{align-self:flex-start}
+.half{align-items:center;justify-content:center;color:#806a4b;text-align:center}
+@media (max-width:560px){#book{aspect-ratio:1.12;width:min(96%,calc((100vh - var(--bar,50px) - 270px)*1.12))}}
 #ink{color:#1d1712;transition:color 1.4s,text-shadow 1.4s}
 #opening[data-page="3"] #ink{color:#b07a1e;text-shadow:0 0 14px rgba(217,179,106,.9)}
 /* the conversation: older lines slide up and fade under the title */
 #talk{position:relative;flex:1 1 0;min-height:0;width:min(860px,100%);overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
 #talk>div{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:clamp(10px,2.4vh,22px);padding:10px 8px 14px}
-#opening[data-page="2"] #talk,#opening[data-page="3"] #talk{flex:0 0 clamp(104px,24vh,170px);-webkit-mask:none;mask:none}
-#opening[data-page="2"] #talk .past,#opening[data-page="3"] #talk .past{visibility:hidden}
+#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #talk{flex:0 0 clamp(104px,24vh,170px);-webkit-mask:none;mask:none}
+#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #talk .past{visibility:hidden}
 .say{display:flex;align-items:center;gap:clamp(20px,2.6vw,30px);max-width:88%;text-align:left;transition:opacity .5s;transform-origin:0 100%;animation:pop .38s cubic-bezier(.2,1.3,.4,1)}
 .say.right{align-self:flex-end;flex-direction:row-reverse;transform-origin:100% 100%}
 .say.past,.aside.past,.slip.past{opacity:.5}
@@ -115,7 +176,9 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .slip span{display:block;border-bottom:1px solid #b9a988;font:clamp(26px,3.6vw,40px)/1.15 FellItalic,Georgia,serif;color:#1d1712;transition:opacity 2.2s 1s}
 .bubble i{font-style:inherit;opacity:0;animation:word .25s forwards}
 @keyframes pop{from{opacity:0;transform:scale(.8) translateY(14px)}}
-@media (max-height:480px){.say canvas,.say.guest canvas{width:52px}#opening{padding-bottom:6px;gap:6px}#opening[data-page] #talk{flex-basis:84px}#book{width:min(560px,100%);font-size:14px}#book>div{padding:8px 14px}#book>div:first-child p:last-child,#book>div:last-child p:nth-child(2){display:none}#book .line{font-size:23px}.bubble{padding:7px 14px 9px}}
+@media (max-height:480px){.say canvas,.say.guest canvas{width:52px}#opening{padding-bottom:6px;gap:6px}.bubble{padding:7px 14px 9px}}
+/* a phone on its side: the book on the left, the talking on the right */
+@media (max-height:480px) and (min-width:561px){#book{width:min(58%,calc((100vh - var(--bar,50px) - 46px)*1.5));margin:auto auto auto 0}#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #talk{position:absolute;right:10px;bottom:34px;width:40%;height:60%}.say{max-width:100%}}
 @media (prefers-reduced-motion:reduce){.say,.aside,.slip{animation:none}.bubble i{animation:none;opacity:1}}
 #turn{position:relative;margin:0;font-size:16px;color:#d9b36a;min-height:1.5em}
 #chapter{position:relative;margin:0;font:400 clamp(17px,2vw,22px)/1.2 Fell,Georgia,serif;color:#d9b36a}
@@ -291,17 +354,56 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div id="opening" data-page="0">
   <div class="view far"></div><div class="view near"></div><div class="rain"></div>
+  <div class="stage"><div class="room1"></div><div class="room2"></div><div class="gloom"></div><div class="shine"></div><div class="motes"></div></div>
+  <div id="wisp"></div>
+  <div id="name" aria-hidden="true"><small></small><b style="display:block;font-weight:400"></b><svg viewBox="0 0 340 20"><path pathLength="1" d="M170 10C150-6 138 22 120 10S60 8 0 10"/><path pathLength="1" d="M170 10C190-6 202 22 220 10S280 8 340 10"/></svg></div>
   <p id="chapter"></p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="hide" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .02  0 0 0 0 .01  1.5 0 0 0 -.5"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="aged" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="5" seed="9"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .35  0 0 0 0 .16  .9 0 0 0 -.4"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <linearGradient id="paper"><stop offset="0" stop-color="#7d6845"/><stop offset=".035" stop-color="#ab976f"/><stop offset=".13" stop-color="#dccda9"/><stop offset=".34" stop-color="#efe5cb"/><stop offset=".7" stop-color="#ebdfc2"/><stop offset="1" stop-color="#d3c197"/></linearGradient>
+      <radialGradient id="burnt" cx=".45" cy=".5" r=".75"><stop offset=".62" stop-color="#8a6a3a" stop-opacity="0"/><stop offset="1" stop-color="#7a5628" stop-opacity=".5"/></radialGradient>
+      <radialGradient id="leather" cx=".55" cy=".4" r=".8"><stop offset="0" stop-color="#74342a"/><stop offset="1" stop-color="#3d1814"/></radialGradient>
+      <symbol id="board" viewBox="0 0 400 520" preserveAspectRatio="none"><path d="M0 5H386Q398 5 398 17V503Q398 515 386 515H0Z" fill="url(#leather)" stroke="#1b0b08" stroke-width="3"/><path d="M0 5H386Q398 5 398 17V503Q398 515 386 515H0Z" filter="url(#hide)"/></symbol>
+      <symbol id="leafage" viewBox="0 0 400 520" preserveAspectRatio="none">
+        <g stroke="#7d6843" stroke-width=".8"><path d="M0 38C50 14 200 16 388 26V503C200 493 50 491 0 512Z" fill="#c4b189"/><path d="M0 36C50 12 200 14 385 24V500C200 490 50 488 0 510Z" fill="#e0d2ae"/><path d="M0 34C50 10 200 12 382 22V497C200 487 50 485 0 507Z" fill="#c9b78f"/><path d="M0 32C50 8 200 10 379 20V494C200 484 50 482 0 504Z" fill="#e4d7b5"/><path d="M0 30C50 6 200 8 376 18V491C200 481 50 479 0 501Z" fill="#cdbb94"/></g>
+        <g id="top"><path d="M0 28C50 4 200 6 373 16C376 120 370 260 374 330C376 400 371 450 373 488C200 478 50 476 0 498Z" fill="url(#paper)" stroke="#6d5836" stroke-width="1.2"/><path d="M0 28C50 4 200 6 373 16V488C200 478 50 476 0 498Z" filter="url(#aged)"/><path d="M0 28C50 4 200 6 373 16V488C200 478 50 476 0 498Z" fill="url(#burnt)"/></g>
+      </symbol>
+      <symbol id="loose" viewBox="0 0 400 520" preserveAspectRatio="none"><use href="#top"/></symbol>
+      <symbol id="cover" viewBox="0 0 400 520" preserveAspectRatio="none">
+        <use href="#board" width="400" height="520"/><path d="M0 5H30V515H0Z" fill="rgba(0,0,0,.28)"/><path d="M31 6V514" stroke="#1b0b08" stroke-width="3"/><path d="M35 6V514" stroke="rgba(255,190,150,.16)" stroke-width="2"/>
+        <g fill="none" stroke="#b98b41"><rect x="58" y="34" width="314" height="452" stroke-width="3.5"/><rect x="68" y="44" width="294" height="432" stroke-width="1.2"/></g>
+        <g fill="none" stroke="#b98b41" stroke-width="2"><path id="curl" d="M76 100C76 70 92 54 124 54M84 96C96 92 106 82 106 66M84 62C94 62 100 68 100 78C100 84 90 84 90 77"/><use href="#curl" transform="matrix(-1 0 0 1 430 0)"/><use href="#curl" transform="matrix(1 0 0 -1 0 520)"/><use href="#curl" transform="matrix(-1 0 0 -1 430 520)"/><path d="M150 172H280M150 352H280" /><path d="M215 160L223 172L215 184L207 172ZM215 340L223 352L215 364L207 352Z" fill="#b98b41"/></g>
+        <g fill="#8d7340" stroke="#2a1c0c" stroke-width="2"><path d="M398 5V52L350 5ZM398 515V468L350 515Z"/></g>
+        <path d="M0 5H398V515H0Z" fill="#cbbd9c" opacity=".1"/>
+      </symbol>
+    </defs>
+  </svg>
   <div id="book">
-    <div>
-      <p>Welcome. Stay as long as you like.<small>Grandmother</small></p>
-      <p>Supper at midnight, SHARP!<small>Cook</small></p>
-      <p>Kindly do not run on the landing.<small>The gentleman upstairs</small></p>
-    </div>
-    <div>
-      <p>I can't stay long. My coach is at midnight.<small>The sailor</small></p>
-      <p>Just one more dance!<small>The bride and groom</small></p>
-      <p class="line"><span id="ink"></span></p>
+    <div class="tome">
+      <div>
+        <svg><use href="#board"/></svg><svg><use href="#leafage"/></svg>
+        <div class="sheet">
+          <p>I can't stay long. My coach is at midnight.<small>The sailor</small></p>
+          <p>Just one more dance!<small>The bride and groom</small></p>
+          <p class="line"><span id="ink"></span></p>
+        </div>
+      </div>
+      <div class="leaf first">
+        <div class="face"><svg><use href="#loose"/></svg><div class="sheet half">Guests of the house</div></div>
+        <div class="face back"><svg class="flip"><use href="#leafage"/></svg>
+          <div class="sheet">
+            <p>Welcome. Stay as long as you like.<small>Grandmother</small></p>
+            <p>Supper at midnight, SHARP!<small>Cook</small></p>
+            <p>Kindly do not run on the landing.<small>The gentleman upstairs</small></p>
+          </div>
+        </div>
+      </div>
+      <div class="leaf">
+        <div class="face"><svg><use href="#cover"/></svg><div class="gilt">Guest<br>Book<i>all are welcome</i></div></div>
+        <div class="face back"><svg class="flip"><use href="#board"/></svg></div>
+      </div>
     </div>
   </div>
   <div id="talk" role="log"><div></div></div>
@@ -438,8 +540,10 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div id="win" hidden>
   <div class="card">
+    <canvas id="winFace" width="250" height="300" aria-hidden="true"></canvas>
     <h1 id="winTitle"></h1>
     <p id="winText"></p>
+    <p class="name"><span id="winName"></span></p>
     <button id="next" class="main" type="button">Go on to Chapter 2</button>
     <button id="again" type="button"></button>
     <button id="swap" type="button">Back to the room</button>
@@ -476,15 +580,16 @@ const solids = [                           // x, y, width, height
   [785, 60, 30, 145], [1585, 60, 30, 145], // walls above the upstairs doorways
   [1585, 400, 30, 145]                     // wall above the downstairs doorway
 ];
-const SHUT = { 1: [], 2: [[1585, 545, 30, 155], [2070, UP, 60, 40]], 3: [[1585, 205, 30, 155], [2070, UP, 60, 40]] };   // from Chapter 2 on, the room's door and the hatch are closed
+const SHUT = { 1: [], 2: [[1585, 545, 30, 155], [2070, UP, 60, 40]], 3: [[1585, 205, 30, 155], [2070, UP, 60, 40]], 4: [[785, 205, 30, 155], [1585, 205, 30, 155]] };   // from Chapter 2 on, the room's door and the hatch are closed
 const crack = [785, 400, 30, 190];         // above the bolted door: solid for the alive player, open for the ghost
 const door = [785, 590, 30, 110];
 const BOARD = 70, BOARDS = 9, boardAt = i => [885 + i * BOARD, UP, BOARD, 40];
 const boardUnder = x => { const i = Math.floor((x - 885) / BOARD); return i >= 0 && i < BOARDS ? i : -1; };
 const ledges = [                           // you can jump up through these and land on top
   { x: 2070, y: UP, w: 60, kind: 'hatch' },
-  { x: 1186, y: 520, w: 104, kind: 'cupboard' }, { x: 1302, y: 610, w: 150, kind: 'table' }
+  { x: 1340, y: 520, w: 104, kind: 'cupboard' }, { x: 985, y: 610, w: 150, kind: 'table' }   // the cupboard is too tall to jump onto, unless something stands beside it
 ];
+const table = ledges.find(l => l.kind === 'table');
 const ladders = [2100];                    // from the kitchen up to the study
 const rooms = [
   { n: 'Bedroom', pic: 'bedroom', x: 0, y: 60, c: '#6f5a4e' }, { n: 'Landing', pic: 'landing', x: 800, y: 60, c: '#5f5f4c' }, { n: 'Study', pic: 'study', x: 1600, y: 60, c: '#4f5a52' },
@@ -502,32 +607,56 @@ const rooms = [
         b which three pans rattle, in order (each digit is a pan, counting from 1)
         n pans matched, 0 to 3. 4 means the supper bell has rung
         c 1 while the heat matches the pan
+     Chapter 1's table travels with the human's position. Chapter 1 uses n for the crank's handle: 0 in the wall, 1 on top of the cupboard, 2 in the human's hands, 3 back in the wall
      Chapter 3 only needs n: 1 once the letter is found
+     Chapter 4: n 1 once the human has the umbrella, then 2, 3 and 4 as the shutter comes down a notch at a time. c 1 while it is moving
    Each player owns one mask of their own: the alive player's broken boards, the ghost's chalk marks. */
 const BOLT = { id: 1, x: 850, y: 645, r: 58 }, CRANK = { id: 2, x: 520, y: 318, r: 50 }, HAND = { id: 2, x: 330, y: 170, r: 64 };
+/* Chapter 1's kitchen ladder hangs too high to reach. The human drags the dining table under it, and jumps. Their weight
+   brings the ladder down onto the table, which pins it there, so it can never be used to climb the cupboard later.
+   Their own device moves the table, and sends it along with their position. */
+const TABLE = { id: 4 }, HIGH = 520, DRAG = 135;                          // how high the ladder's feet hang, and how fast the table moves
+let hauled;                                                               // down: the ladder has come down. to: where the table is, on the human's device. slid 0 to 1, for the look of it
+const newHaul = () => ({ down: false, to: S.k === 1 ? 872 : 985, slid: S.f ? 1 : 0 });
+const ladderDown = () => S.k !== 1 || S.f || hauled.down;
+const ladderFeet = () => S.k !== 1 ? DOWN : HIGH + (table.y - HIGH) * hauled.slid;
+function haul(p, dt) {                     // the table goes where the human goes, as far as the walls
+  const want = table.x + p.vx * dt, x = clamp(want, 818, 2360 - table.w);
+  p.x -= want - x; table.x = hauled.to = x;
+}
+function easeTable(dt) {
+  if (S.k !== 1) return;
+  if (hauled.down || S.f) hauled.slid = toward(hauled.slid, 1, dt * 5);
+  if (mode === 'online' && net && net.role !== 'alive') table.x += (hauled.to - table.x) * (1 - Math.exp(-dt * 10));
+  else if (hauled.down) table.x = hauled.to = toward(table.x, clamp(table.x, ladders[0] - table.w + 30, ladders[0] - 30), dt * 200);   // both of the ladder's feet on the wood
+}
+const HANDLE = { id: 3, x: 1386, y: 508, r: 42 };                      // where it comes to rest, on top of the cupboard
+const handleOff = () => S.k === 1 && (S.n === 1 || S.n === 2);
 const TOGETHER = 1000, WIND = 1400;        // how close the two grabs must be, and how long to hold (ms)
 let S, mask, act, wind;
 const bit = (m, i) => (m >> i) & 1;
-function rottenBoards() {                  // random every time, but never a gap too wide to jump
+function rottenBoards() {                  // random every time, but never a gap too wide to jump, and always a way down onto the cupboard
   for (;;) {
     const m = Math.floor(Math.random() * 512), t = m.toString(2).padStart(BOARDS, '0');
-    if (!/111|000/.test(t) && (t.match(/1/g) || []).length >= 5) return m;
+    if (!/111|000/.test(t) && m & 0b11000000 && (t.match(/1/g) || []).length >= 5) return m;
   }
 }
 const DONE = 99;
 const newRound = (h, seen, k = 1) => ({ g: Date.now(), h, k, b: k === 1 ? rottenBoards() : k === 2 ? pickPans() : 0, d: k > 1 ? 1 : 0, f: 0, s: 0, n: 0, c: 0, i: seen ? DONE : 0 });   // the opening only plays the first time
-const ended = () => S.k === 3 ? S.n === 1 : S.k === 2 ? S.n === 4 : S.s === 3;
+const ended = () => S.k === 3 ? S.n === 1 : S.k === 2 || S.k === 4 ? S.n === 4 : S.s === 3;
 function resetRound(state) {
   S = state;
   mask = { alive: 0, ghost: 0 };           // broken boards, chalk marks
   act = { alive: 0, ghost: 0 };            // what each player is holding: 0 nothing, or a target's id
   wind = { alive: 0, ghost: 0, used: false };
   P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
-  falling = []; seenBroken = 0; struck = 0;
+  hauled = newHaul(); table.x = hauled.to;
+  falling = []; seenBroken = 0; struck = 0; loose = S.k === 1 && S.n ? 99 : 0;
   heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0] };
   study = { at: -1, hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
+  gale = newGale();
   pen = { n: S.k > 1 ? 1 : 0, ready: false }; page = { i: -1 };
-  stuck = { alive: [0, 0, 0, 0], ghost: [0, 0, 0, 0] };
+  stuck = { alive: [0, 0, 0, 0, 0, 0], ghost: [0, 0, 0, 0, 0, 0] };
   voice = { alive: newVoice(), ghost: newVoice() };
 }
 const doorOpen = () => S.d || act.ghost === BOLT.id;
@@ -549,17 +678,26 @@ const target = role => {
     if (p.holding && awake(mine) && reach(mine) < 60) return BOOKS[mine];
     return [study.at + 1, study.at].map(i => BOOKS[i] && reach(i) < 44 ? BOOKS[i] : null).find(Boolean) || null;           // the next book comes first
   }
+  if (S.k === 4) {
+    if (S.n > 3) return null;
+    if (role === 'ghost') return !gale.tired && near(CURTAIN) ? CURTAIN : null;
+    if (!S.n) return near(STAND) ? STAND : null;
+    return onRack(p) && near(WINCH) ? WINCH : BROLLY;                                         // the umbrella opens anywhere
+  }
   if (role === 'ghost' && !S.d && near(BOLT)) return BOLT;
+  if (role === 'alive' && !ladderDown() && p.y === DOWN && Math.abs(p.x - table.x - table.w / 2) < table.w / 2 + 30) return TABLE;
+  if (S.n === 1) return role === 'alive' && loose > LANDS && near(HANDLE) ? HANDLE : null;
   if (S.f && S.s < 3) { const t = role === 'alive' ? CRANK : HAND; if (near(t)) return t; }
   return null;
 };
-const markable = p => S.k === 1 && !S.f && p.y <= UP + 1 && p.y > 200 ? boardUnder(p.x) : -1;
+const markable = p => S.k === 1 && S.n !== 3 && p.y <= UP + 1 && p.y > 200 ? boardUnder(p.x) : -1;
 function use(role, k) {                    // the Use key: hold a target, or (ghost) mark the board below
   const p = P[role], t = target(role), pressed = k.use && !p.wasUse;
   p.wasUse = k.use;
   if (pressed && t) p.holding = t.id;
   if (!k.use || !t) p.holding = 0;
   act[role] = p.holding;
+  if (S.k === 4 && role === 'alive' && gale.auto) act.alive = BROLLY.id;                      // the first time, the storm opens it for them
   if (pressed && !t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) mask.ghost ^= 1 << i; }
 }
 function judge(now) {                      // only the host, or one-keyboard mode, runs this
@@ -567,9 +705,13 @@ function judge(now) {                      // only the host, or one-keyboard mod
   if (opening()) { turnPage(now); return JSON.stringify(S) !== was; }
   if (S.k === 2) { judgeKitchen(now); return JSON.stringify(S) !== was; }
   if (S.k === 3) { if (act.alive === LETTER.id) S.n = 1; return JSON.stringify(S) !== was; }
+  if (S.k === 4) { judgeGale(now); return JSON.stringify(S) !== was; }
   if (!S.d && a.x > 832) S.d = 1;
   if (S.d && !S.f && a.y <= UP + 1 && a.x < 868) S.f = 1;
-  if (S.f && S.s < 3) {
+  if (S.n === 1 && act.alive === HANDLE.id) S.n = 2;
+  if (S.n === 2 && act.alive === CRANK.id) S.n = 3;
+  if (handleOff()) { wind = { alive: 0, ghost: 0, used: false }; S.c = 0; }
+  else if (S.f && S.s < 3) {
     const w = wind;
     for (const r of ['alive', 'ghost']) w[r] = act[r] === 2 ? w[r] || now : 0;
     if (!w.alive && !w.ghost) { w.used = false; S.c = 0; }
@@ -577,7 +719,7 @@ function judge(now) {                      // only the host, or one-keyboard mod
     else if (!w.alive || !w.ghost) { if (S.c !== 2) S.c = 0; }
     else if (S.c === 2 || Math.abs(w.alive - w.ghost) > TOGETHER) S.c = 2;
     else if (now - Math.max(w.alive, w.ghost) < WIND) S.c = 1;
-    else { S.s++; w.used = true; S.c = S.s < 3 ? 3 : 0; }
+    else { S.s++; w.used = true; S.c = S.s < 3 ? 3 : 0; if (S.s === 1 && !S.n) S.n = 1; }            // the first strike shakes the handle loose
   }
   return JSON.stringify(S) !== was;
 }
@@ -631,7 +773,7 @@ function judgeKitchen(now) {
     else if (now - wind.alive > STEADY) { S.n++; S.c = 0; }
   } else if (S.n === 3 && act.alive === BELL.id) S.n = 4;
 }
-const THREADS = { 2: 13.6, 3: 17.2 }, FACE = { 2: [1860, 480], 3: [1902, 128] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
+const THREADS = { 2: 13.6, 3: 17.2, 4: 16.6 }, FACE = { 2: [1860, 480], 3: [1902, 128], 4: [1059, 133] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
 const THREAD = () => THREADS[S.k];
 
 /* ---------- Chapter 3: the study ----------
@@ -677,23 +819,92 @@ function easeStudy(dt) {                   // the look of it, and on the ghost's
   if (a.m !== 2) v.mood = a.x < 1850 && a.y < 200 ? 3 : a.y < 330 ? 1 : 0;                       // which hint fits: on the floor, up among the books, or at the shelves
 }
 
+/* ---------- Chapter 4: the landing ----------
+   A storm blows in at the window, and the curtain is the tap: while the ghost holds it shut, the air is still.
+   Nobody is told any of this. The room teaches it a step at a time:
+     1. The wind pushes the human back, and only pushes. Holding the curtain stops it.
+     2. The ghost can't hold on for long, so the human waits out each gust behind the trunk.
+     3. The human takes the umbrella by the window. The next gust snaps it open and carries them off, not quite as high as the shelf.
+     4. So they do it on purpose: this time the ghost lets go, to let the human fly.
+     5. Up there a winch lowers the storm shutter, one notch for each breath the ghost can hold.
+   Each device works out the wind for itself from whether the ghost is holding on, so nothing extra is sent. */
+const CURTAIN = { id: 40, x: 872, y: 196, r: 66 }, BROLLY = { id: 41 }, STAND = { id: 42, x: 952, y: 328, r: 44 }, WINCH = { id: 43, x: 1384, y: 116, r: 42 };
+const TRUNK = [1136, 306, 116, 54], RACK = { x: 1286, y: 150, w: 116 }, RAIL = [1402, 92, 8, 58];
+const GRIP = 2.7, REST = 1.4, NOTCH = 1300;                    // how long the ghost can hold on and has to rest (seconds), and how long one notch of the shutter takes (ms)
+let gale;                                  // wind: how hard it blows, 0 to 1. grip: what the ghost has left. auto: seconds the storm still has hold of the umbrella
+                                           // Only for show: shut how far the curtain is drawn, drop how far the shutter is down, open the umbrella, leaves
+const newGale = () => ({ wind: 1, grip: 1, tired: 0, auto: 0, flown: false, used: false, shut: 0, drop: 0, open: 0, leaves: Array.from({ length: 22 }, (_, i) => ({ x: 900 + i * 31, y: UP - 2, a: i, v: .75 + (i * .618 % 1) * .5 })) });
+const onRack = p => p.y <= RACK.y + 1 && p.x > RACK.x - 16 && p.x < RAIL[0];
+const sheltered = (x, y) => y > TRUNK[1] + 8 && x > TRUNK[0] + TRUNK[2] - 4 && x < TRUNK[0] + TRUNK[2] + 72;
+const windOn = p => S.k === 4 && !sheltered(p.x, p.y) ? gale.wind : 0;
+const brolly = () => S.k === 4 && S.n > 0 && act.alive === BROLLY.id;
+function tendGale(dt) {
+  const v = gale, a = P.alive, storm = S.n < 4, holding = act.ghost === CURTAIN.id && storm;
+  if (holding) {
+    v.grip = Math.max(0, v.grip - dt / GRIP);
+    if (!v.grip && !v.tired) { v.tired = REST; if (mode === 'local' || net.role === 'ghost') { act.ghost = P.ghost.holding = 0; P.ghost.vx = 330; } }                  // it tears loose, and puffs the ghost back
+  } else { v.tired = Math.max(0, v.tired - dt); v.grip = Math.min(1, v.grip + dt / REST); }
+  v.wind = toward(v.wind, storm && !holding ? 1 : 0, dt * (holding ? 5 : 2.4));
+  v.auto = Math.max(0, v.auto - dt);
+  if (S.n === 1 && !v.flown && windOn(a) > .5) { v.flown = true; v.auto = 2.3; }
+  if (S.n > 1) v.flown = true;
+  if (a.holding === BROLLY.id && !v.auto) v.used = true;
+}
+function flight(p, dir, dt) {              // the umbrella, open: a sail while it blows, and a soft landing when it doesn't
+  const w = windOn(p);
+  if (w > .35) {
+    p.vx = toward(p.vx, dir * 110 + w * 250, 800 * dt); p.vy = toward(p.vy, gale.auto ? -84 : -165, 1100 * dt);
+    if (p.y < 132 && p.vy < 0) p.vy = 0;                                                       // the ceiling
+  } else { p.vx = toward(p.vx, dir * 170, 500 * dt); p.vy = p.vy > 70 ? toward(p.vy, 70, 3000 * dt) : Math.min(70, p.vy + 700 * dt); }
+}
+function judgeGale(now) {
+  if (!S.n) { if (act.alive === STAND.id) S.n = 1; return; }
+  if (S.n > 3) return;
+  const ok = act.alive === WINCH.id && act.ghost === CURTAIN.id;                               // in the wind, the shutter only bangs about
+  if (!ok) { S.c = 0; wind.alive = 0; }
+  else if (!S.c) { S.c = 1; wind.alive = now; }
+  else if (now - wind.alive > NOTCH) { S.n++; S.c = 0; }
+}
+function easeGale(dt) {                    // the look of it
+  const v = gale, held = act.ghost === CURTAIN.id, calm4 = S.n > 3;
+  v.shut += ((held ? 1 : calm4 ? .55 : 0) - v.shut) * (1 - Math.exp(-dt * (held ? 11 : 7)));
+  const to = clamp(S.n - 1, 0, 3) / 3 + (S.c ? .3 : 0);
+  v.drop = toward(v.drop, to, dt * (to > v.drop ? .24 : .9));
+  v.open = toward(v.open, brolly() ? 1 : 0, dt * 7);
+  if (act.alive === WINCH.id) turned += dt * (S.c ? 6.5 : Math.sin(performance.now() / 45) * 5);
+  for (const l of v.leaves) {              // leaves show where the air goes: up to the shelf, and never behind the trunk
+    const w = sheltered(l.x, l.y) ? 0 : v.wind; l.a += dt * (1 + w * 5) * l.v;
+    const down = l.y >= UP - 2;
+    l.x += (w * 270 * l.v + (down ? 0 : Math.sin(l.a * 2) * 26)) * dt; l.y += (w > .3 ? -(118 + Math.sin(l.a) * 70) * l.v * w : down ? 0 : 62) * dt;
+    l.y = Math.min(UP - 2, Math.max(l.y, 96 + l.v * 30));
+    if (l.x > TRUNK[0] && l.x < TRUNK[0] + TRUNK[2] && l.y > TRUNK[1]) l.y = TRUNK[1];
+    if (l.x > RAIL[0] - 6 && l.y < 160 || l.x > 1580) { l.x = 880 + l.v * 30; l.y = 120 + (l.a * 37 % 150); }                                                          // caught by the rail: the next one comes in at the window
+  }
+}
+
 /* ---------- the opening ----------
    A conversation, one line at a time. Each moves on by itself, or either player can skip ahead, but only the ghost player can sign the book.
-   Each entry is: the scene (0 the hill, 1 the hall, 2 signing the book, 3 signed, 5 this chapter's room), who speaks, what they say, and their expression.
+   Each entry is: the scene (0 the hill, 1 the hall, 1.5 the closed book, 1.8 it opens, 2 signing it, 3 signed, 4 the chapter's title in the dark, 5 this chapter's room), who speaks, what they say, and their expression.
    Who: 'human', 'ghost', a name from FACES, 'page' for the ghost's name in the guest book (then how strong the ink is), or nothing for the storyteller.
    Expressions are poses on the character sheets. Human: 0 plain, 3 startled, 5 worried. Ghost: 0 surprised, 2 straining, 3 happy. */
+const INKS = [1, 1, .62, .4, .22];             // how dark the ghost's name is in the guest book: at the start, then after each chapter
 const TALES = { 1: [
+  [4, '', ''],
   [0, '', "It's raining the way it only rains in stories."],
   [0, 'human', 'There! A house on the hill. Run!', 3],
   [0, 'ghost', 'It looks empty. Perfect.', 0],
   [1, 'human', 'Hello? The door was open.', 0],
-  [1, 'ghost', 'Can you hear music? And look, somebody left a guest book.', 0],
-  [1, 'human', "It's covered in dust. I don't think we should touch it.", 5],
+  [1, 'ghost', 'Can you hear music?', 0],
+  [1.5, 'ghost', 'Look! Somebody left a guest book.', 0],
+  [1.5, 'human', "It's covered in dust. I don't think we should touch it.", 5],
+  [1.8, '', 'The cover creaks open.'],
+  [1.8, 'human', '"Supper at midnight, SHARP!" Who are all these people?', 5],
   [2, 'ghost', "I'm signing it. Just for fun.", 0],
   [3, '', 'The ink shines, and the music gets louder.'],
   [3, 'human', "Um. Your feet aren't touching the floor.", 3],
   [3, 'ghost', 'Oh.', 0]
 ], 2: [
+  [4, '', ''],
   [5, 'page', 'The name in the guest book is as dark as ever.', 1],
   [5, 'human', 'That little light slipped in here. Can you smell soup?', 0],
   [5, 'ghost', 'Very old soup.', 0],
@@ -702,15 +913,25 @@ const TALES = { 1: [
   [5, 'ghost', "We'll help! What do you need?", 3],
   [5, 'The Cook', 'My pans, shining. My stove, just so. Then you may ring the bell.']
 ], 3: [
-  [5, 'page', 'The name in the guest book is a little fainter.', .62],
+  [4, '', ''],
+  [5, 'page', 'The name in the guest book is a little fainter.', INKS[2]],
   [5, 'ghost', 'My scarf feels warm. Just one thread of it.', 0],
   [5, 'human', 'Then it is working! The second light went up here, by the bookshelves.', 0],
   [5, 'The Sailor', 'Visitors! Mind your boots, please. This room hates a racket.'],
   [5, 'human', "Weren't you supposed to leave at midnight?", 0],
   [5, 'The Sailor', 'I was. My bag is packed. But my goodbye letter is up on that shelf, and it never made it downstairs.'],
   [5, 'ghost', "We'll get it for you. How hard can it be?", 3]
+], 4: [
+  [4, '', ''],
+  [5, 'page', 'The name in the guest book is fainter still.', INKS[3]],
+  [5, 'ghost', 'Two warm threads now. They tickle.', 3],
+  [5, 'human', 'The third light went out along here. Brr! Is a window open?', 5],
+  [5, 'The Gentleman', 'Certainly not. I do not leave windows open. That is the storm, and it has no manners.'],
+  [5, 'human', 'Who is waiting down in the lane?', 0],
+  [5, 'The Gentleman', 'The midnight coach. I promised to walk the young sailor to it. I cannot go until this landing is in proper order.'],
+  [5, 'ghost', 'So we shut one window. Easy!', 3]
 ] };
-const TITLES = { 1: 'Chapter One: The Guest Book', 2: 'Chapter Two: The Proud Cook', 3: 'Chapter Three: The Young Sailor' };
+const TITLES = { 1: 'Chapter One: The Guest Book', 2: 'Chapter Two: The Proud Cook', 3: 'Chapter Three: The Young Sailor', 4: 'Chapter Four: The Stern Gentleman' };
 const tale = () => TALES[S.k] || TALES[1];
 const scene = () => S.i < DONE ? tale()[S.i][0] : -1, signing = () => scene() === 2;
 const TURN = 8;                            // what act holds while someone presses Use during the opening
@@ -721,17 +942,18 @@ function turnPage(now) {
   let pressed = false;
   for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
   const waited = (now - page.at) / 1000;
-  if (signing() ? pen.n >= 1 : (pressed && waited > .6) || waited > 2.6 + tale()[S.i][2].length * .062) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
+  if (signing() ? pen.n >= 1 : (pressed && waited > .6) || waited > (scene() === 4 ? 4.4 : 2.6 + tale()[S.i][2].length * .062)) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
 }
 function write(dt) {                       // the name goes on while the ghost player holds the key, and stays if they let go
   const on = act.ghost === TURN;
-  if (scene() > 2) pen.n = 1;
+  if (scene() === 3 || S.k > 1) pen.n = 1;
   else if (signing()) { if (!on) pen.ready = true; else if (pen.ready) pen.n = Math.min(1, pen.n + dt / 1.8); }
 }
 /* Faces for the round frames. In Chapter 1 the friend is still a child until the book is signed: the one of the two the human isn't. */
 const FACES = {                            // the portraits: which room's painting, where the face is in it, and how far it reaches
-  Grandmother: ['bedroom', 630, 72, 28], 'The Cook': ['kitchen', 261, 74, 32], 'The Sailor': ['study', 302, 66, 29]
+  Grandmother: ['bedroom', 630, 72, 28], 'The Cook': ['kitchen', 261, 74, 32], 'The Sailor': ['study', 302, 66, 29], 'The Gentleman': ['landing', 257, 73, 31]
 };
+const PATCH = { 2: [260, 78], 3: [304, 78], 4: [259, 79] };                                                   // the pale patch where their picture hung, in each room's painting
 function paintFace(cv, who, mood = 0) {
   const q = cv.getContext('2d'); cv.width = 250; cv.height = 300;
   if (FACES[who]) {
@@ -754,6 +976,7 @@ function addLine(at) {                     // the newest line comes in at the bo
   const list = $('talk').firstElementChild, [, who, words, mood] = tale()[at], name = names.ghost || 'your friend', rows = [], make = (tag, c) => { const e = document.createElement(tag); e.className = c; rows.push(e); return e; };
   if (at !== list.at + 1 || !at) list.replaceChildren();                                        // a new chapter, or back after a refresh
   list.at = at;
+  if (scene() === 4) return;                                                                    // just the title
   for (const e of list.children) e.classList.add('past');
   if (who === 'page') {
     const slip = make('div', 'slip'), ink = document.createElement('span'); ink.textContent = name; slip.append(ink);
@@ -776,7 +999,13 @@ function showOpening() {
   if (!on) { list.at = -9; return; }                                                            // the words stay put while it fades out
   const touch = matchMedia('(pointer: coarse)').matches, who = names.ghost || 'your friend', put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   const mine = mode === 'local' || net.role === 'ghost', key = mode === 'local' ? 'Enter' : 'E';
-  if (el.dataset.ch !== String(S.k)) { el.dataset.ch = S.k; put($('chapter'), TITLES[S.k]); }
+  if (el.dataset.ch !== String(S.k)) { el.dataset.ch = S.k; put($('chapter'), TITLES[S.k]); const [a, b] = TITLES[S.k].split(': '), n = $('name'); put(n.querySelector('small'), a); put(n.querySelector('b'), b); }
+  if (PATCH[S.k]) {                        // slide the room along so the pale patch, and later the portrait, is in a good place
+    const [x, y] = PATCH[S.k], k = Math.max(vw / 800, (vh - topGap) / 300), ox = clamp((vw > 700 ? vw * .22 : vw / 2) - x * k, vw - 800 * k, 0);
+    for (const [n, v] of [['--k', k.toFixed(4)], ['--ox', ox.toFixed(1) + 'px'], ['--px', (x * k + ox).toFixed(1) + 'px'], ['--py', (y * k).toFixed(1) + 'px']]) if (el.style.getPropertyValue(n) !== v) el.style.setProperty(n, v);
+  }
+  const met = tale().slice(0, S.i + 1).some(l => FACES[l[1]]);                                  // once they've spoken, their picture shows
+  if (el.classList.contains('met') !== met) el.classList.toggle('met', met);
   el.dataset.page = scene(); put($('ink'), who);
   if (list.at !== S.i) addLine(S.i);
   $('ink').style.clipPath = `inset(-20% ${100 - pen.n * 103}% -30% -5%)`;
@@ -790,20 +1019,25 @@ const BLINK = 3.6, SPEAK = 5.5, SNAP = 10.5, WISPS = 12.4, OVER = 18.6;         
 
 /* ---------- the hints ----------
    The storyteller hints first. A pair stuck on the same thing for a while gets a clearer one. */
-const STUCK = 60;                          // seconds
+const STUCK = 60;                          // seconds until the clearer hint
+const waits = i => S.k === 1 ? [12, 28, 28, 20, 28, 28][i] : S.k === 4 ? 28 : 0;               // and until the first one
 let stuck;
-const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rotten floor, 3 stopped clock
+const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rotten floor, 3 stopped clock, 4 the handle is gone, 5 bringing it back
   alive: [
     ["There's music behind this door, and the bolt is on the other side. Someone in there would have to let you in.", 'Your friend can get behind this door. Wait right beside it, and walk through while they hold up the bolt.'],
-    ['The music is coming from upstairs. Something smells like supper, and every kitchen has a ladder for the high shelves.', 'Go right, through the dining room, and climb the ladder in the kitchen.'],
+    ['The music is coming from upstairs. The kitchen ladder hangs just out of reach, as if someone pulled it up behind them.', 'Go back for the dining room table. Hold on to it and walk, and it comes with you. Leave it under the kitchen ladder, climb on, and jump.'],
     ["A hundred years of dancing wore this floor thin. You can't tell what will hold. Your friend can still see where they danced.", 'Let your friend go first. Step only on boards with a chalk mark, and jump over the rest.'],
-    ['The crank turns, but the clock only sighs. It feels like half of a job for two.', 'Count to three together. Hold the crank just as your friend takes the clock hand, then let go. Do it three times.']
+    ['The crank turns, but the clock only sighs. It feels like half of a job for two.', 'Count to three together. Hold the crank just as your friend takes the clock hand, then let go. Do it three times.'],
+    ['The handle went out of the door as if it had a coach to catch. Then a clunk, somewhere below, like metal on old wood.', "It's on top of the tall cupboard in the dining room, too high to climb. So come at it from above. Ask your friend which board over the cupboard is rotten, and step on it."],
+    ['The clock is holding its breath.', 'Take the handle back up to the bedroom, and put it in the wall below the clock rod.']
   ],
   ghost: [
     ["A draught whistles through the crack above the door. A thin sort of guest could slip in. The bolt is heavy, and it won't stay up by itself.", 'Float up and through the crack above the door. Then hold up the bolt until your friend has walked through.'],
-    ['The music is coming from upstairs. A little hatch above the kitchen ladder never did shut properly.', 'Go right to the kitchen, then float up through the hatch at the top of the ladder.'],
+    ['The music is coming from upstairs. A little hatch above the kitchen ladder never did shut properly. That will do for you, but your friend has legs.', 'Your friend needs something to stand on. They can drag the dining room table into the kitchen, and jump from it to the ladder.'],
     ['The dancers kept to the good boards, and those still glow as you pass. Your friend sees only dust. A little chalk would help.', 'Fly low over the boards. When one glows gold, stop above it and mark it for your friend.'],
-    ['The hand is stuck just before midnight. It might move if you pulled at the very moment the crank turned. Old clocks like to be asked three times.', 'Count to three together. Hold the clock hand just as your friend takes the crank, then let go. Do it three times.']
+    ['The hand is stuck just before midnight. It might move if you pulled at the very moment the crank turned. Old clocks like to be asked three times.', 'Count to three together. Hold the clock hand just as your friend takes the crank, then let go. Do it three times.'],
+    ['Too heavy for hands like yours. You know which boards will hold, though. So you also know which ones will not.', "Boards that don't glow will break. Find one right above the tall cupboard, and show your friend where to fall."],
+    ['The clock is holding its breath.', 'Go back up with your friend, and across the floor to the clock.']
   ]
 }, 2: {                                    // 0 the pans, 1 the bell
   alive: [
@@ -827,10 +1061,23 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
     ['The study hates a racket. Keep your friend off the bare boards when they drop.', 'The books float away when your friend falls hard. Wait a moment, and they will come back down.'],
     ['Dust falls from the top shelf. The sailor in the picture is holding his breath.', 'Your friend can take the letter now.']
   ]
+}, 4: {                                    // 0 the wind, 1 the umbrella, 2 the shutter
+  alive: [
+    ['The storm shoves at your raincoat, but the leaves behind that old trunk lie perfectly still.', 'Ask your friend to hold the curtain shut, and walk while it is calm. Hide behind the trunk when they tire, then go on to the umbrella.'],
+    ['The leaves go up past the shelf, over and over. Lucky leaves.', 'Climb onto the trunk while the curtain is held. Ask your friend to let go, then jump and hold the umbrella open.'],
+    ['The shutter on that chain only bangs about in the wind.', 'Hold the winch while your friend holds the curtain. It takes three goes.']
+  ],
+  ghost: [
+    ['The wind goes straight through you. The curtain, though, is only cloth.', 'Hold the curtain shut while your friend walks. You will tire quickly, so tell them when to hide.'],
+    ['The gentleman keeps glancing up at the shelf by the lamp. The storm could be useful, for once.', 'Your friend can fly with that umbrella, but only in the wind. Let go of the curtain when they are ready.'],
+    ['One more breath, then let go and breathe again.', 'Hold the curtain while your friend turns the winch. Rest, and do it again, three times in all.']
+  ]
 } };
-const stage = role => S.k === 3 ? (study.hush ? 2 : study.mood) : S.k === 2 ? (S.n > 2 ? 1 : 0) : S.f ? 3 : !S.d ? 0 : P[role].y <= UP + 1 ? 2 : 1;
+const stage = role => S.k === 4 ? (!S.n ? 0 : onRack(P.alive) ? 2 : 1) : S.k === 3 ? (study.hush ? 2 : study.mood) : S.k === 2 ? (S.n > 2 ? 1 : 0) : S.f ? (handleOff() ? 3 + S.n : 3) : !S.d ? 0 : P[role].y <= UP + 1 || ladderDown() ? 2 : 1;
 function wonder(dt) { for (const r of ['alive', 'ghost']) stuck[r][stage(r)] += dt; }
-const FINALE = { 3: [
+const FINALE = { 4: [
+  [.3, 3, 'The shutter drops, and the whole house lets out its breath.'], [THREADS[4] + .3, THREADS[4] + 4, who => `A third warm thread finds its way back into ${who}\u2019s scarf.`]
+], 3: [
   [.3, 3.6, 'The letter, at last. But its last page is missing.'], [THREADS[3] + .3, THREADS[3] + 4, who => `A second warm thread finds its way back into ${who}\u2019s scarf.`]
 ], 2: [
   [.3, 2.8, 'Supper time, at last.'], [THREADS[2] + .3, THREADS[2] + 4, who => `One warm thread finds its way back into ${who}\u2019s scarf.`]
@@ -850,6 +1097,10 @@ const SAYS = { 1: [                        // from when, until when, who, what t
   [4, 7, 'The Sailor', 'Give that to Mother, would you?'],
   [7.7, 12.8, 'The Sailor', "My ship sailed at midnight. Or it would have, if the clock hadn't stopped."],
   [13.5, 16.8, 'The Sailor', 'She never was good at goodbyes.']
+], 4: [
+  [3.4, 6.4, 'The Gentleman', 'Hmph. Proper order at last.'],
+  [7.1, 11.4, 'The Gentleman', 'That coach has been waiting in the lane for a hundred years. How very late of us.'],
+  [12.1, 16.2, 'The Gentleman', 'Tell the bride and groom the music may resume.']
 ] };
 function showSpeaker() {
   const el = $('speaker'), say = playing() && !opening() && ended() && !chapterOver() ? SAYS[S.k].find(([a, b]) => struck > a && struck < b) : null;
@@ -874,6 +1125,7 @@ function speak(dt) {
     let show = '';
     if (playing() && !opening()) {
       if (ended()) { const f = FINALE[S.k].find(([a, b]) => struck > a && struck < b); if (f) show = f[2].call ? f[2](names.ghost || 'your friend') : f[2]; v.on = false; }
+      else if (stuck[r][stage(r)] < waits(stage(r))) { v.on = false; v.key = ''; }          // let them work it out first
       else {
         const i = stage(r), level = stuck[r][i] > STUCK ? 1 : 0, key = i + '/' + level, lines = sentences(HINTS[S.k][r][i][level]);
         if (v.key !== key) Object.assign(v, { key, i: 0, on: false, t: .7 });
@@ -895,7 +1147,7 @@ function speak(dt) {
 /* ---------- the two players ---------- */
 const SIZE = { alive: { w: 30, h: 58 }, ghost: { w: 34, h: 52 } };
 const START = { alive: 180, ghost: 290 };
-const newPlayer = role => ({ role, x: START[role] + (S.k > 1 ? 1690 : 0), y: S.k === 3 ? UP : DOWN, on: -1, vx: 0, vy: 0, f: 1, m: 0, ground: true, coyote: 0, buffer: 0, wasUp: false, climb: false, wasUse: false, holding: 0, creak: 0 });
+const newPlayer = role => ({ role, x: START[role] + (S.k === 4 ? role === 'ghost' ? 1180 : 1350 : S.k > 1 ? 1690 : 0), y: S.k > 2 ? UP : DOWN, on: -1, vx: 0, vy: 0, f: 1, m: 0, ground: true, coyote: 0, buffer: 0, wasUp: false, climb: false, wasUse: false, holding: 0, creak: 0 });
 let P;
 const noKeys = { left: false, right: false, up: false, down: false, use: false };
 
@@ -914,15 +1166,18 @@ function step(p, k, dt) {
     p.wasUp = k.up;
     p.buffer = pressed ? .1 : Math.max(0, p.buffer - dt);               // a jump pressed slightly early still counts
     p.coyote = p.ground ? .08 : Math.max(0, p.coyote - dt);             // so does one pressed slightly late
-    const lad = S.k === 3 ? undefined : ladders.find(x => Math.abs(p.x - x) < 24);
-    if (lad === undefined || p.y < UP - 1) p.climb = false;
-    else if (!p.climb && ((k.up && p.y > UP + 1 && p.vy > -200) || (k.down && p.y < DOWN - 1))) p.climb = true;
-    if (p.climb) {
+    const lad = S.k > 2 ? undefined : ladders.find(x => Math.abs(p.x - x) < 24);
+    const reach = S.k !== 1 ? DOWN + 1 : ladderDown() ? table.y + 44 : HIGH + 44, dragging = p.holding === TABLE.id;
+    if (lad === undefined || p.y < UP - 1 || p.y > reach) p.climb = false;
+    else if (!p.climb && ((k.up && p.y > UP + 1 && p.vy > -200) || (k.down && p.y < DOWN - 1))) { p.climb = true; if (S.k === 1) hauled.down = true; }
+    if (dragging) { p.vx = toward(p.vx, dir * DRAG, 900 * dt); p.vy = 0; p.buffer = 0; const mid = table.x + table.w / 2 - p.x; if (Math.abs(mid) > 40) p.f = Math.sign(mid); }
+    else if (p.climb) {
       p.vx = dir * 120; p.vy = ((k.down ? 1 : 0) - (k.up ? 1 : 0)) * 190;
       if (!dir) p.x = toward(p.x, lad, 120 * dt);
       p.buffer = 0;
-    } else {
-      p.vx = toward(p.vx, dir * 250, (p.ground ? 2400 : 1500) * dt);
+    } else if (brolly() && (windOn(p) > .35 || !p.ground)) { flight(p, dir, dt); p.buffer = 0; }
+    else {
+      p.vx = toward(p.vx, dir * 250 + windOn(p) * (dir < 0 ? 340 : p.ground ? 150 : 200), (p.ground ? 2400 : 1500) * dt);
       p.vy = Math.min(900, p.vy + 1700 * dt);
       if (p.buffer && p.coyote) { p.vy = -620; p.buffer = p.coyote = 0; }
       if (!k.up && p.vy < -260) p.vy = -260;                            // short tap, short hop
@@ -930,11 +1185,13 @@ function step(p, k, dt) {
   }
   const walls = [...solids, ...SHUT[S.k]];
   if (p.role === 'alive') walls.push(crack);
+  if (p.role === 'alive' && S.k === 4) walls.push(TRUNK, RAIL);
   if (!doorOpen() && !hits(box(p), door)) walls.push(door);             // never shuts on someone standing in it
   for (let i = 0; i < BOARDS; i++) if (!bit(mask.alive, i)) walls.push(boardAt(i));
   const fell = p.vy;
   p.x += p.vx * dt;
   for (const w of walls) if (hits(box(p), w)) { p.x = p.vx > 0 ? w[0] - s.w / 2 : w[0] + w[2] + s.w / 2; p.vx = 0; }
+  if (p.role === 'alive' && p.holding === TABLE.id) haul(p, dt);
   const before = p.y;
   p.y += p.vy * dt;
   p.ground = false;
@@ -943,7 +1200,7 @@ function step(p, k, dt) {
     p.vy = 0;
   }
   if (p.climb && p.vy < 0 && p.y <= UP) { p.y = UP; p.vy = 0; p.climb = false; p.ground = true; }
-  const steps = S.k !== 3 ? ledges : p.role === 'alive' ? [...studyLedges, ...bookLedges()] : studyLedges;
+  const steps = S.k === 4 ? (p.role === 'alive' ? [RACK] : []) : S.k !== 3 ? ledges : p.role === 'alive' ? [...studyLedges, ...bookLedges()] : studyLedges;
   p.on = -1;
   if (p.vy >= 0 && !k.down && !p.climb) for (const l of steps)
     if (p.x + s.w / 2 > l.x && p.x - s.w / 2 < l.x + l.w && before <= l.y + .5 && p.y >= l.y) { p.y = l.y; p.vy = 0; p.ground = true; if (l.book !== undefined) p.on = l.book; }
@@ -1098,7 +1355,7 @@ function begin(n, d) {                     // a round starts: take your side and
   Object.assign(n, { buf: [], gaps: [], base: 0, lag: null, placed: false, heard: false, away: false, lastSent: 0, lastKey: '', act: 0, mask: 0 });
   resetRound(d);
   const w = n.saved; n.saved = null;                            // after a refresh, back to where you stood
-  if (w && w.g === S.g) { Object.assign(P[n.role], { x: w.x, y: w.y, f: w.f }); mask[n.role] = w.b || 0; stove.boils = stove.seen = w.v || 0; }
+  if (w && w.g === S.g) { Object.assign(P[n.role], { x: w.x, y: w.y, f: w.f }); mask[n.role] = w.b || 0; stove.boils = stove.seen = w.v || 0; if (S.k === 1 && n.role === 'alive' && w.q) { table.x = hauled.to = Math.floor(w.q); hauled.down = w.q % 1 > 0; } }
   setNames();
   play('online');
   n.posRef = n.room.child('pos/' + n.other);
@@ -1108,12 +1365,13 @@ const unwatch = n => { n.over = true; n.refs.forEach(r => r.off()); if (n.posRef
 
 // My own position goes out as one small entry, about ten times a second while I move.
 function tell(n, now, away) {
-  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], cook = S.k === 2 && n.role === 'alive', shelf = S.k === 3 && n.role === 'alive', at = [study.at, study.at + 1].flatMap(i => study.books[i] ? [Math.round(study.books[i].x), Math.round(study.books[i].y)] : [0, 0]), q = cook ? Math.round(heat * 100) : shelf ? study.at + ',' + at : 0, key = [x, y, p.f, p.m, a, b, q, S.g, away].join();
+  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], cook = S.k === 2 && n.role === 'alive', mover = S.k === 1 && n.role === 'alive', shelf = S.k === 3 && n.role === 'alive', at = [study.at, study.at + 1].flatMap(i => study.books[i] ? [Math.round(study.books[i].x), Math.round(study.books[i].y)] : [0, 0]), q = cook ? Math.round(heat * 100) : shelf ? study.at + ',' + at : mover ? Math.round(table.x) + (hauled.down ? .5 : 0) : 0, key = [x, y, p.f, p.m, a, b, q, S.g, away].join();
   const since = now - n.lastSent;
   const news = a !== n.act || b !== n.mask;                     // grabbing or marking goes out at once
   if (!n.up || n.over || (!away && !news && since < (key === n.lastKey ? STILL_EVERY : SEND_EVERY - 6))) return;
   const d = { x, y, f: p.f, m: p.m, a, b, g: S.g, t: now };
   n.act = a; n.mask = b;
+  if (mover) d.q = q;                                           // the half says the ladder is down
   if (cook) { d.q = q; d.v = stove.boils; }
   if (shelf) { [d.ax, d.ay, d.bx, d.by] = at; d.c = study.at; d.v = study.rackets; }
   if (away) d.w = 1;
@@ -1128,7 +1386,8 @@ function hear(n, d) {
   n.away = !!d.w;
   act[n.other] = d.a; mask[n.other] = d.b;
   const first = !n.heard;
-  if (d.q !== undefined) { heat = d.q / 100; stove.boils = d.v; if (first) stove.seen = d.v; }
+  if (d.q !== undefined && S.k === 1) { hauled.to = Math.floor(d.q); hauled.down = d.q % 1 > 0; if (first) table.x = hauled.to; }
+  else if (d.q !== undefined) { heat = d.q / 100; stove.boils = d.v; if (first) stove.seen = d.v; }
   if (d.ax !== undefined) {
     const now = study.books[study.at = d.c], next = study.books[d.c + 1]; study.rackets = d.v;                 // only the two that matter are sent
     if (now) { now.tx = d.ax; now.ty = d.ay; } if (next) { next.tx = d.bx; next.ty = d.by; }
@@ -1366,15 +1625,19 @@ function tags() {                          // each half says who it belongs to a
   const won = playing() && ended() && chapterOver();
   if ($('win').hidden === won) {
     $('win').hidden = !won;
+    if (!won) return;                      // it fades away with its words unchanged
     const mine = mode === 'local' || (net && net.isHost);
     $('again').hidden = !mine; $('swap').hidden = !mine || mode === 'local';
-    const who = names.ghost || 'your friend', last = S.k === 3;
+    const who = names.ghost || 'your friend', last = S.k === 4;
     $('next').hidden = !mine || last; $('next').textContent = `Go on to Chapter ${S.k + 1}`; $('again').className = last ? 'main' : '';
     $('again').textContent = `Play Chapter ${S.k} again`;
-    $('winTitle').textContent = ['One minute to midnight', 'Supper is served', 'A letter for Mother'][S.k - 1];
+    $('winFace').hidden = !paintFace($('winFace'), ['Grandmother', 'The Cook', 'The Sailor', 'The Gentleman'][S.k - 1]);
+    $('winName').textContent = who; $('winName').style.setProperty('--from', INKS[S.k - 1]); $('winName').style.setProperty('--to', INKS[S.k]);
+    $('winTitle').textContent = ['One minute to midnight', 'Supper is served', 'A letter for Mother', 'Proper order at last'][S.k - 1];
     $('winText').textContent = [`Five portraits in this house still have something to finish, and the clock won't move on without them. In the guest book, the ink on ${who}'s name is as dark as ever.`,
       `The cook can rest. In the guest book, the ink on ${who}'s name is a little fainter than it was.`,
-      `The sailor can rest. You keep the letter safe, though its last page is still somewhere in the house. ${who}'s name is fainter again. Next comes Chapter 4: The Stern Gentleman, which isn't built yet.`][S.k - 1]
+      `The sailor can rest. You keep the letter safe, though its last page is still somewhere in the house. ${who}'s name is fainter again.`,
+      `The gentleman can rest, and down in the lane the coach is still waiting. You can hardly read ${who}'s name now. Next comes Chapter 5: The Wedding Couple, which isn't built yet.`][S.k - 1]
       + (mine ? '' : ' Waiting for ' + (names[net.other] || 'your friend') + ' to carry on.');
   }
 }
@@ -1454,7 +1717,7 @@ function size() {
   const d = Math.min(devicePixelRatio || 1, 2);
   vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
   lowGap = $('pads').hidden ? 0 : 84;
-  $('speaker').style.bottom = lowGap + 'px'; $('opening').style.paddingTop = topGap + 14 + 'px';
+  $('speaker').style.bottom = lowGap + 'px'; $('opening').style.paddingTop = topGap + 14 + 'px'; $('opening').style.setProperty('--bar', topGap + 'px');
   halves().forEach(([r, x, y, w, h]) => {
     Object.assign($('tag' + r).style, { left: x + 8 + 'px', top: y + 8 + 'px', maxWidth: w - 16 + 'px' });
     Object.assign($('line' + r).style, { left: x + 'px', top: y + h - strip(w) + 'px', width: w + 'px', height: strip(w) + 'px' });
@@ -1485,17 +1748,17 @@ function roomOf(role) {                    // a little stickiness at each edge, 
 }
 function half(role, x, y, w, h, dt) {
   const p = P[role], spirit = role === 'ghost', room = roomOf(role), c = cams[role], tall = h - strip(w);
-  const wide = S.k === 3 ? .72 : room.pic === 'landing' && !S.f ? .7 : 1;                                        // step back for the rotten floor, to see more boards and the drop below
+  const wide = S.k === 4 ? (!ended() && (onRack(P.alive) || gale.open && P.alive.m === 2) ? .56 : .66) : S.k === 3 ? .72 : room.pic === 'landing' ? .7 : 1;                                        // step back for the rotten floor, to see more boards and the drop below
   c.wide = c.wide === undefined ? wide : c.wide + (wide - c.wide) * (1 - Math.exp(-dt * 3.5));
   const near = clamp(w / ROOM.w, tall / ROOM.h, tall / 230), z = Math.max(near * c.wide, Math.min(near, w / ROOM.w)), sw = w / z, sh = tall / z;   // as big as it goes with the room filling the height
-  const deep = S.k === 3 ? ROOM.h : Math.max(ROOM.h, Math.min(sh, 780 - c.y || ROOM.h));
+  const deep = S.k > 2 ? ROOM.h : Math.max(ROOM.h, Math.min(sh, 780 - c.y || ROOM.h));
   const tx = room.x - 15, ty = room.y - 10, first = c.x === undefined || Math.hypot(tx - c.x, ty - c.y) > 900;
   const e = first ? 1 : 1 - Math.exp(-dt * 7);
   if (first) { c.x = tx; c.y = ty; c.look = 0; }
   c.x += (tx - c.x) * e; c.y += (ty - c.y) * e;
   c.look += ((sw < 600 ? p.f * sw * .16 : 0) - c.look) * (1 - Math.exp(-dt * 2.5));            // see a bit further the way you're facing
-  const at = S.k > 1 ? (ended() && struck > 2 ? (struck < THREAD() - .3 ? FACE[S.k][0] : P.ghost.x) : p.x + (S.k === 3 && !ended() ? -45 : c.look)) : ended() && playing() ? (struck > 2.6 && struck < SNAP - 1 ? 630 : HAND.x + 30) : p.x + c.look;
-  const ox = sw >= ROOM.w ? (ROOM.w - sw) / 2 : clamp(at - sw / 2 - tx, 0, ROOM.w - sw), oy = sh >= ROOM.h ? (S.k === 3 ? (ROOM.h - sh) / 2 : 0) : clamp(p.y - 30 - sh * .6 - ty, 0, ROOM.h - sh);
+  const at = S.k === 4 && !ended() && onRack(P.alive) ? 1128 : S.k > 1 ? (ended() && struck > 2 ? (struck < THREAD() - .3 ? FACE[S.k][0] : P.ghost.x) : p.x + (S.k === 3 && !ended() ? -45 : c.look)) : ended() && playing() ? (struck > 2.6 && struck < SNAP - 1 ? 630 : HAND.x + 30) : p.x + c.look;
+  const ox = sw >= ROOM.w ? (ROOM.w - sw) / 2 : clamp(at - sw / 2 - tx, 0, ROOM.w - sw), oy = sh >= ROOM.h ? (S.k > 2 ? (ROOM.h - sh) / 2 : 0) : clamp(p.y - 30 - sh * .6 - ty, 0, ROOM.h - sh);
   const ease = first || c.ox === undefined ? 1 : 1 - Math.exp(-dt * (ended() ? 3 : 7));
   c.ox = c.ox === undefined ? ox : c.ox + (ox - c.ox) * ease; c.oy = c.oy === undefined ? oy : c.oy + (oy - c.oy) * ease;
   zoom = z; seen = { x: c.x + c.ox, y: c.y + c.oy, w: sw, h: sh };
@@ -1507,8 +1770,10 @@ function half(role, x, y, w, h, dt) {
   const gone = r => mode === 'online' && net && r === net.other && !net.friend;
   drawGhost(P.ghost, spirit, gone('ghost')); drawAlive(P.alive, spirit, gone('alive'));
   if (playing() && !ended() && (mode === 'local' || net.role === role)) prompt(role);
+  if (S.k === 1 && S.n === 2) crankHandle(P.alive.x + P.alive.f * 12, P.alive.y - 24, P.alive.f > 0 ? -.9 : -2.2, spirit);
   if (S.k === 2) supper(spirit, c.x, c.y);
   if (S.k === 3) hushed(spirit, c.x, c.y);
+  if (S.k === 4) stormAir(spirit, c.x, c.y);
   if (S.k > 1) thread();
   else if (ended()) finale(spirit, c.x, c.y, ROOM.w, ROOM.h);
   g.restore();
@@ -1717,6 +1982,143 @@ function hushed(spirit, x, y) {            // after a hard landing
   rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${.45 * Math.min(1, v)})`);
   cry('Shhh!', 1738 + Math.sin(performance.now() / 23) * Math.min(1.5, v), 120, v * 1.4);
 }
+/* Chapter 4: the storm at the window, the trunk, the umbrella and the shelf with its winch. */
+const STORM = {                            // where each piece sits on the landing-parts sheet
+  open: [0, 0, 432, 407], shut: [444, 0, 85, 408], stand: [541, 0, 199, 330], trunk: [0, 420, 407, 195],
+  shelf: [0, 627, 674, 332], shutter: [752, 0, 328, 646], cloth: [1092, 0, 416, 435]
+};
+function storm(n, spirit, x, y, w, h) {    // draws one, or says it couldn't
+  const i = pic(spirit ? 'landing-parts-spirit' : 'landing-parts');
+  if (i) g.drawImage(i, ...STORM[n], x, y, w, h);
+  return !!i;
+}
+const EYES = [[1048.2, 128], [1060, 127.8]];                                                  // the gentleman's, in his portrait
+function parasol(x, y, open, lean, spirit) { // x, y is the hand. Shut it's a stick; open it's a canopy overhead
+  const line = spirit ? '#10181c' : '#1c0f0b', cloth = spirit ? ['#c9d6d8', '#93a6ab', '#a9babd'] : ['#c0392b', '#8c281f', '#a83226'];
+  g.save(); g.translate(x, y); g.rotate(lean); g.lineJoin = g.lineCap = 'round';
+  if (pic(spirit ? 'landing-parts-spirit' : 'landing-parts')) {
+    if (open < .35) { g.rotate(Math.PI); storm('shut', spirit, -10.6, -13, 14.2, 68); }                    // the handle stays in the hand
+    else { g.scale(.25 + .75 * open, 1); storm('open', spirit, -34.9, -53, 70, 66); }
+    g.restore(); return;
+  }
+  g.strokeStyle = line; g.lineWidth = 3.6; path([[0, 12], [0, -46]]); g.strokeStyle = spirit ? '#7f9197' : '#8a6238'; g.lineWidth = 1.8; path([[0, 12], [0, -46]]);
+  g.strokeStyle = line; g.lineWidth = 3.4; g.beginPath(); g.arc(-3.5, 12, 3.5, 0, Math.PI); g.stroke(); g.strokeStyle = spirit ? '#7f9197' : '#8a6238'; g.lineWidth = 1.6; g.beginPath(); g.arc(-3.5, 12, 3.5, 0, Math.PI); g.stroke();
+  const half = 6.5 + open * 28.5, top = -48, rim = -12 - open * 18, n = 4;
+  g.strokeStyle = line; g.lineWidth = .9 + open * .7;
+  for (let i = 0; i < n; i++) {            // the panels, each with its scalloped edge
+    const a = -half + half * 2 * i / n, b = -half + half * 2 * (i + 1) / n;
+    g.fillStyle = cloth[[1, 0, 2, 1][i]]; g.beginPath(); g.moveTo(0, top); g.quadraticCurveTo(a * .86, top + 2 + (1 - open) * 8, a, rim); g.quadraticCurveTo((a + b) / 2, rim - 6 * open, b, rim); g.quadraticCurveTo(b * .86, top + 2 + (1 - open) * 8, 0, top); g.fill(); g.stroke();
+  }
+  g.strokeStyle = line; g.lineWidth = 2.4; path([[0, top], [0, top - 5]]); g.restore();
+}
+function drapes(spirit) {                  // one tall cloth on a rod. Loose, it streams into the room; held, it hangs shut, and shakes as the ghost tires
+  const t = performance.now() / 1000, v = gale, loose = 1 - v.shut, held = act.ghost === CURTAIN.id, shake = held ? Math.max(0, .45 - v.grip) * 5 : 0, line = spirit ? '#10181c' : '#17130e';
+  const at = (u, q) => {                   // u across the rod, q down the cloth
+    const wave = Math.sin(t * 9 - q * 5 + u * 2) * 11 * v.wind * q, x = 822 + u * (26 + 68 * v.shut + 14 * loose * q);
+    return [x + loose * v.wind * Math.pow(q, 1.35) * (150 + u * 26) + wave * .5 + Math.sin(t * 47 + q * 9) * shake * q, 62 + q * (206 - loose * v.wind * (92 + u * 66)) + wave];
+  };
+  const edge = (u, a, b) => { for (let i = 0; i <= 14; i++) g.lineTo(...at(u, a + (b - a) * i / 14)); };
+  const c = g.createLinearGradient(820, 0, 930, 0); (spirit ? ['#5d7179', '#8b9ea5', '#54676f', '#7d9198'] : ['#4d4a3b', '#77725b', '#454235', '#666149']).forEach((k, i) => c.addColorStop(i / 3, k));
+  g.lineJoin = 'round'; g.beginPath(); edge(0, 0, 1); for (let i = 1; i < 9; i++) { const [x, y] = at(i / 9, 1); g.lineTo(x, y + (spirit ? 0 : i % 2 ? -7 : 3)); } edge(1, 1, 0); g.closePath();
+  const cloth = pic(spirit ? 'landing-parts-spirit' : 'landing-parts');
+  if (cloth) {                             // the cloth, laid on in bands so it bends with the wind, then the folds
+    const [sx, sy, sw, sh] = STORM.cloth, N = 14;
+    g.save(); g.clip();
+    for (let i = 0; i < N; i++) {
+      const [ax, ay] = at(0, i / N), [bx, by] = at(1, i / N), [dx, dy] = at(0, (i + 1) / N), [ex, ey] = at(1, (i + 1) / N), wide = Math.max(bx, ex) + 8;
+      g.save(); g.transform((wide - ax) / sw, (by - ay) / sw, (dx - ax) / (sh / N), (dy - ay) / (sh / N), ax, ay);
+      g.drawImage(cloth, sx, sy + i * sh / N, sw, sh / N, -8, -.5, sw + 16, sh / N + 3); g.restore();
+    }
+    g.restore(); g.globalAlpha = .24;
+  }
+  g.fillStyle = c; g.fill(); g.globalAlpha = 1; g.strokeStyle = line; g.lineWidth = 2; g.stroke();
+  g.lineWidth = cloth ? 3 : 1.2; g.strokeStyle = cloth ? 'rgba(14,16,16,.17)' : spirit ? 'rgba(16,24,28,.55)' : 'rgba(20,16,10,.6)'; for (const u of [.17, .36, .52, .7, .86]) { g.beginPath(); edge(u, .02, .97); g.stroke(); }
+  if (!spirit) for (const [u, q] of [[.3, .62], [.66, .44], [.55, .8]]) { const [x, y] = at(u, q); g.fillStyle = 'rgba(18,20,26,.75)'; g.beginPath(); g.ellipse(x, y, 2.6, 7, .3, 0, 7); g.fill(); }       // torn, on the living side
+  g.strokeStyle = line; g.lineWidth = 5; path([[814, 63], [922, 63]]); g.strokeStyle = spirit ? '#8fa3a9' : '#7a5a30'; g.lineWidth = 2.4; path([[814, 63], [922, 63]]);
+}
+function landing(spirit) {
+  const t = performance.now() / 1000, v = gale, line = spirit ? '#10181c' : '#1a110b', wood = spirit ? ['#5f747c', '#41545c', '#8398a0'] : ['#6f4a2c', '#452c1a', '#93683f'], iron = spirit ? '#7f949a' : '#6b655c';
+  for (const d of SHUT[4]) if (!thing('door', spirit, d[0] + 1, d[1], d[2] - 2, d[3])) rect([d[0] + 3, d[1], d[2] - 6, d[3]], spirit ? '#26343a' : '#99704a');
+  g.lineJoin = 'round';
+  // the window: whoever is out there
+  const seenOut = Math.min(1, v.tired * 1.6) * (S.n < 4 ? 1 : 0);
+  g.save(); g.beginPath(); g.rect(844, 68, 58, 168); g.clip();
+  if (seenOut) {                           // the coachman, tall hat and all, when the curtain flies open
+    g.globalAlpha = seenOut * .9; g.fillStyle = '#0a0e13'; const x = 884 - v.tired * 12;
+    g.beginPath(); g.roundRect(x - 9, 104, 18, 24, 2); g.fill(); rect([x - 15, 126, 30, 4], '#0a0e13'); g.beginPath(); g.ellipse(x, 138, 8, 11, 0, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(x - 5, 146); g.quadraticCurveTo(x - 27, 156, x - 27, 240); g.lineTo(x + 27, 240); g.quadraticCurveTo(x + 27, 156, x + 5, 146); g.fill(); g.globalAlpha = 1;
+  }
+  g.restore();
+  // the chain, from the shutter along the ceiling to the winch
+  g.setLineDash([4, 3]); g.lineDashOffset = -turned * 7; g.strokeStyle = line; g.lineWidth = 4; path([[918, 74], [WINCH.x, 74], [WINCH.x, 104]]); g.strokeStyle = iron; g.lineWidth = 2; path([[918, 74], [WINCH.x, 74], [WINCH.x, 104]]); g.setLineDash([]);
+  for (const x of [924, WINCH.x]) { g.fillStyle = iron; g.strokeStyle = line; g.lineWidth = 1.6; g.beginPath(); g.arc(x, 74, 5.5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(x, 74, 1.6, 0, 7); g.stroke(); }
+  // the shelf
+  if (!storm('shelf', spirit, RACK.x, RACK.y - 45, 131.4, 64.7)) {
+  g.fillStyle = wood[1]; g.strokeStyle = line; g.lineWidth = 1.8;
+  for (const x of [RACK.x + 12, RACK.x + RACK.w - 14]) { g.beginPath(); g.moveTo(x, RACK.y + 7); g.lineTo(x, RACK.y + 34); g.quadraticCurveTo(x + 2, RACK.y + 12, x + 22, RACK.y + 7); g.closePath(); g.fill(); g.stroke(); }
+  rect([RACK.x, RACK.y, RACK.w + 8, 9], wood[0]); rect([RACK.x, RACK.y, RACK.w + 8, 2.4], wood[2]); g.strokeRect(RACK.x, RACK.y, RACK.w + 8, 9);
+  rect(RAIL, wood[0]); g.strokeRect(...RAIL); g.fillStyle = wood[2]; g.beginPath(); g.arc(RAIL[0] + 4, RAIL[1], 5, 0, 7); g.fill(); g.stroke();
+  }
+  // the trunk he packed for the sailor
+  const [tx, ty, tw, th] = TRUNK; g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(tx + tw / 2, ty + th, tw * .56, 5, 0, 0, 7); g.fill();
+  if (!storm('trunk', spirit, tx, UP - 55.6, tw, 55.6)) {
+  g.fillStyle = spirit ? '#5c7179' : '#5b3a24'; g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.roundRect(tx, ty, tw, th, 5); g.fill(); g.stroke();
+  rect([tx + 1, ty + 18, tw - 2, 2.4], line); for (const x of [14, tw - 24]) { rect([tx + x, ty + 1, 10, th - 2], spirit ? '#879ba2' : '#8a5f35'); g.lineWidth = 1.2; g.strokeRect(tx + x, ty + 1, 10, th - 2); rect([tx + x + 1.5, ty + 21, 7, 7], spirit ? '#c3d0d2' : '#c09a4e'); }
+  rect([tx + tw / 2 - 6, ty + 13, 12, 12], spirit ? '#c3d0d2' : '#c09a4e'); g.strokeRect(tx + tw / 2 - 6, ty + 13, 12, 12);
+  for (const [x, y] of [[0, 0], [tw - 9, 0], [0, th - 9], [tw - 9, th - 9]]) { rect([tx + x, ty + y, 9, 9], spirit ? '#9db0b5' : '#a07c3f'); g.strokeRect(tx + x, ty + y, 9, 9); }
+  }
+  // the umbrella stand
+  if (!S.n) parasol(STAND.x + 1, 302, 0, Math.PI + .1, spirit);
+  if (!storm('stand', spirit, STAND.x - 13, UP - 43, 26, 43)) {
+  g.fillStyle = iron; g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(STAND.x - 13, 322); g.lineTo(STAND.x - 10, UP); g.lineTo(STAND.x + 10, UP); g.lineTo(STAND.x + 13, 322); g.closePath(); g.fill(); g.stroke();
+  g.lineWidth = 1.2; for (const x of [-7, 0, 7]) path([[STAND.x + x, 326], [STAND.x + x * .8, UP - 3]]);
+  }
+  drapes(spirit);
+  const down = 12 + v.drop * 164 + (S.n < 4 && v.wind > .3 && v.drop > .02 ? Math.sin(t * 31) * 2 : 0);                                      // the shutter rolls down in front of it all, and bangs in the wind
+  g.save(); g.beginPath(); g.rect(826, 60, 92, 8 + down); g.clip();
+  if (!storm('shutter', spirit, 826, 68 + down - 181.2, 92, 181.2)) for (let y = 68 + down; y > 50; y -= 12) { rect([826, y - 12, 92, 12], wood[1]); rect([826, y - 12, 92, 8.6], wood[0]); rect([826, y - 12, 92, 1.8], wood[2]); }
+  g.restore(); g.strokeStyle = line; g.lineWidth = 2.2; g.strokeRect(826, 60, 92, 8 + down); rect([866, 62 + down, 12, 3], iron);
+  if (spirit) {
+    if (S.n < 4 && act.ghost !== CURTAIN.id && !v.tired) { warmth(CURTAIN.x + 14, 176, 200, 260, .34 * breath()); dust(836, 100, 90, 130, 9, .8); }
+    if (pic('landing-spirit')) {           // his eyes: on the ghost, except when he wants somebody to look up at the shelf
+      const up = S.n === 1 && t % 7 < 2.6, to = up ? [1340, 100] : ended() ? [P.alive.x, P.alive.y - 40] : [P.ghost.x, P.ghost.y - 30], shutEye = t % 5.3 < .13;
+      for (const [x, y] of EYES) {
+        const d = Math.hypot(to[0] - x, to[1] - y) || 1;
+        g.fillStyle = '#8f9a9e'; g.beginPath(); g.ellipse(x, y, 2.3, 1.35, 0, 0, 7); g.fill();
+        if (shutEye) { g.strokeStyle = '#20282c'; g.lineWidth = .8; path([[x - 2.2, y], [x + 2.2, y]]); }
+        else { g.fillStyle = '#151b1f'; g.beginPath(); g.arc(x + (to[0] - x) / d * 1.15, y + (to[1] - y) / d * .45, 1.15, 0, 7); g.fill(); }
+      }
+    }
+  }
+  g.save(); g.translate(WINCH.x, WINCH.y); g.rotate(turned);
+  if (!thing('crank', spirit, -13, -13, 50, 27)) { g.lineWidth = 3; g.strokeStyle = line; g.fillStyle = iron; g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fill(); g.stroke(); g.lineWidth = 6; path([[0, 0], [22, 0]]); }
+  g.restore();
+}
+function stormAir(spirit, x, y) {          // over everything: the umbrella in the human's hand, leaves, the wind itself, and the lamp sinking
+  const t = performance.now() / 1000, v = gale, a = P.alive;
+  if (S.n) {
+    const o = v.open, sway = Math.sin(t * 3) * .05;
+    if (o > .02) parasol(a.x + a.f * 7, a.y - 38, o, clamp(a.vx / 1400, -.2, .2) + sway + a.f * .04, spirit);
+    else if (act.alive !== WINCH.id) parasol(a.x - a.f * 3, a.y - 24, 0, -a.f * .62, spirit);
+  }
+  for (const l of v.leaves) {
+    g.save(); g.translate(l.x, l.y); g.rotate(l.a * 2.3); g.scale(1, .45 + .55 * Math.abs(Math.sin(l.a * 1.7)));
+    g.fillStyle = spirit ? '#aebfc3' : ['#a8662c', '#8a4a24', '#b98a3c'][Math.floor(l.a) % 3 | 0] || '#a8662c'; g.strokeStyle = spirit ? 'rgba(16,24,28,.7)' : 'rgba(26,16,10,.7)'; g.lineWidth = .8;
+    g.beginPath(); g.moveTo(-5, 0); g.quadraticCurveTo(0, -4.4, 5, 0); g.quadraticCurveTo(0, 4.4, -5, 0); g.fill(); g.stroke(); g.restore();
+  }
+  if (v.wind > .05) {
+    g.lineCap = 'round';
+    for (let i = 0; i < 15; i++) {         // long pale strokes, rising a little as they cross
+      const q = (t * (.62 + i % 4 * .13) + i * .377) % 1, sx = 900 + q * 640, sy = 120 + (i * 53 % 225) - q * 46, long = 40 + i % 3 * 26;
+      if (sheltered(sx, sy) || sheltered(sx - long, sy)) continue;
+      g.strokeStyle = spirit ? `rgba(214,232,238,${.34 * v.wind * Math.sin(q * Math.PI)})` : `rgba(238,232,214,${.27 * v.wind * Math.sin(q * Math.PI)})`; g.lineWidth = 1 + i % 3 * .5;
+      g.beginPath(); g.moveTo(sx - long, sy + 5); g.quadraticCurveTo(sx - long / 2, sy - 3 + Math.sin(t * 6 + i) * 4, sx, sy); g.stroke();
+    }
+    g.lineCap = 'butt';
+  }
+  const low = act.ghost === CURTAIN.id ? clamp((.42 - v.grip) / .42, 0, 1) : Math.min(1, v.tired);      // the lamp warns them that the curtain is about to go
+  if (low && S.n < 4) rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,10,${low * (spirit ? .28 : .5)})`);
+}
 // The guest book, on the little table in the hall.
 function guestBook(spirit) {
   const x = 497, y = 594;
@@ -1733,7 +2135,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'study-parts', 'study-parts-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'study-parts', 'study-parts-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = () => { i.ready = true; if (n.startsWith('girl')) showLooks(); };
   i.src = 'art/' + n + '.webp';
@@ -1748,7 +2150,7 @@ function thing(n, spirit, x, y, w, h) {    // draws an object, or says it couldn
   return !!i;
 }
 function backdrop(r, spirit) {
-  const i = pic(r.pic + (spirit ? '-spirit' : ''));
+  const i = pic(r.pic + (S.k === 4 && r.pic === 'landing' ? '-bare' : '') + (spirit ? '-spirit' : ''));     // the storm has a curtain of its own
   if (i) g.drawImage(i, r.x, r.y, 800, 300);
   return !!i;
 }
@@ -1759,6 +2161,11 @@ function openings(spirit) {                // the thickness of the wall, seen th
   }
 }
 
+function hungLadder(spirit, x) {           // in Chapter 1 its top is still up through the hatch, until it comes down
+  g.save(); g.beginPath(); g.rect(x - 30, UP, 60, DOWN - UP); g.clip();
+  const drawn = thing('ladder', spirit, x - 22, ladderFeet() - (DOWN - UP), 44, DOWN - UP);
+  g.restore(); return drawn;
+}
 function aliveHouse(cx, cy, cw, ch) {
   rect([cx, cy, cw, ch], '#1c1814');
   for (const r of rooms) {
@@ -1770,7 +2177,7 @@ function aliveHouse(cx, cy, cw, ch) {
   for (const [x, y] of portraits) if (!painted(x, y, false)) rect([x, y, 66, 84], 'rgba(255,240,210,.09)');  // pale patch where a picture hung
   openings(false);
   for (const x of ladders) {
-    if (thing('ladder', false, x - 22, UP, 44, DOWN - UP)) continue;
+    if (hungLadder(false, x)) continue;
     g.fillStyle = '#a5825a';
     g.fillRect(x - 21, UP, 6, 340); g.fillRect(x + 15, UP, 6, 340);
     for (let y = UP + 22; y < DOWN; y += 28) g.fillRect(x - 18, y, 36, 5);
@@ -1786,9 +2193,10 @@ function aliveHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(3, 7)) rect([s[0], s[1], s[2], 7], '#8a6b4b');                                // floorboards
   rect(crack, '#3d3028');
   g.strokeStyle = '#120d0a'; g.lineWidth = 4; path(crackLine);
-  boards(false); doorway(false); clock(false); guestBook(false);
+  boards(false); doorway(false); clock(false); looseHandle(false); guestBook(false);
   if (S.k === 2) kitchen(false);
   if (S.k === 3) studyRoom(false);
+  if (S.k === 4) landing(false);
 }
 function spiritHouse(cx, cy, cw, ch) {
   rect([cx, cy, cw, ch], '#26343a');
@@ -1802,7 +2210,7 @@ function spiritHouse(cx, cy, cw, ch) {
     g.beginPath(); g.arc(x + 33, y + 33, 11, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 33, y + 72, 21, Math.PI, 0); g.stroke();
   }
   g.strokeStyle = 'rgba(222,232,222,.45)';
-  for (const x of ladders) { if (thing('ladder', true, x - 22, UP, 44, DOWN - UP)) continue; path([[x - 18, UP], [x - 18, DOWN]]); path([[x + 18, UP], [x + 18, DOWN]]); for (let y = UP + 24; y < DOWN; y += 28) path([[x - 18, y], [x + 18, y]]); }
+  for (const x of ladders) { if (hungLadder(true, x)) continue; path([[x - 18, UP], [x - 18, DOWN]]); path([[x + 18, UP], [x + 18, DOWN]]); for (let y = UP + 24; y < DOWN; y += 28) path([[x - 18, y], [x + 18, y]]); }
   for (const l of ledges) {
     if (l.kind === 'hatch') { g.setLineDash([9, 7]); path([[l.x, l.y + 3], [l.x + l.w, l.y + 3]]); g.setLineDash([]); }
     else if (thing(l.kind, true, l.x - 4, l.y, l.w + 8, DOWN - l.y)) continue;
@@ -1813,30 +2221,98 @@ function spiritHouse(cx, cy, cw, ch) {
   for (const s of solids) { rect(s, '#172126'); }
   for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
   g.strokeRect(0, 60, W, 640);
-  g.setLineDash([10, 12]); g.strokeStyle = '#d9b36a'; g.strokeRect(...crack); g.setLineDash([]);              // the way through
-  boards(true); doorway(true); clock(true); guestBook(true);
+  if (S.k === 1) crackLight(); else { g.strokeStyle = '#0c1215'; g.lineWidth = 4; path(crackLine); }
+  boards(true); doorway(true); clock(true); looseHandle(true); guestBook(true);
   if (S.k === 2) kitchen(true);
   if (S.k === 3) studyRoom(true);
+  if (S.k === 4) landing(true);
 }
 const INK = { true: '#dee8de', false: '#8a6b4b' };
 let falling = [], seenBroken = 0;
-function tick(x, y) {                       // the ghost's chalk mark, with a dark edge so it shows on any wall
-  const line = [[x + 22, y - 19], [x + 31, y - 9], [x + 48, y - 29]];
-  g.strokeStyle = 'rgba(20,16,12,.55)'; g.lineWidth = 8; path(line);
-  g.strokeStyle = '#f4f1e4'; g.lineWidth = 4; path(line);
+/* The ghost sees where the living once touched the house: a warm light still hangs there, with a little dust turning in it. */
+const breath = (at = 0) => .8 + .2 * Math.sin(performance.now() / 620 + at);
+function warmth(x, y, w, h, a) {           // a soft pool of lamplight, w by h
+  g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(w / 2, h / 2);
+  const c = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  c.addColorStop(0, `rgba(236,170,84,${a})`); c.addColorStop(.35, `rgba(214,138,58,${a * .5})`); c.addColorStop(1, 'rgba(190,110,40,0)');
+  g.fillStyle = c; g.fillRect(-1, -1, 2, 2); g.restore();
+}
+function dust(x, y, w, h, n, a, seed = 0) { // specks rising through it
+  const t = performance.now() / 1000;
+  for (let i = 0; i < n; i++) {
+    const q = ((i * .618 + seed * .37) + t * (.05 + (i % 3) * .018)) % 1, px = x + w * ((i * .379 + seed * .21) % 1) + Math.sin(t * .7 + i * 2.4) * 5, r = .7 + (i % 3) * .45;
+    g.fillStyle = `rgba(255,226,166,${a * Math.sin(q * Math.PI)})`; g.beginPath(); g.arc(px, y + h * (1 - q), r, 0, 7); g.fill();
+  }
+}
+const RAGGED = Array.from({ length: 39 }, (_, i) => {                                         // the crack's two edges at each height: they wander together, and pinch shut at both ends
+  const u = i / 38, n = k => { const v = Math.sin(i * 12.99 * k + k * 78.2) * 43758.5; return v - Math.floor(v) - .5; };
+  const mid = Math.sin(u * 7 + 1) * 3.2 + Math.sin(u * 17) * 1.5 + n(1) * 2.2, open = 1.2 + 6.4 * Math.sin(Math.PI * Math.min(1, u * 1.02)) ** .6 + n(2) * 2;
+  return [mid - open, mid + open, u * 188 + 1];
+});
+function crackLight() {                    // the split in the wall: firelight from the other side leaks through, wide enough for a ghost
+  const [x, y, w] = crack, mid = x + w / 2, k = breath();
+  rect(crack, '#1b252a');
+  for (let i = 1; i < 10; i++) rect([x, y + i * 19, w, 1.4], 'rgba(10,15,18,.8)');                                                           // the bricks inside the wall
+  warmth(mid, y + 95, 210, 290, .4 * k);
+  const shape = fit => { g.beginPath(); for (const [l, r, py] of RAGGED) g.lineTo(mid + (l + r) / 2 + (l - r) / 2 * fit, y + py); for (const [l, r, py] of RAGGED.slice().reverse()) g.lineTo(mid + (l + r) / 2 + (r - l) / 2 * fit, y + py); g.closePath(); };
+  g.lineJoin = 'round'; shape(1.25); g.fillStyle = '#080c0e'; g.fill(); shape(.92); g.fillStyle = '#23160d'; g.fill();
+  g.save(); g.globalAlpha = .75 + .25 * k; g.shadowColor = 'rgba(240,170,84,.9)'; g.shadowBlur = 16 * zoom; shape(.36); g.fillStyle = '#7d4d24'; g.fill(); g.shadowBlur = 5 * zoom; shape(.13); g.fillStyle = '#e9b873'; g.fill(); g.restore();
+  g.strokeStyle = 'rgba(6,10,12,.85)';
+  for (const [i, side, dx, dy] of [[4, 0, -13, 10], [11, 1, 15, -8], [17, 0, -16, -6], [23, 1, 12, 12], [30, 0, -11, 9], [33, 1, 14, -5]]) {              // hairlines running off into the plaster
+    const px = mid + RAGGED[i][side], py = y + RAGGED[i][2]; g.lineWidth = 1.5; path([[px, py], [px + dx * .4, py + dy * .15], [px + dx * .6, py + dy * .7]]); g.lineWidth = .8; path([[px + dx * .6, py + dy * .7], [px + dx, py + dy]]);
+  }
+  dust(mid - 40, y + 10, 80, 170, 12, .8);
+}
+/* The chalk: one rough stroke along the board, made of grains, that slips a little on the way. Each board has its own. */
+const strokes = [], chalked = [];
+function stroke(n) {
+  if (strokes[n]) return strokes[n];
+  const c = strokes[n] = document.createElement('canvas'), q = c.getContext('2d'), k = 5; c.width = 76 * k; c.height = 24 * k; q.scale(k, k);
+  let seed = n * 7919 + 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const slip = 26 + rnd() * 20, jump = (rnd() < .5 ? -1 : 1) * (1.3 + rnd() * .9), tilt = (rnd() - .5) * .07, a = rnd() * 6, b = rnd() * 6;
+  const way = x => 12 + (x - 38) * tilt + Math.sin(x * .13 + a) * .55 + Math.sin(x * .5 + b) * .3 + (x > slip ? jump * Math.min(1, (x - slip) / 2.5) * Math.max(.25, 1 - (x - slip) / 34) : 0);
+  const pass = (from, to, off, wide, full) => {
+    for (let x = from; x < to; x += .1) {
+      const press = full * (.78 + .22 * Math.sin(x * .33 + a * 2)) * Math.min(1, (x - from) / 2 + .3, (to - x) / 5 + .12), y = way(x) + off;
+      for (let i = 0; i < 9; i++) {
+        const d = (rnd() * 2 - 1), keep = press * (1 - Math.abs(d) ** 3 * .75);
+        if (rnd() > keep) continue;
+        const s = .22 + rnd() * .34; q.fillStyle = `rgba(${246 - rnd() * 14 | 0},${243 - rnd() * 14 | 0},${230 - rnd() * 16 | 0},${.45 + rnd() * .55})`; q.fillRect(x + rnd() * .4, y + d * wide, s, s * .8);
+      }
+    }
+  };
+  pass(5 + rnd() * 3, 69 + rnd() * 4, 0, 1.55, 1); pass(slip - 9, slip + 15, 2.3, .8, .55);      // the line, and where the chalk caught and went over it again
+  for (let i = 0; i < 40; i++) { const x = 6 + rnd() * 64; q.fillStyle = `rgba(244,240,226,${.12 + rnd() * .3})`; q.fillRect(x, way(x) + 2.5 + rnd() * rnd() * 7, .5, .5); }      // crumbs
+  return c;
+}
+function chalk(i, x, y) {
+  const m = chalked[i], on = bit(mask.ghost, i), t = m ? (performance.now() - m.at) / 1000 : 9;
+  if (!on && t > .35) return;
+  const q = on ? Math.min(1, t / .38) : 1, c = stroke(i);
+  g.save(); if (!on) g.globalAlpha = 1 - t / .35;                                              // drawn along the board, rubbed out all at once
+  g.drawImage(c, 0, 0, Math.max(1, c.width * q), c.height, x - 3, y - 4.5, 76 * q, 24); g.restore();
+  if (on && t < .9) for (let n = 0; n < 9; n++) { const u = t - n * .04; if (u > 0) { g.fillStyle = `rgba(244,240,226,${.5 * Math.max(0, 1 - u * 1.4)})`; g.beginPath(); g.arc(x + 6 + n * 7.4 + Math.sin(n * 9) * u * 12, y + 4 - u * 16 + u * u * 26, 1.1 + u * 1.6, 0, 7); g.fill(); } }
 }
 function boards(spirit) {
+  if (S.k > 3) {                           // mended, once and for all
+    rect([882, UP, 636, 43], spirit ? '#172126' : '#2d241e'); rect([882, UP - (spirit ? 1.5 : 0), 636, spirit ? 3 : 7], spirit ? '#6d828a' : '#8a6b4b'); return;
+  }
   const gp = P.ghost;
   for (let i = 0; i < BOARDS; i++) {
+    if (!chalked[i] || chalked[i].on !== bit(mask.ghost, i)) chalked[i] = { on: bit(mask.ghost, i), at: chalked[i] ? performance.now() : -1e4 };
     if (bit(mask.alive, i)) continue;
-    const [x, y, w] = boardAt(i), near = gp.y <= UP + 1 && Math.abs(gp.x - x - w / 2) < 150;
-    if (spirit) {
-      const good = near && !bit(S.b, i), drawn = thing('board', true, x + 1, y, w - 2, 16);
-      if (drawn && !good) { if (bit(mask.ghost, i)) tick(x, y); continue; }
-      rect([x + 2, y, w - 4, 16], good ? '#d9b36a' : '#172126');
-      g.strokeStyle = good ? '#f3dca6' : 'rgba(222,232,222,.6)'; g.lineWidth = 2; g.strokeRect(x + 2, y, w - 4, 16);
-    } else if (!thing('board', false, x + 1, y, w - 2, 16)) { rect([x + 1, y, w - 2, 16], '#7a6449'); rect([x + 1, y, w - 2, 4], '#92795a'); rect([x + 12, y + 8, 30, 2], '#574631'); }
-    if (bit(mask.ghost, i)) tick(x, y);
+    const [x, y, w] = boardAt(i), near = gp.y <= UP + 1 ? clamp((175 - Math.abs(gp.x - x - w / 2)) / 50, 0, 1) : 0, good = spirit && !bit(S.b, i) ? near * breath(i) : 0;
+    if (!thing('board', spirit, x + 1, y, w - 2, 16)) {
+      if (spirit) { rect([x + 2, y, w - 4, 16], '#172126'); g.strokeStyle = 'rgba(222,232,222,.6)'; g.lineWidth = 2; g.strokeRect(x + 2, y, w - 4, 16); }
+      else { rect([x + 1, y, w - 2, 16], '#7a6449'); rect([x + 1, y, w - 2, 4], '#92795a'); rect([x + 12, y + 8, 30, 2], '#574631'); }
+    }
+    if (good) {                            // a good board: lamplight in the grain, a bright worn edge, and a glow standing on it
+      g.save(); g.globalCompositeOperation = 'lighter';
+      rect([x + 2, y + 1, w - 4, 14], `rgba(196,120,44,${.5 * good})`); rect([x + 3, y, w - 6, 1.8], `rgba(255,214,140,${.85 * good})`);
+      g.restore(); g.save(); g.beginPath(); g.rect(x - 30, y - 60, w + 60, 60); g.clip(); warmth(x + w / 2, y + 2, w * 1.35, 108, .62 * good); g.restore();
+      dust(x + 8, y - 52, w - 16, 50, 6, .9 * good, i);
+    }
+    chalk(i, x, y);
   }
   for (const f of falling) {
     const t = (performance.now() - f.at) / 1000, [x, y, w] = boardAt(f.i);
@@ -1844,13 +2320,42 @@ function boards(spirit) {
     rect([-w / 2, -8, w / 2 - 3, 14], INK[spirit]); rect([3, -8 + t * 30, w / 2 - 3, 14], INK[spirit]); g.restore();
   }
 }
+/* The first strike shakes the crank's handle out of the wall. It bounces out of the door, along the landing,
+   and drops between two boards onto the cupboard. Each device plays this for itself: loose is the seconds since. */
+let loose = 0;
+const ROLLS = .45, TEETERS = 2.85, DROPS = 3.3, LANDS = 3.72;
+function handleAt(t) {                     // x, y, how far it has turned
+  if (t < ROLLS) { const u = t / ROLLS; return [CRANK.x + 65 * u, CRANK.y + 34 * u - Math.sin(u * Math.PI) * 26, u * 5]; }
+  const x = Math.min(1375, 585 + (t - ROLLS) / (TEETERS - ROLLS) * 790), roll = 5 + (x - 585) / 17;
+  if (t < TEETERS) return [x, UP - 8 - Math.abs(Math.sin((t - ROLLS) * 7.85)) * 20, roll];
+  if (t < DROPS) return [x, UP - 8, roll + Math.sin((t - TEETERS) * 24) * .35];
+  if (t < LANDS) { const u = t - DROPS; return [x + u * 14, UP - 8 + u * u * 885, roll + u * 5]; }
+  const u = Math.min(1, (t - LANDS) / .4), rest = Math.ceil((roll + 2.1) / (Math.PI * 2)) * Math.PI * 2 + .16;
+  return [x + 6 + u * (HANDLE.x - x - 6), HANDLE.y - Math.sin(u * Math.PI) * 14, roll + 2.1 + (rest - roll - 2.1) * u];
+}
+function crankHandle(x, y, a, spirit) {
+  g.save(); g.translate(x, y); g.rotate(a);
+  if (!thing('crank', spirit, -13, -13, 50, 27)) {
+    g.lineWidth = 3; g.strokeStyle = spirit ? INK.true : '#2d1c11'; g.fillStyle = spirit ? '#1d2a30' : '#8d8d8b'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); g.stroke();
+    g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[0, 0], [24, 0]]);
+  }
+  g.restore();
+}
+function looseHandle(spirit) {
+  if (S.k !== 1 || S.n !== 1) return;
+  if (spirit && loose > LANDS) { warmth(HANDLE.x + 8, HANDLE.y, 150, 96, .5 * breath()); dust(HANDLE.x - 34, HANDLE.y - 52, 84, 60, 7, .85); }
+  crankHandle(...handleAt(loose), spirit);
+}
 let lift = 0, handAt = 9, struck = 0, turned = 0;
 function animate(dt) {                     // small movements, worked out here from the shared facts
   lift = toward(lift, doorOpen() ? 1 : 0, dt * 7);
   const to = S.s === 3 && struck > SNAP ? 11.8 : 9 + S.s + (S.c === 1 ? .9 : 0);     // the minute hand: a quarter to twelve, midnight, then back to 11:59
   handAt = S.s === 0 && handAt > 10.5 ? 9 : toward(handAt, to, dt * (to > handAt ? .75 : 1.6));
+  easeTable(dt);
+  if (S.k === 1 && S.n === 1) loose += dt;
   if (S.k === 2) easeStove(dt);
   if (S.k === 3) easeStudy(dt);
+  if (S.k === 4) easeGale(dt);
   if (stove.boils !== stove.seen) { stove.seen = stove.boils; stove.clatter = 2; }
   stove.clatter = Math.max(0, stove.clatter - dt);
   stove.fill = S.k === 2 && S.c === 1 ? Math.min(1, stove.fill + dt * 1000 / STEADY) : S.k === 2 && !shining() ? 0 : Math.max(0, stove.fill - dt * 3);
@@ -1869,32 +2374,42 @@ function doorway(spirit) {
   else { rect([x + 3, y - up, w - 6, h], '#99704a'); rect([x + 14, y - up, 2, h], '#5d412a'); }
   g.restore();
   if (S.d) return;
+  if (spirit) warmth(839, by, 150, 104, .62 * breath());
   if (thing('bolt', spirit, 814, by - 11, 50, 22)) {                                                          // the bolt, on the far side
-    if (spirit) { g.strokeStyle = '#d9b36a'; g.lineWidth = 2.5; g.strokeRect(811, by - 14, 56, 28); }
+    if (spirit) { warmth(839, by, 74, 40, .55 * breath()); dust(806, by - 44, 66, 66, 8, .9); }
   } else if (spirit) { g.strokeStyle = '#d9b36a'; g.lineWidth = 3; g.strokeRect(818, by - 7, 44, 14); path([[826, 612], [826, 676]]); }
   else { rect([823, 606, 6, 76], '#3a3a3c'); rect([815, by - 7, 47, 14], '#9a9a98'); }
 }
 function clock(spirit) {
   const { x, y } = HAND, line = spirit ? INK.true : '#2d1c11';
   const swing = S.k === 1 && S.s === 3 && struck < SNAP ? Math.sin(performance.now() / 300) : 0, hour = (11 + handAt / 12) * Math.PI / 6, a = handAt * Math.PI / 6;
-  for (const [w, c] of spirit ? [[3, line]] : [[6, '#1c130c'], [3, '#8f8d86']]) { g.lineWidth = w; g.strokeStyle = c; path([[x + 40, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]); }   // rod to the crank
+  for (const [w, c] of spirit ? [[6, '#11191d'], [3, '#7f949a']] : [[6, '#1c130c'], [3, '#8f8d86']]) { g.lineWidth = w; g.strokeStyle = c; path([[x + 40, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]); }   // rod to the crank
   if (thing('clock', spirit, x - 56, y - 75, 112, 265)) {
     const bx = x + Math.sin(swing * .2) * 72, by = y + 62 + Math.cos(swing * .2) * 72;
-    g.strokeStyle = g.fillStyle = spirit ? '#dee8de' : '#b8924e'; g.lineWidth = 2.5; path([[x, y + 62], [bx, by]]);
+    g.strokeStyle = g.fillStyle = spirit ? '#93a7ab' : '#b8924e'; g.lineWidth = 2; path([[x, y + 62], [bx, by]]);
     g.beginPath(); g.arc(bx, by, 7, 0, 7); g.fill();
-    g.lineWidth = 5; g.strokeStyle = spirit ? '#7d918f' : '#5b4331'; path([[x, y - 4], [x + Math.sin(hour) * 14, y - 4 - Math.cos(hour) * 14]]);
-    g.lineWidth = 4; g.strokeStyle = spirit ? '#d9b36a' : '#2d1c11'; path([[x, y - 4], [x + Math.sin(a) * 25, y - 4 - Math.cos(a) * 25]]);
-    if (spirit && S.f && S.s < 3) { g.lineWidth = 2.5; g.beginPath(); g.arc(x, y - 4, 36, 0, 7); g.stroke(); }
+    const asks = spirit && S.f && S.s < 3 && !handleOff();
+    if (asks) { warmth(x, y - 4, 190, 190, .15 * breath()); dust(x - 44, y - 54, 88, 90, 10, .8); }
+    clockHand(x, y - 4, hour, 17, 2.1, spirit ? '#33434a' : '#3a281b');
+    if (asks) { g.save(); g.shadowColor = 'rgba(236,160,66,.95)'; g.shadowBlur = 9 * zoom * breath(); }
+    clockHand(x, y - 4, a, 26, 2, asks ? '#a8642a' : spirit ? '#33434a' : '#2d1c11');
+    if (asks) g.restore();
   } else plainClock(x, y, spirit, line, swing * .3, a);
-  g.save(); g.translate(CRANK.x, CRANK.y); g.rotate(turned);
-  if (!thing('crank', spirit, -13, -13, 50, 27)) {
-    g.lineWidth = 3; g.strokeStyle = line; g.fillStyle = spirit ? '#1d2a30' : '#8d8d8b'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); g.stroke();
-    g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[0, 0], [24, 0]]);
+  if (!handleOff()) crankHandle(CRANK.x, CRANK.y, turned, spirit);
+  else {                                   // only the bare peg is left
+    if (spirit && S.n === 2) warmth(CRANK.x, CRANK.y, 110, 90, .4 * breath());
+    for (const [r, c] of spirit ? [[7, '#11191d'], [4.5, '#7f949a'], [2, '#33434a']] : [[7, '#1c130c'], [4.5, '#8f8d86'], [2, '#3a2c20']]) { g.fillStyle = c; g.beginPath(); g.arc(CRANK.x, CRANK.y, r, 0, 7); g.fill(); }
   }
-  g.restore();
   for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s && struck < SNAP ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
   const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'It heard one of you, then the other. Let go, then together.' : S.c === 3 ? 'It struck! Let go, and ask it again.' : S.c === 1 ? 'It’s moving. Hold on!' : '';
   if (say) note(say, x + 78, y + 92, 'left');
+}
+function clockHand(x, y, a, long, wide, c) { // an old iron hand: a tail, a ring near the tip and a point
+  g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = g.strokeStyle = c;
+  g.beginPath(); g.moveTo(-wide * .45, 5); g.lineTo(-wide * .7, -long * .55); g.lineTo(wide * .7, -long * .55); g.lineTo(wide * .45, 5); g.fill();
+  g.lineWidth = 1.3; g.beginPath(); g.arc(0, -long * .64, wide * 1.15, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(-wide * .8, -long * .72); g.lineTo(0, -long); g.lineTo(wide * .8, -long * .72); g.fill();
+  g.beginPath(); g.arc(0, 0, 2.8, 0, 7); g.fill(); g.restore();
 }
 function plainClock(x, y, spirit, line, swing, a) {
   const wood = spirit ? '#1d2a30' : '#5a3d2a';
@@ -1917,7 +2432,7 @@ function note(t, x, y, align) {
 function prompt(role) {
   const p = P[role], t = target(role), key = !$('pads').hidden ? 'Use' : mode === 'local' && role === 'ghost' ? 'Enter' : 'E';
   let say = '';
-  if (t && !p.holding && !(t === STOVE && stove.grip > 0)) say = 'Hold ' + key;
+  if (t && !p.holding && !(t === STOVE && stove.grip > 0) && !(t === BROLLY && (!gale.flown || gale.used || gale.auto || p.m === 2))) say = 'Hold ' + key;
   else if (!t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) say = key + (bit(mask.ghost, i) ? ' to rub out' : ' to mark'); }
   if (say) note(say, p.x, p.y - SIZE[role].h - 22);
 }
@@ -1945,7 +2460,8 @@ function drawKid(p, sheet, gone) {
   const t = performance.now() / 1000, n = gait.alive.n, breath = Math.sin(t * 2.1);
   g.save(); g.globalAlpha = gone ? .35 : 1;
   const tending = S.k === 2 && stove.grip > 0 && p.m === 0 && Math.abs(p.x - STOVE.x) < STOVE.r;                       // hands stay on the crank between one pull and the next
-  if (act.alive === CRANK.id || tending) { pose(sheet, KID, 5, { ...p, f: (tending ? STOVE.x : CRANK.x) >= p.x ? 1 : -1 }, { tall: 1 + Math.sin(turned) * .02, tilt: tending ? stove.spin * .008 : 0 }); }
+  if (act.alive === CRANK.id || act.alive === WINCH.id || tending) { pose(sheet, KID, 5, { ...p, f: (tending ? STOVE.x : S.k === 4 ? WINCH.x : CRANK.x) >= p.x ? 1 : -1 }, { tall: 1 + Math.sin(turned) * .02, tilt: tending ? stove.spin * .008 : 0 }); }
+  else if (act.alive === TABLE.id && S.k === 1) pose(sheet, KID, p.m === 1 ? STEPS[Math.floor(n / STRIDE) % 4] : 0, p, { tilt: p.m === 1 ? .13 * p.f : .05 * p.f });    // leaning into it
   else if (p.m === 3) pose(sheet, KID, 4, p, { flip: p.f * (Math.floor(n / CLIMB) % 2 ? -1 : 1) });
   else if (p.m === 2) pose(sheet, KID, 3, p, {});
   else if (p.m === 1) pose(sheet, KID, STEPS[Math.floor(n / STRIDE) % 4], p, { up: Math.abs(Math.sin(n / STRIDE * Math.PI / 2)) * 1.5 });
@@ -1955,7 +2471,7 @@ function drawKid(p, sheet, gone) {
 function drawSpook(p, sheet, spirit, gone) {
   const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = ended() && struck > 0 && struck < (S.k > 1 ? 3 : SNAP);
   g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
-  if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : ((S.k === 3 ? (study.books[act.ghost - 20] || p).x + p.f : S.k === 2 ? (PANS[act.ghost - 10] || p).x : HAND.x) >= p.x ? 1 : -1) }, { up });
+  if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : ((S.k === 3 ? (study.books[act.ghost - 20] || p).x + p.f : S.k === 4 ? CURTAIN.x : S.k === 2 ? (PANS[act.ghost - 10] || p).x : HAND.x) >= p.x ? 1 : -1) }, { up });
   else if (won) pose(sheet, SPOOK, 3, p, { up: up + Math.abs(Math.sin(t * 5)) * 6 });
   else if (gait.ghost.gliding) pose(sheet, SPOOK, 1, p, { up });
   else pose(sheet, SPOOK, 0, p, { up, tilt: Math.sin(t * 1.3) * .025 });
@@ -2061,17 +2577,18 @@ function shush() {                         // the room's own "shhh": a breath of
 }
 function wanted() {                        // how loud each loop should be right now. This is what makes the music follow the game
   if (!playing()) return { piano: .5, wind: .2 };
-  if (S.i < DONE) return scene() < 3 ? { piano: scene() ? .3 : .12, wind: scene() ? .25 : .6 } : { piano: .55, wind: .2 };              // the party gets closer as you sign
+  if (S.i < DONE) return scene() === 4 ? { wind: .5 } : scene() < 3 ? { piano: scene() ? .3 : .12, wind: scene() ? .25 : .6 } : { piano: .55, wind: .2 };              // the party gets closer as you sign
   if (S.k === 2) {
     const near = ended() ? 0 : clamp((heat - .6) / .4, 0, 1);
     return { base: ended() ? 0 : .5 * Math.sqrt(1 - near), piano: ended() ? .6 : 0, tense: .4 * Math.sqrt(near), wind: .2, room: .5, crank: .3 * clamp(Math.abs(stove.spin) / 5, 0, 1) };
   }
   if (S.k === 3) return { base: ended() ? 0 : .5, piano: ended() ? .6 : 0, tense: study.books.some(b => b.show && P.alive.y < 330) && P.alive.x < 2200 && P.alive.x > 1850 ? .25 : 0, wind: .2, room: .5 };
+  if (S.k === 4) return { base: ended() ? 0 : .32, piano: ended() ? .6 : 0, tense: !ended() && gale.open && P.alive.m === 2 ? .4 : 0, wind: ended() ? .1 : .22 + gale.wind * .6, room: .4, crank: act.alive === WINCH.id ? S.c ? .4 : .15 : 0 };
   if (S.s === 3) return struck < SNAP ? { piano: struck > 1.6 ? .7 : 0, wind: .1, room: .3 } : struck < WISPS ? { wind: .6, room: .3 } : { base: .4, wind: .25, room: .4 };
-  const danger = S.f ? [.3, .55, .8][S.s] : S.d && P.alive.y <= UP + 1 ? .7 : 0;      // the clock builds step by step; the rotten floor is tense throughout
+  const danger = handleOff() ? P.alive.y <= UP + 1 && P.alive.x > 800 ? .5 : .15 : S.f ? [.3, .55, .8][S.s] : S.d && P.alive.y <= UP + 1 ? .7 : 0;      // the clock builds step by step; the rotten floor is tense throughout
   return {
     base: .5 * Math.sqrt(1 - danger), tense: .4 * Math.sqrt(danger), wind: .22, room: .5,
-    ticking: S.f ? S.c === 1 ? .7 : [0, .3, .5][S.s] : 0, crank: act.alive === CRANK.id ? S.c === 1 ? .4 : .15 : 0
+    ticking: S.f && !handleOff() ? S.c === 1 ? .7 : [0, .3, .5][S.s] : 0, crank: act.alive === CRANK.id ? S.c === 1 ? .4 : .15 : 0
   };
 }
 let ear = {}, ringing = null;
@@ -2090,7 +2607,7 @@ function listen(dt) {                      // spots what has just changed, and p
     round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
     broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
     air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt,
-    pans: S.n, boils: stove.boils, rackets: study.rackets, bell: S.k === 2 && S.n === 4 ? Math.min(3, 1 + Math.floor(struck / 1.1)) : 0, page: scene(), ink: Math.ceil(pen.n * 2), snapped: S.k === 1 && S.s === 3 && struck > SNAP, freed: S.k === 1 && S.s === 3 && struck > WISPS
+    gust: S.k === 4 && gale.wind > .25, sail: gale.open > .3, pans: S.n, loose, down: S.k === 1 && ladderDown(), dragged: Math.floor(table.x / 48), boils: stove.boils, rackets: study.rackets, bell: S.k === 2 && S.n === 4 ? Math.min(3, 1 + Math.floor(struck / 1.1)) : 0, page: scene(), ink: Math.ceil(pen.n * 2), snapped: S.k === 1 && S.s === 3 && struck > SNAP, freed: S.k === 1 && S.s === 3 && struck > WISPS
   };
   const was = ear; ear = now;
   if (was.round !== now.round) { if (ringing) ringing.stop(); ringing = null; return; }  // a new round, or back to the menu: nothing has happened yet
@@ -2102,13 +2619,25 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.broken & ~was.broken) hit('snap', a);
   if (now.marks !== was.marks) hit('chalk', gh);
   if (now.open !== was.open) { hit('bolt', BOLT); if (now.open) hit('door', BOLT); }
+  if (was.page === 4 && now.page !== 4) hit('whoosh');                       // the little light flies in
   if (now.page === 1 && was.page === 0) hit('door');
+  if (now.page === 1.8 && was.page === 1.5) { hit('rung'); hit('whoosh'); }                                             // the cover creaks, the pages turn
   if (now.page === 3 && was.page === 2) hit('whoosh');
   if (now.page === 2 && now.ink > was.ink) hit('chalk');                                                              // the pen scratching
   if (now.snapped && !was.snapped) { if (ringing) ringing.stop(); ringing = null; hit('snap'); hit('bolt'); hit('land'); }     // the chimes are cut short
   if (now.freed && !was.freed) hit('whoosh');
   if (now.boils > was.boils) { hit('whoosh', STOVE, 2.5); hit('snap', STOVE); hit('bolt', PANS[1]); }
-  if (now.pans > was.pans && now.pans < 4) hit('strike', S.k === 2 ? PANS[1] : LETTER, .3);
+  if (S.k === 1 && now.dragged !== was.dragged && act.alive === TABLE.id) hit('rung', a, .8);
+  if (now.down && !was.down && S.k === 1) { hit('door', a); hit('land', a, 1.6); }
+  if (S.k === 1) {                         // the handle: out of the wall, along the boards, onto the cupboard, and back again
+    const at = t => was.loose < t && now.loose >= t, where = { x: handleAt(loose)[0], y: UP };
+    if (now.pans !== was.pans) hit('bolt', a);
+    for (let t = ROLLS; t < TEETERS; t += .4) if (at(t)) hit('rung', where, 1.3);
+    if (at(LANDS)) { hit('bolt', HANDLE, 1.5); hit('land', HANDLE, 1.5); }
+  } else if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', S.k === 2 ? PANS[1] : LETTER, .3);
+  if (S.k === 4 && now.pans === 4 && was.pans < 4) { hit('door', CURTAIN, 2); hit('land', CURTAIN, 2); }
+  if (now.gust && !was.gust) hit('whoosh', CURTAIN, 2.2);
+  if (now.sail && !was.sail) hit('whoosh', a, 1.6);
   if (now.rackets > was.rackets) { hit('land', a, 2); hit('snap', a, .5); shush(); }
   if (now.bell > was.bell) hit('strike');
   if (now.struck > was.struck) ringing = hit(now.struck === 3 ? 'twelve' : 'strike');
@@ -2138,6 +2667,7 @@ function frame(t) {
     spare += dt; wonder(dt);
     if (S.k === 2 && (mode === 'local' || net.role === 'alive')) tendStove(dt);
     if (S.k === 3 && (mode === 'local' || net.role === 'alive')) tendBooks(dt);
+    if (S.k === 4) tendGale(dt);
   }
   while (spare >= TICK) {
     spare -= TICK;
