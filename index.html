@@ -41,7 +41,19 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @media (prefers-reduced-motion:reduce){#speaker{transform:none}#speaker i{animation:none;opacity:1}}
 .field{display:block;flex:1;min-width:0;font-size:15px;color:var(--soft)}
 .field input{display:block;width:100%;margin-top:3px;font-size:17px;color:var(--ink);border:1px solid var(--ink);background:#f6efdf;border-radius:3px;padding:8px 11px;user-select:text;-webkit-user-select:text}
-#win{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(21,18,15,.55)}
+/* the end of a chapter: the dark closes in like a lamp being turned down, then a page from the guest book comes up */
+@property --iris{syntax:"<percentage>";inherits:true;initial-value:0%}
+#win{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle farthest-corner at 50% 46%,transparent calc(var(--iris) - 34%),rgba(12,9,7,.86) calc(var(--iris) - 8%),#0c0907 var(--iris));transition:opacity .9s,display .9s allow-discrete;animation:close 2.6s cubic-bezier(.45,0,.35,1) backwards}
+#win[hidden]{opacity:0;pointer-events:none}
+@keyframes close{from{--iris:134%}}
+#win .card{position:relative;margin:auto;width:min(470px,100%);padding:22px 34px 26px;background:radial-gradient(circle at 50% 40%,transparent 55%,rgba(122,86,40,.34)),#ebdfc4;box-shadow:0 0 90px rgba(224,162,74,.2),0 18px 50px #000;animation:lay 1.1s 2.1s cubic-bezier(.2,.8,.3,1) backwards}
+#win canvas{position:static;display:block;height:auto;width:clamp(70px,13vh,112px);aspect-ratio:5/6;margin:4px auto 16px;border-radius:50%;border:4px solid #c79a4c;box-shadow:0 0 0 6px #5b3a22,0 0 0 8px #1c120b,0 8px 18px rgba(0,0,0,.4)}
+#win h1{font:400 clamp(26px,4vw,34px)/1.1 Fell,Georgia,serif}
+#win .name{margin:0 auto 18px;width:min(270px,80%);border-bottom:1px solid #a89069;font:clamp(27px,4vw,36px)/1.2 FellItalic,Georgia,serif;color:#1d1712}
+#win .name span{display:block;opacity:var(--to);animation:fade 2.6s 3.4s ease-in-out backwards}
+@keyframes fade{from{opacity:var(--from)}}
+@media (max-height:480px){#win .card{width:min(600px,100%);padding:10px 24px 14px}#win canvas{display:none}#win .card p{margin-bottom:8px;font-size:14px}#win .card .name{font-size:25px}}
+@media (prefers-reduced-motion:reduce){#win,#win .card,#win .name span{animation:none}}
 /* landing page */
 #menu{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;background:#1b1f1f;color:#efe6d0}
 #bg,#bg svg{position:absolute;inset:0;width:100%;height:100%}
@@ -76,9 +88,40 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #opening .view{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity 1s}
 #opening .far{background-image:url(art/menu.webp);background-position:72% 50%}
 #opening .near{background-image:linear-gradient(rgba(21,18,15,.55),rgba(21,18,15,.78)),url(art/hall.webp);background-position:0 0,58% 50%}
-#opening[data-ch="2"] .near{background-image:linear-gradient(rgba(21,18,15,.5),rgba(21,18,15,.78)),url(art/kitchen.webp);background-position:0 0,20% 50%}
-#opening[data-ch="3"] .near{background-image:linear-gradient(rgba(21,18,15,.5),rgba(21,18,15,.78)),url(art/study.webp);background-position:0 0,16% 50%}
-#opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"]) .near{opacity:1}
+/* Chapters 2 on: the title in the dark, then a little gold light flies in, finds the pale patch on the wall, and lights the room.
+   showOpening works out where that patch is on this screen: --px, --py. --k is how many pixels make one unit of the house, --ox how far the room is slid along */
+@property --lit{syntax:"<percentage>";inherits:true;initial-value:0%}
+#opening .stage{position:absolute;inset:var(--bar,50px) 0 0;overflow:hidden;opacity:0;transform-origin:var(--px) var(--py);transition:--lit 3s .7s cubic-bezier(.2,.6,.3,1),opacity .9s .35s}
+#opening:not([data-ch="1"])[data-page="5"] .stage{opacity:1;--lit:100%}
+#opening:not([data-ch="1"]) .near{display:none}
+.stage>div{position:absolute;inset:0;background-size:calc(var(--k)*800px) auto;background-position:var(--ox) 0;background-repeat:no-repeat}
+[data-ch="2"] .room1{background-image:url(art/kitchen.webp)}[data-ch="2"] .room2{background-image:url(art/kitchen-spirit.webp)}
+[data-ch="3"] .room1{background-image:url(art/study.webp)}[data-ch="3"] .room2{background-image:url(art/study-spirit.webp)}
+.stage .room2{opacity:0;filter:sepia(.55) brightness(.95);transition:opacity 2s;-webkit-mask:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--k)*56px),transparent calc(var(--k)*104px));mask:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--k)*56px),transparent calc(var(--k)*104px))}
+#opening.met .room2{opacity:1}
+.stage .gloom{background:linear-gradient(transparent 45%,rgba(12,9,7,.55)),radial-gradient(circle at var(--px) var(--py),transparent calc(var(--lit)*.12),rgba(12,9,7,.42) calc(var(--lit)*.5),rgba(12,9,7,.74) calc(var(--lit)*1.02))}
+.stage .shine{background:radial-gradient(circle at var(--px) var(--py),rgba(255,190,104,.27),rgba(240,160,70,.15) calc(var(--k)*90px),transparent calc(var(--k)*230px));mix-blend-mode:screen}
+.stage>.motes{inset:-300px 0 0;background-size:300px 300px;background-position:0 0;background-repeat:repeat;opacity:.6}
+#wisp{position:absolute;left:0;top:var(--bar,50px);width:0;height:0;opacity:0}
+#wisp::before,#wisp::after{content:"";position:absolute;border-radius:50%;inset:-90px;background:radial-gradient(circle,rgba(255,226,160,.55),rgba(240,180,90,.18) 38%,transparent 68%)}
+#wisp::after{inset:-9px;background:radial-gradient(circle,#fffbe8 22%,rgba(255,232,170,.85) 45%,transparent 72%)}
+@keyframes stray{0%{opacity:0;transform:translate(-6vw,86vh)}12%{opacity:1}35%{transform:translate(24vw,58vh)}60%{transform:translate(66vw,68vh)}82%{transform:translate(61vw,30vh)}100%{opacity:1;transform:translate(50vw,24vh)}}
+@keyframes land{0%{opacity:1;transform:translate(50vw,24vh)}55%{opacity:1;transform:translate(calc(var(--px)*.55 + 30vw),calc(var(--py) + 14vh))}85%{opacity:1;transform:translate(var(--px),var(--py))}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(3)}}
+#name{position:absolute;left:0;right:0;top:50%;translate:0 -46%;padding:0 20px;opacity:0;transition:opacity .7s;font:400 clamp(38px,7.4vw,104px)/1.02 Fell,Georgia,serif;color:#efd9a6;text-shadow:0 0 46px rgba(224,162,74,.5);text-wrap:balance;pointer-events:none}
+#name small{display:block;margin-bottom:.35em;font:clamp(20px,2.6vw,34px)/1.2 FellItalic,Georgia,serif;color:#c79a4c}
+#name svg{display:block;width:min(340px,60vw);margin:.28em auto 0;overflow:visible;fill:none;stroke:#c79a4c;stroke-width:1.6}
+#opening[data-page="4"] #name{opacity:1}#opening[data-page="4"] .view{transition:none}
+#opening[data-page="4"] :is(#chapter,#turn){opacity:0}#chapter,#turn{transition:opacity .8s}
+@keyframes loom{from{opacity:0;filter:blur(9px);letter-spacing:.09em}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@media (prefers-reduced-motion:no-preference){
+#opening[data-page="4"] #name>*{animation:loom 1.7s .5s cubic-bezier(.2,.7,.3,1) backwards}#opening[data-page="4"] #name b{animation-delay:1.1s}
+#opening[data-page="4"] #name path{stroke-dasharray:1;animation:draw 1.4s 1.8s ease-out backwards}
+#opening[data-page="4"] #wisp{animation:stray 4.2s cubic-bezier(.4,.1,.4,1) forwards}
+#opening:not([data-ch="1"])[data-page="5"] #wisp{animation:land 1.9s cubic-bezier(.45,0,.4,1) forwards}
+#opening[data-page="5"] .stage{animation:lean 26s 1s ease-out both}.stage .shine{animation:lamp 5s infinite}}
+@keyframes lean{to{transform:scale(1.07)}}
+#opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"],[data-page="4"]) .near{opacity:1}
 #opening .rain{position:absolute;inset:-160px 0 0;opacity:0;background:repeating-linear-gradient(98deg,transparent 0 37px,rgba(222,232,222,.13) 37px 38px,transparent 38px 61px,rgba(222,232,222,.08) 61px 62px);-webkit-mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px);mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px)}
 #opening[data-page="0"] .rain{opacity:1}
 /* the guest book: the cover and one loose page swing open on the spine, and the writing is on the pages underneath.
@@ -310,6 +353,9 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div id="opening" data-page="0">
   <div class="view far"></div><div class="view near"></div><div class="rain"></div>
+  <div class="stage"><div class="room1"></div><div class="room2"></div><div class="gloom"></div><div class="shine"></div><div class="motes"></div></div>
+  <div id="wisp"></div>
+  <div id="name" aria-hidden="true"><small></small><b style="display:block;font-weight:400"></b><svg viewBox="0 0 340 20"><path pathLength="1" d="M170 10C150-6 138 22 120 10S60 8 0 10"/><path pathLength="1" d="M170 10C190-6 202 22 220 10S280 8 340 10"/></svg></div>
   <p id="chapter"></p>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -493,8 +539,10 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div id="win" hidden>
   <div class="card">
+    <canvas id="winFace" width="250" height="300" aria-hidden="true"></canvas>
     <h1 id="winTitle"></h1>
     <p id="winText"></p>
+    <p class="name"><span id="winName"></span></p>
     <button id="next" class="main" type="button">Go on to Chapter 2</button>
     <button id="again" type="button"></button>
     <button id="swap" type="button">Back to the room</button>
@@ -734,10 +782,12 @@ function easeStudy(dt) {                   // the look of it, and on the ghost's
 
 /* ---------- the opening ----------
    A conversation, one line at a time. Each moves on by itself, or either player can skip ahead, but only the ghost player can sign the book.
-   Each entry is: the scene (0 the hill, 1 the hall, 1.5 the closed book, 1.8 it opens, 2 signing it, 3 signed, 5 this chapter's room), who speaks, what they say, and their expression.
+   Each entry is: the scene (0 the hill, 1 the hall, 1.5 the closed book, 1.8 it opens, 2 signing it, 3 signed, 4 the chapter's title in the dark, 5 this chapter's room), who speaks, what they say, and their expression.
    Who: 'human', 'ghost', a name from FACES, 'page' for the ghost's name in the guest book (then how strong the ink is), or nothing for the storyteller.
    Expressions are poses on the character sheets. Human: 0 plain, 3 startled, 5 worried. Ghost: 0 surprised, 2 straining, 3 happy. */
+const INKS = [1, 1, .62, .4];             // how dark the ghost's name is in the guest book: at the start, then after each chapter
 const TALES = { 1: [
+  [4, '', ''],
   [0, '', "It's raining the way it only rains in stories."],
   [0, 'human', 'There! A house on the hill. Run!', 3],
   [0, 'ghost', 'It looks empty. Perfect.', 0],
@@ -752,6 +802,7 @@ const TALES = { 1: [
   [3, 'human', "Um. Your feet aren't touching the floor.", 3],
   [3, 'ghost', 'Oh.', 0]
 ], 2: [
+  [4, '', ''],
   [5, 'page', 'The name in the guest book is as dark as ever.', 1],
   [5, 'human', 'That little light slipped in here. Can you smell soup?', 0],
   [5, 'ghost', 'Very old soup.', 0],
@@ -760,7 +811,8 @@ const TALES = { 1: [
   [5, 'ghost', "We'll help! What do you need?", 3],
   [5, 'The Cook', 'My pans, shining. My stove, just so. Then you may ring the bell.']
 ], 3: [
-  [5, 'page', 'The name in the guest book is a little fainter.', .62],
+  [4, '', ''],
+  [5, 'page', 'The name in the guest book is a little fainter.', INKS[2]],
   [5, 'ghost', 'My scarf feels warm. Just one thread of it.', 0],
   [5, 'human', 'Then it is working! The second light went up here, by the bookshelves.', 0],
   [5, 'The Sailor', 'Visitors! Mind your boots, please. This room hates a racket.'],
@@ -779,17 +831,18 @@ function turnPage(now) {
   let pressed = false;
   for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
   const waited = (now - page.at) / 1000;
-  if (signing() ? pen.n >= 1 : (pressed && waited > .6) || waited > 2.6 + tale()[S.i][2].length * .062) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
+  if (signing() ? pen.n >= 1 : (pressed && waited > .6) || waited > (scene() === 4 ? 4.4 : 2.6 + tale()[S.i][2].length * .062)) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
 }
 function write(dt) {                       // the name goes on while the ghost player holds the key, and stays if they let go
   const on = act.ghost === TURN;
-  if (scene() > 2) pen.n = 1;
+  if (scene() === 3 || S.k > 1) pen.n = 1;
   else if (signing()) { if (!on) pen.ready = true; else if (pen.ready) pen.n = Math.min(1, pen.n + dt / 1.8); }
 }
 /* Faces for the round frames. In Chapter 1 the friend is still a child until the book is signed: the one of the two the human isn't. */
 const FACES = {                            // the portraits: which room's painting, where the face is in it, and how far it reaches
   Grandmother: ['bedroom', 630, 72, 28], 'The Cook': ['kitchen', 261, 74, 32], 'The Sailor': ['study', 302, 66, 29]
 };
+const PATCH = { 2: [260, 78], 3: [304, 78] };                                                   // the pale patch where their picture hung, in each room's painting
 function paintFace(cv, who, mood = 0) {
   const q = cv.getContext('2d'); cv.width = 250; cv.height = 300;
   if (FACES[who]) {
@@ -812,6 +865,7 @@ function addLine(at) {                     // the newest line comes in at the bo
   const list = $('talk').firstElementChild, [, who, words, mood] = tale()[at], name = names.ghost || 'your friend', rows = [], make = (tag, c) => { const e = document.createElement(tag); e.className = c; rows.push(e); return e; };
   if (at !== list.at + 1 || !at) list.replaceChildren();                                        // a new chapter, or back after a refresh
   list.at = at;
+  if (scene() === 4) return;                                                                    // just the title
   for (const e of list.children) e.classList.add('past');
   if (who === 'page') {
     const slip = make('div', 'slip'), ink = document.createElement('span'); ink.textContent = name; slip.append(ink);
@@ -834,7 +888,13 @@ function showOpening() {
   if (!on) { list.at = -9; return; }                                                            // the words stay put while it fades out
   const touch = matchMedia('(pointer: coarse)').matches, who = names.ghost || 'your friend', put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   const mine = mode === 'local' || net.role === 'ghost', key = mode === 'local' ? 'Enter' : 'E';
-  if (el.dataset.ch !== String(S.k)) { el.dataset.ch = S.k; put($('chapter'), TITLES[S.k]); }
+  if (el.dataset.ch !== String(S.k)) { el.dataset.ch = S.k; put($('chapter'), TITLES[S.k]); const [a, b] = TITLES[S.k].split(': '), n = $('name'); put(n.querySelector('small'), a); put(n.querySelector('b'), b); }
+  if (PATCH[S.k]) {                        // slide the room along so the pale patch, and later the portrait, is in a good place
+    const [x, y] = PATCH[S.k], k = Math.max(vw / 800, (vh - topGap) / 300), ox = clamp((vw > 700 ? vw * .22 : vw / 2) - x * k, vw - 800 * k, 0);
+    for (const [n, v] of [['--k', k.toFixed(4)], ['--ox', ox.toFixed(1) + 'px'], ['--px', (x * k + ox).toFixed(1) + 'px'], ['--py', (y * k).toFixed(1) + 'px']]) if (el.style.getPropertyValue(n) !== v) el.style.setProperty(n, v);
+  }
+  const met = tale().slice(0, S.i + 1).some(l => FACES[l[1]]);                                  // once they've spoken, their picture shows
+  if (el.classList.contains('met') !== met) el.classList.toggle('met', met);
   el.dataset.page = scene(); put($('ink'), who);
   if (list.at !== S.i) addLine(S.i);
   $('ink').style.clipPath = `inset(-20% ${100 - pen.n * 103}% -30% -5%)`;
@@ -1424,11 +1484,14 @@ function tags() {                          // each half says who it belongs to a
   const won = playing() && ended() && chapterOver();
   if ($('win').hidden === won) {
     $('win').hidden = !won;
+    if (!won) return;                      // it fades away with its words unchanged
     const mine = mode === 'local' || (net && net.isHost);
     $('again').hidden = !mine; $('swap').hidden = !mine || mode === 'local';
     const who = names.ghost || 'your friend', last = S.k === 3;
     $('next').hidden = !mine || last; $('next').textContent = `Go on to Chapter ${S.k + 1}`; $('again').className = last ? 'main' : '';
     $('again').textContent = `Play Chapter ${S.k} again`;
+    $('winFace').hidden = !paintFace($('winFace'), ['Grandmother', 'The Cook', 'The Sailor'][S.k - 1]);
+    $('winName').textContent = who; $('winName').style.setProperty('--from', INKS[S.k - 1]); $('winName').style.setProperty('--to', INKS[S.k]);
     $('winTitle').textContent = ['One minute to midnight', 'Supper is served', 'A letter for Mother'][S.k - 1];
     $('winText').textContent = [`Five portraits in this house still have something to finish, and the clock won't move on without them. In the guest book, the ink on ${who}'s name is as dark as ever.`,
       `The cook can rest. In the guest book, the ink on ${who}'s name is a little fainter than it was.`,
@@ -1871,30 +1934,94 @@ function spiritHouse(cx, cy, cw, ch) {
   for (const s of solids) { rect(s, '#172126'); }
   for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
   g.strokeRect(0, 60, W, 640);
-  g.setLineDash([10, 12]); g.strokeStyle = '#d9b36a'; g.strokeRect(...crack); g.setLineDash([]);              // the way through
+  if (S.k === 1) crackLight(); else { g.strokeStyle = '#0c1215'; g.lineWidth = 4; path(crackLine); }
   boards(true); doorway(true); clock(true); guestBook(true);
   if (S.k === 2) kitchen(true);
   if (S.k === 3) studyRoom(true);
 }
 const INK = { true: '#dee8de', false: '#8a6b4b' };
 let falling = [], seenBroken = 0;
-function tick(x, y) {                       // the ghost's chalk mark, with a dark edge so it shows on any wall
-  const line = [[x + 22, y - 19], [x + 31, y - 9], [x + 48, y - 29]];
-  g.strokeStyle = 'rgba(20,16,12,.55)'; g.lineWidth = 8; path(line);
-  g.strokeStyle = '#f4f1e4'; g.lineWidth = 4; path(line);
+/* The ghost sees where the living once touched the house: a warm light still hangs there, with a little dust turning in it. */
+const breath = (at = 0) => .8 + .2 * Math.sin(performance.now() / 620 + at);
+function warmth(x, y, w, h, a) {           // a soft pool of lamplight, w by h
+  g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(w / 2, h / 2);
+  const c = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  c.addColorStop(0, `rgba(236,170,84,${a})`); c.addColorStop(.35, `rgba(214,138,58,${a * .5})`); c.addColorStop(1, 'rgba(190,110,40,0)');
+  g.fillStyle = c; g.fillRect(-1, -1, 2, 2); g.restore();
+}
+function dust(x, y, w, h, n, a, seed = 0) { // specks rising through it
+  const t = performance.now() / 1000;
+  for (let i = 0; i < n; i++) {
+    const q = ((i * .618 + seed * .37) + t * (.05 + (i % 3) * .018)) % 1, px = x + w * ((i * .379 + seed * .21) % 1) + Math.sin(t * .7 + i * 2.4) * 5, r = .7 + (i % 3) * .45;
+    g.fillStyle = `rgba(255,226,166,${a * Math.sin(q * Math.PI)})`; g.beginPath(); g.arc(px, y + h * (1 - q), r, 0, 7); g.fill();
+  }
+}
+const RAGGED = Array.from({ length: 39 }, (_, i) => {                                         // the crack's two edges at each height: they wander together, and pinch shut at both ends
+  const u = i / 38, n = k => { const v = Math.sin(i * 12.99 * k + k * 78.2) * 43758.5; return v - Math.floor(v) - .5; };
+  const mid = Math.sin(u * 7 + 1) * 3.2 + Math.sin(u * 17) * 1.5 + n(1) * 2.2, open = 1.2 + 6.4 * Math.sin(Math.PI * Math.min(1, u * 1.02)) ** .6 + n(2) * 2;
+  return [mid - open, mid + open, u * 188 + 1];
+});
+function crackLight() {                    // the split in the wall: firelight from the other side leaks through, wide enough for a ghost
+  const [x, y, w] = crack, mid = x + w / 2, k = breath();
+  rect(crack, '#1b252a');
+  for (let i = 1; i < 10; i++) rect([x, y + i * 19, w, 1.4], 'rgba(10,15,18,.8)');                                                           // the bricks inside the wall
+  warmth(mid, y + 95, 210, 290, .4 * k);
+  const shape = fit => { g.beginPath(); for (const [l, r, py] of RAGGED) g.lineTo(mid + (l + r) / 2 + (l - r) / 2 * fit, y + py); for (const [l, r, py] of RAGGED.slice().reverse()) g.lineTo(mid + (l + r) / 2 + (r - l) / 2 * fit, y + py); g.closePath(); };
+  g.lineJoin = 'round'; shape(1.25); g.fillStyle = '#080c0e'; g.fill(); shape(.92); g.fillStyle = '#23160d'; g.fill();
+  g.save(); g.globalAlpha = .75 + .25 * k; g.shadowColor = 'rgba(240,170,84,.9)'; g.shadowBlur = 16 * zoom; shape(.36); g.fillStyle = '#7d4d24'; g.fill(); g.shadowBlur = 5 * zoom; shape(.13); g.fillStyle = '#e9b873'; g.fill(); g.restore();
+  g.strokeStyle = 'rgba(6,10,12,.85)';
+  for (const [i, side, dx, dy] of [[4, 0, -13, 10], [11, 1, 15, -8], [17, 0, -16, -6], [23, 1, 12, 12], [30, 0, -11, 9], [33, 1, 14, -5]]) {              // hairlines running off into the plaster
+    const px = mid + RAGGED[i][side], py = y + RAGGED[i][2]; g.lineWidth = 1.5; path([[px, py], [px + dx * .4, py + dy * .15], [px + dx * .6, py + dy * .7]]); g.lineWidth = .8; path([[px + dx * .6, py + dy * .7], [px + dx, py + dy]]);
+  }
+  dust(mid - 40, y + 10, 80, 170, 12, .8);
+}
+/* The chalk: one rough stroke along the board, made of grains, that slips a little on the way. Each board has its own. */
+const strokes = [], chalked = [];
+function stroke(n) {
+  if (strokes[n]) return strokes[n];
+  const c = strokes[n] = document.createElement('canvas'), q = c.getContext('2d'), k = 5; c.width = 76 * k; c.height = 24 * k; q.scale(k, k);
+  let seed = n * 7919 + 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const slip = 26 + rnd() * 20, jump = (rnd() < .5 ? -1 : 1) * (1.3 + rnd() * .9), tilt = (rnd() - .5) * .07, a = rnd() * 6, b = rnd() * 6;
+  const way = x => 12 + (x - 38) * tilt + Math.sin(x * .13 + a) * .55 + Math.sin(x * .5 + b) * .3 + (x > slip ? jump * Math.min(1, (x - slip) / 2.5) * Math.max(.25, 1 - (x - slip) / 34) : 0);
+  const pass = (from, to, off, wide, full) => {
+    for (let x = from; x < to; x += .1) {
+      const press = full * (.78 + .22 * Math.sin(x * .33 + a * 2)) * Math.min(1, (x - from) / 2 + .3, (to - x) / 5 + .12), y = way(x) + off;
+      for (let i = 0; i < 9; i++) {
+        const d = (rnd() * 2 - 1), keep = press * (1 - Math.abs(d) ** 3 * .75);
+        if (rnd() > keep) continue;
+        const s = .22 + rnd() * .34; q.fillStyle = `rgba(${246 - rnd() * 14 | 0},${243 - rnd() * 14 | 0},${230 - rnd() * 16 | 0},${.45 + rnd() * .55})`; q.fillRect(x + rnd() * .4, y + d * wide, s, s * .8);
+      }
+    }
+  };
+  pass(5 + rnd() * 3, 69 + rnd() * 4, 0, 1.55, 1); pass(slip - 9, slip + 15, 2.3, .8, .55);      // the line, and where the chalk caught and went over it again
+  for (let i = 0; i < 40; i++) { const x = 6 + rnd() * 64; q.fillStyle = `rgba(244,240,226,${.12 + rnd() * .3})`; q.fillRect(x, way(x) + 2.5 + rnd() * rnd() * 7, .5, .5); }      // crumbs
+  return c;
+}
+function chalk(i, x, y) {
+  const m = chalked[i], on = bit(mask.ghost, i), t = m ? (performance.now() - m.at) / 1000 : 9;
+  if (!on && t > .35) return;
+  const q = on ? Math.min(1, t / .38) : 1, c = stroke(i);
+  g.save(); if (!on) g.globalAlpha = 1 - t / .35;                                              // drawn along the board, rubbed out all at once
+  g.drawImage(c, 0, 0, Math.max(1, c.width * q), c.height, x - 3, y - 4.5, 76 * q, 24); g.restore();
+  if (on && t < .9) for (let n = 0; n < 9; n++) { const u = t - n * .04; if (u > 0) { g.fillStyle = `rgba(244,240,226,${.5 * Math.max(0, 1 - u * 1.4)})`; g.beginPath(); g.arc(x + 6 + n * 7.4 + Math.sin(n * 9) * u * 12, y + 4 - u * 16 + u * u * 26, 1.1 + u * 1.6, 0, 7); g.fill(); } }
 }
 function boards(spirit) {
   const gp = P.ghost;
   for (let i = 0; i < BOARDS; i++) {
+    if (!chalked[i] || chalked[i].on !== bit(mask.ghost, i)) chalked[i] = { on: bit(mask.ghost, i), at: chalked[i] ? performance.now() : -1e4 };
     if (bit(mask.alive, i)) continue;
-    const [x, y, w] = boardAt(i), near = gp.y <= UP + 1 && Math.abs(gp.x - x - w / 2) < 150;
-    if (spirit) {
-      const good = near && !bit(S.b, i), drawn = thing('board', true, x + 1, y, w - 2, 16);
-      if (drawn && !good) { if (bit(mask.ghost, i)) tick(x, y); continue; }
-      rect([x + 2, y, w - 4, 16], good ? '#d9b36a' : '#172126');
-      g.strokeStyle = good ? '#f3dca6' : 'rgba(222,232,222,.6)'; g.lineWidth = 2; g.strokeRect(x + 2, y, w - 4, 16);
-    } else if (!thing('board', false, x + 1, y, w - 2, 16)) { rect([x + 1, y, w - 2, 16], '#7a6449'); rect([x + 1, y, w - 2, 4], '#92795a'); rect([x + 12, y + 8, 30, 2], '#574631'); }
-    if (bit(mask.ghost, i)) tick(x, y);
+    const [x, y, w] = boardAt(i), near = gp.y <= UP + 1 ? clamp((175 - Math.abs(gp.x - x - w / 2)) / 50, 0, 1) : 0, good = spirit && !bit(S.b, i) ? near * breath(i) : 0;
+    if (!thing('board', spirit, x + 1, y, w - 2, 16)) {
+      if (spirit) { rect([x + 2, y, w - 4, 16], '#172126'); g.strokeStyle = 'rgba(222,232,222,.6)'; g.lineWidth = 2; g.strokeRect(x + 2, y, w - 4, 16); }
+      else { rect([x + 1, y, w - 2, 16], '#7a6449'); rect([x + 1, y, w - 2, 4], '#92795a'); rect([x + 12, y + 8, 30, 2], '#574631'); }
+    }
+    if (good) {                            // a good board: lamplight in the grain, a bright worn edge, and a glow standing on it
+      g.save(); g.globalCompositeOperation = 'lighter';
+      rect([x + 2, y + 1, w - 4, 14], `rgba(196,120,44,${.5 * good})`); rect([x + 3, y, w - 6, 1.8], `rgba(255,214,140,${.85 * good})`);
+      g.restore(); g.save(); g.beginPath(); g.rect(x - 30, y - 60, w + 60, 60); g.clip(); warmth(x + w / 2, y + 2, w * 1.35, 108, .62 * good); g.restore();
+      dust(x + 8, y - 52, w - 16, 50, 6, .9 * good, i);
+    }
+    chalk(i, x, y);
   }
   for (const f of falling) {
     const t = (performance.now() - f.at) / 1000, [x, y, w] = boardAt(f.i);
@@ -1927,22 +2054,26 @@ function doorway(spirit) {
   else { rect([x + 3, y - up, w - 6, h], '#99704a'); rect([x + 14, y - up, 2, h], '#5d412a'); }
   g.restore();
   if (S.d) return;
+  if (spirit) warmth(839, by, 150, 104, .62 * breath());
   if (thing('bolt', spirit, 814, by - 11, 50, 22)) {                                                          // the bolt, on the far side
-    if (spirit) { g.strokeStyle = '#d9b36a'; g.lineWidth = 2.5; g.strokeRect(811, by - 14, 56, 28); }
+    if (spirit) { warmth(839, by, 74, 40, .55 * breath()); dust(806, by - 44, 66, 66, 8, .9); }
   } else if (spirit) { g.strokeStyle = '#d9b36a'; g.lineWidth = 3; g.strokeRect(818, by - 7, 44, 14); path([[826, 612], [826, 676]]); }
   else { rect([823, 606, 6, 76], '#3a3a3c'); rect([815, by - 7, 47, 14], '#9a9a98'); }
 }
 function clock(spirit) {
   const { x, y } = HAND, line = spirit ? INK.true : '#2d1c11';
   const swing = S.k === 1 && S.s === 3 && struck < SNAP ? Math.sin(performance.now() / 300) : 0, hour = (11 + handAt / 12) * Math.PI / 6, a = handAt * Math.PI / 6;
-  for (const [w, c] of spirit ? [[3, line]] : [[6, '#1c130c'], [3, '#8f8d86']]) { g.lineWidth = w; g.strokeStyle = c; path([[x + 40, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]); }   // rod to the crank
+  for (const [w, c] of spirit ? [[6, '#11191d'], [3, '#7f949a']] : [[6, '#1c130c'], [3, '#8f8d86']]) { g.lineWidth = w; g.strokeStyle = c; path([[x + 40, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]); }   // rod to the crank
   if (thing('clock', spirit, x - 56, y - 75, 112, 265)) {
     const bx = x + Math.sin(swing * .2) * 72, by = y + 62 + Math.cos(swing * .2) * 72;
-    g.strokeStyle = g.fillStyle = spirit ? '#dee8de' : '#b8924e'; g.lineWidth = 2.5; path([[x, y + 62], [bx, by]]);
+    g.strokeStyle = g.fillStyle = spirit ? '#93a7ab' : '#b8924e'; g.lineWidth = 2; path([[x, y + 62], [bx, by]]);
     g.beginPath(); g.arc(bx, by, 7, 0, 7); g.fill();
-    g.lineWidth = 5; g.strokeStyle = spirit ? '#7d918f' : '#5b4331'; path([[x, y - 4], [x + Math.sin(hour) * 14, y - 4 - Math.cos(hour) * 14]]);
-    g.lineWidth = 4; g.strokeStyle = spirit ? '#d9b36a' : '#2d1c11'; path([[x, y - 4], [x + Math.sin(a) * 25, y - 4 - Math.cos(a) * 25]]);
-    if (spirit && S.f && S.s < 3) { g.lineWidth = 2.5; g.beginPath(); g.arc(x, y - 4, 36, 0, 7); g.stroke(); }
+    const asks = spirit && S.f && S.s < 3;
+    if (asks) { warmth(x, y - 4, 190, 190, .15 * breath()); dust(x - 44, y - 54, 88, 90, 10, .8); }
+    clockHand(x, y - 4, hour, 17, 2.1, spirit ? '#33434a' : '#3a281b');
+    if (asks) { g.save(); g.shadowColor = 'rgba(236,160,66,.95)'; g.shadowBlur = 9 * zoom * breath(); }
+    clockHand(x, y - 4, a, 26, 2, asks ? '#a8642a' : spirit ? '#33434a' : '#2d1c11');
+    if (asks) g.restore();
   } else plainClock(x, y, spirit, line, swing * .3, a);
   g.save(); g.translate(CRANK.x, CRANK.y); g.rotate(turned);
   if (!thing('crank', spirit, -13, -13, 50, 27)) {
@@ -1953,6 +2084,13 @@ function clock(spirit) {
   for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s && struck < SNAP ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
   const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'It heard one of you, then the other. Let go, then together.' : S.c === 3 ? 'It struck! Let go, and ask it again.' : S.c === 1 ? 'It’s moving. Hold on!' : '';
   if (say) note(say, x + 78, y + 92, 'left');
+}
+function clockHand(x, y, a, long, wide, c) { // an old iron hand: a tail, a ring near the tip and a point
+  g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = g.strokeStyle = c;
+  g.beginPath(); g.moveTo(-wide * .45, 5); g.lineTo(-wide * .7, -long * .55); g.lineTo(wide * .7, -long * .55); g.lineTo(wide * .45, 5); g.fill();
+  g.lineWidth = 1.3; g.beginPath(); g.arc(0, -long * .64, wide * 1.15, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(-wide * .8, -long * .72); g.lineTo(0, -long); g.lineTo(wide * .8, -long * .72); g.fill();
+  g.beginPath(); g.arc(0, 0, 2.8, 0, 7); g.fill(); g.restore();
 }
 function plainClock(x, y, spirit, line, swing, a) {
   const wood = spirit ? '#1d2a30' : '#5a3d2a';
@@ -2119,7 +2257,7 @@ function shush() {                         // the room's own "shhh": a breath of
 }
 function wanted() {                        // how loud each loop should be right now. This is what makes the music follow the game
   if (!playing()) return { piano: .5, wind: .2 };
-  if (S.i < DONE) return scene() < 3 ? { piano: scene() ? .3 : .12, wind: scene() ? .25 : .6 } : { piano: .55, wind: .2 };              // the party gets closer as you sign
+  if (S.i < DONE) return scene() === 4 ? { wind: .5 } : scene() < 3 ? { piano: scene() ? .3 : .12, wind: scene() ? .25 : .6 } : { piano: .55, wind: .2 };              // the party gets closer as you sign
   if (S.k === 2) {
     const near = ended() ? 0 : clamp((heat - .6) / .4, 0, 1);
     return { base: ended() ? 0 : .5 * Math.sqrt(1 - near), piano: ended() ? .6 : 0, tense: .4 * Math.sqrt(near), wind: .2, room: .5, crank: .3 * clamp(Math.abs(stove.spin) / 5, 0, 1) };
@@ -2160,6 +2298,7 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.broken & ~was.broken) hit('snap', a);
   if (now.marks !== was.marks) hit('chalk', gh);
   if (now.open !== was.open) { hit('bolt', BOLT); if (now.open) hit('door', BOLT); }
+  if (was.page === 4 && now.page !== 4) hit('whoosh');                       // the little light flies in
   if (now.page === 1 && was.page === 0) hit('door');
   if (now.page === 1.8 && was.page === 1.5) { hit('rung'); hit('whoosh'); }                                             // the cover creaks, the pages turn
   if (now.page === 3 && was.page === 2) hit('whoosh');
