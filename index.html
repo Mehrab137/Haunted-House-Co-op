@@ -1196,7 +1196,7 @@ const quietButtons = document.querySelectorAll('.quiet');
 function setQuiet(q) {
   muted = q; store.set('quiet', q ? 'yes' : '');
   if (master) master.gain.value = q ? 0 : 1;
-  quietButtons.forEach(b => { b.textContent = q ? 'Sound is off' : 'Sound is on'; });
+  quietButtons.forEach(b => { b.textContent = q ? 'Sound off' : 'Sound on'; });
 }
 quietButtons.forEach(b => { b.onclick = () => { setQuiet(!muted); b.blur(); }; });
 setQuiet(muted);
