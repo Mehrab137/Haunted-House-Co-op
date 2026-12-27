@@ -54,6 +54,34 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .credits{margin:0;font-size:14px;color:#a99f8a}.credits a{color:#cfc5ae}
 .credits .quiet{border-color:#8d8370;color:#efe6d0;padding:5px 11px;margin-right:10px}.credits .quiet:hover{background:rgba(239,230,208,.14)}
 #menu #err{color:#ffc9a8;margin:0;max-width:46ch}
+/* Chapter 1 opens with the guest book. It sits over the house and fades away once the book is signed */
+#opening{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.4vh,30px);padding:64px 18px 24px;background:#15120f;color:#efe6d0;text-align:center;opacity:0;visibility:hidden;overflow:hidden;transition:opacity .9s,visibility .9s;touch-action:none;cursor:pointer}
+#opening.on{opacity:1;visibility:visible;transition:none}
+#opening .view{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity 1s}
+#opening .far{background-image:url(art/menu.webp);background-position:72% 50%}
+#opening .near{background-image:linear-gradient(rgba(21,18,15,.72),rgba(21,18,15,.72)),url(art/hall.webp);background-position:0 0,58% 50%}
+#opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"]) .near{opacity:1}
+#opening .rain{position:absolute;inset:-160px 0 0;opacity:0;background:repeating-linear-gradient(98deg,transparent 0 37px,rgba(222,232,222,.13) 37px 38px,transparent 38px 61px,rgba(222,232,222,.08) 61px 62px);-webkit-mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px);mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px)}
+#opening[data-page="0"] .rain{opacity:1}
+#book{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(780px,100%);background:var(--card);color:#5a4a3a;border-radius:4px;box-shadow:0 0 0 7px #4a2c1f,0 18px 40px rgba(0,0,0,.5);font:italic clamp(15px,2.1vw,21px)/1.25 FellItalic,Georgia,serif;text-align:left}
+#opening[data-page="0"] #book{display:none}
+#book>div{padding:clamp(12px,2.6vw,26px) clamp(11px,2.6vw,28px);min-width:0}
+#book>div:first-child{background:linear-gradient(90deg,transparent 82%,rgba(90,64,40,.28))}
+#book>div:last-child{background:linear-gradient(270deg,transparent 82%,rgba(90,64,40,.28))}
+#book p{margin:0;padding:0 0 8px;border-bottom:1px solid var(--line)}
+#book p+p{padding-top:clamp(8px,1.7vh,14px)}
+#book small{display:block;text-align:right;font-size:.88em;color:#857259}
+#book .line{height:2.5em;display:flex;align-items:flex-end;padding:0 0 3px;font-size:clamp(21px,3.3vw,34px);line-height:1.05;white-space:nowrap}
+#ink{color:#1d1712;transition:color 1.4s,text-shadow 1.4s}
+#opening[data-page="3"] #ink{color:#b07a1e;text-shadow:0 0 14px rgba(217,179,106,.9)}
+#risen{position:absolute;right:7%;bottom:12%;height:min(210px,30vh);opacity:0;transform:translateY(40px)}
+#opening[data-page="3"] #risen{opacity:.94;transform:translateY(-34px);transition:opacity 1.6s .7s,transform 3.4s .7s ease-out}
+#tale{position:relative;margin:0;max-width:25em;font:clamp(21px,2.9vw,31px)/1.3 FellItalic,Georgia,serif;text-wrap:balance}
+#opening[data-page="0"]{align-items:flex-start}#opening[data-page="0"] #tale{max-width:15em;text-align:left;margin-left:5vw;text-shadow:0 1px 12px #000}
+#opening[data-page="0"] #turn{margin-left:5vw}
+#turn{position:relative;margin:0;font-size:16px;color:#d9b36a;min-height:1.5em}
+#chapter{position:relative;margin:0;font:400 clamp(17px,2vw,22px)/1.2 Fell,Georgia,serif;color:#d9b36a}
+#opening[data-page="0"] #chapter{margin-left:5vw}#opening:not([data-page="0"]) #chapter{display:none}
 /* room lobby: a side each, and a gap in the middle until you choose */
 #lobby{--mid:clamp(150px,24vw,330px);--left:calc((100% - var(--mid))/4);position:fixed;inset:0;display:grid;grid-template-columns:1fr var(--mid) 1fr;grid-template-rows:auto 1fr auto;background:#171512;color:#efe6d0;overflow:hidden}
 .side{grid-row:1/3;border:0;border-radius:0;padding:0 14px 20px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#efe6d0;text-align:center;min-width:0;transition:filter .25s;filter:brightness(.62) saturate(.8)}
@@ -106,7 +134,8 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
   .tok{width:31.5vw;padding:9px 20px}.tok button{width:20px;font-size:13px}.tok b{font-size:15px}.tok span{font-size:12px}
   .foot{padding:10px;gap:10px}#say{order:-2;flex:1 1 100%}.foot .field{order:-1;flex:1 1 100%}.foot button{min-width:0;flex:1;padding:10px 6px;white-space:nowrap}
 }
-@media (prefers-reduced-motion:no-preference){.lamp{animation:lamp 5s infinite}.drift{animation:drift 9s ease-in-out infinite alternate}.breathe{animation:breathe 3s ease-in-out infinite}}
+@media (prefers-reduced-motion:no-preference){#opening[data-page="0"] .rain{animation:rain .55s linear infinite}.lamp{animation:lamp 5s infinite}.drift{animation:drift 9s ease-in-out infinite alternate}.breathe{animation:breathe 3s ease-in-out infinite}}
+@keyframes rain{to{transform:translate(-22px,160px)}}
 @keyframes lamp{0%,100%,46%,54%{opacity:1}50%{opacity:.72}78%{opacity:.88}}
 @keyframes drift{from{transform:translate(-5px,5px)}to{transform:translate(6px,-7px)}}
 #win .card{text-align:center}
@@ -136,6 +165,26 @@ form input::placeholder{text-transform:none;color:#86775f}
 </head>
 <body>
 <canvas id="c"></canvas>
+
+<div id="opening" data-page="0">
+  <div class="view far"></div><div class="view near"></div><div class="rain"></div>
+  <p id="chapter">Chapter One: The Guest Book</p>
+  <div id="book">
+    <div>
+      <p>Welcome. Stay as long as you like.<small>Grandmother</small></p>
+      <p>Supper at midnight, SHARP!<small>Cook</small></p>
+      <p>Kindly do not run on the landing.<small>The gentleman upstairs</small></p>
+    </div>
+    <div>
+      <p>I can't stay long. My coach is at midnight.<small>The sailor</small></p>
+      <p>Just one more dance!<small>The bride and groom</small></p>
+      <p class="line"><span id="ink"></span></p>
+    </div>
+  </div>
+  <img id="risen" src="art/ghost.webp" alt="" onerror="this.hidden=true">
+  <p id="tale" role="status"></p>
+  <p id="turn"></p>
+</div>
 
 <div id="bar" hidden>
   <span id="status" role="status"></span>
@@ -253,9 +302,9 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div id="win" hidden>
   <div class="card">
-    <h1>The clock strikes twelve</h1>
+    <h1>One minute to midnight</h1>
     <p id="winText"></p>
-    <button id="again" class="main" type="button">Play again</button>
+    <button id="again" class="main" type="button">Play Chapter 1 again</button>
     <button id="swap" type="button">Back to the room</button>
     <button id="winLeave" type="button">Leave</button>
   </div>
@@ -310,6 +359,7 @@ const rooms = [
         b which boards are rotten (one bit each)
      d door done       f floor done       s clock strikes, 0 to 3
      c clock: 0 waiting, 1 winding, 2 grabbed too far apart, 3 struck, so let go
+     i page of the opening, 0 to 3. 4 means the book is signed and the game is on
    Each player owns one mask of their own: the alive player's broken boards, the ghost's chalk marks. */
 const BOLT = { id: 1, x: 850, y: 645, r: 58 }, CRANK = { id: 2, x: 520, y: 318, r: 50 }, HAND = { id: 2, x: 330, y: 170, r: 64 };
 const TOGETHER = 1000, WIND = 1400;        // how close the two grabs must be, and how long to hold (ms)
@@ -321,14 +371,16 @@ function rottenBoards() {                  // random every time, but never a gap
     if (!/111|000/.test(t) && (t.match(/1/g) || []).length >= 5) return m;
   }
 }
-const newRound = h => ({ g: Date.now(), h, b: rottenBoards(), d: 0, f: 0, s: 0, c: 0 });
+const newRound = (h, seen) => ({ g: Date.now(), h, b: rottenBoards(), d: 0, f: 0, s: 0, c: 0, i: seen ? 4 : 0 });   // the opening only plays the first time
 function resetRound(state) {
   S = state;
   mask = { alive: 0, ghost: 0 };           // broken boards, chalk marks
   act = { alive: 0, ghost: 0 };            // what each player is holding: 0 nothing, or a target's id
   wind = { alive: 0, ghost: 0, used: false };
   P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
-  falling = []; seenBroken = 0;
+  falling = []; seenBroken = 0; struck = 0;
+  pen = { n: 0, ready: false }; page = { i: -1 };
+  stuck = { alive: [0, 0, 0, 0], ghost: [0, 0, 0, 0] };
 }
 const doorOpen = () => S.d || act.ghost === BOLT.id;
 const target = role => {
@@ -348,6 +400,7 @@ function use(role, k) {                    // the Use key: hold a target, or (gh
 }
 function judge(now) {                      // only the host, or one-keyboard mode, runs this
   const was = JSON.stringify(S), a = P.alive;
+  if (opening()) { turnPage(now); return JSON.stringify(S) !== was; }
   if (!S.d && a.x > 832) S.d = 1;
   if (S.d && !S.f && a.y <= UP + 1 && a.x < 868) S.f = 1;
   if (S.f && S.s < 3) {
@@ -362,11 +415,71 @@ function judge(now) {                      // only the host, or one-keyboard mod
   }
   return JSON.stringify(S) !== was;
 }
-const GOALS = {
-  alive: ['The door is bolted from the far side. Walk through while your friend holds it.', 'Climb the kitchen ladder.', 'Some of these boards are rotten. Trust the chalk marks.', 'Hold the crank just as your friend grabs the clock hand. Three times.'],
-  ghost: ['Float through the crack above the door, then hold up the bolt.', 'Float up through the hatch at the top of the kitchen ladder.', 'Good boards glow when you are close. Mark them for your friend.', 'Hold the clock hand just as your friend turns the crank. Three times.']
+
+/* ---------- the opening ----------
+   Pages of the story. Either player can turn one, but only the ghost player can sign the book. */
+const SIGN = 2, READ = [14, 14, 0, 8];     // which page is signed, and how long the others wait before turning themselves (seconds)
+const TURN = 8;                            // what act holds while someone presses Use during the opening
+let pen, page, tapped = false;             // pen: how much of the name is written, 0 to 1
+const opening = () => playing() && S.i < 4;
+function turnPage(now) {
+  if (page.i !== S.i) page = { i: S.i, at: now, alive: true, ghost: true };             // a press left over from the last page doesn't count
+  let pressed = false;
+  for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
+  const waited = (now - page.at) / 1000;
+  if (S.i === SIGN ? pen.n >= 1 : (pressed && waited > .6) || waited > READ[S.i]) S.i++;
+}
+function write(dt) {                       // the name goes on while the ghost player holds the key, and stays if they let go
+  const on = act.ghost === TURN;
+  if (S.i > SIGN) pen.n = 1;
+  else if (S.i === SIGN) { if (!on) pen.ready = true; else if (pen.ready) pen.n = Math.min(1, pen.n + dt / 1.8); }
+}
+const TALE = [
+  () => "It's raining the way it only rains in stories. Two friends run for the only house on the hill.",
+  () => "The door is open and nobody comes. There's just a dusty guest book, and music from somewhere far away.",
+  who => `\u201cI\u2019m signing it,\u201d says ${who}. \u201cJust for fun.\u201d`,
+  who => `The ink shines. The music gets louder. And ${who}\u2019s feet are no longer on the floor.`
+];
+function showOpening() {
+  const el = $('opening'), on = opening();
+  if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
+  if (!on) return;
+  const touch = matchMedia('(pointer: coarse)').matches, who = names.ghost || 'your friend', put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  const mine = mode === 'local' || net.role === 'ghost', key = mode === 'local' ? 'Enter' : 'E';
+  if (el.dataset.page !== String(S.i)) el.dataset.page = S.i;
+  put($('tale'), TALE[S.i](who)); put($('ink'), who);
+  $('ink').style.clipPath = `inset(-20% ${100 - pen.n * 103}% -30% -5%)`;
+  put($('turn'), S.i !== SIGN ? (touch ? 'Tap to go on' : 'E to go on') : pen.n >= 1 ? '' : mine ? (touch ? 'Press and hold to sign' : `Hold ${key} to sign`) : `Waiting for ${who} to sign`);
+}
+$('opening').addEventListener('pointerdown', () => { tapped = true; });
+for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => { tapped = false; });
+$('opening').addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- the hints ----------
+   The storyteller hints first. A pair stuck on the same thing for a while gets a clearer one. */
+const STUCK = 60;                          // seconds
+let stuck;
+const HINTS = {                            // 0 bolted door, 1 the way up, 2 rotten floor, 3 stopped clock
+  alive: [
+    ["There's music behind this door, and the bolt is on the other side. Someone in there would have to let you in.", 'Your friend can get behind this door. Wait right beside it, and walk through while they hold up the bolt.'],
+    ['The music is coming from upstairs. Something smells like supper, and every kitchen has a ladder for the high shelves.', 'Go right, through the dining room, and climb the ladder in the kitchen.'],
+    ["A hundred years of dancing wore this floor thin. You can't tell what will hold. Your friend can still see where they danced.", 'Let your friend go first. Step only on boards with a chalk mark, and jump over the rest.'],
+    ['The crank turns, but the clock only sighs. It feels like half of a job for two.', 'Count to three together. Hold the crank just as your friend takes the clock hand, then let go. Do it three times.']
+  ],
+  ghost: [
+    ["A draught whistles through the crack above the door. A thin sort of guest could slip in. The bolt is heavy, and it won't stay up by itself.", 'Float up and through the crack above the door. Then hold up the bolt until your friend has walked through.'],
+    ['The music is coming from upstairs. A little hatch above the kitchen ladder never did shut properly.', 'Go right to the kitchen, then float up through the hatch at the top of the ladder.'],
+    ['The dancers kept to the good boards, and those still glow as you pass. Your friend sees only dust. A little chalk would help.', 'Fly low over the boards. When one glows gold, stop above it and mark it for your friend.'],
+    ['The hand is stuck just before midnight. It might move if you pulled at the very moment the crank turned. Old clocks like to be asked three times.', 'Count to three together. Hold the clock hand just as your friend takes the crank, then let go. Do it three times.']
+  ]
 };
-const goal = role => S.s === 3 ? '' : GOALS[role][S.f ? 3 : !S.d ? 0 : P[role].y <= UP + 1 ? 2 : 1];
+const stage = role => S.f ? 3 : !S.d ? 0 : P[role].y <= UP + 1 ? 2 : 1;
+function wonder(dt) { for (const r of ['alive', 'ghost']) stuck[r][stage(r)] += dt; }
+function goal(role) {
+  if (S.s < 3) { const i = stage(role); return HINTS[role][i][stuck[role][i] > STUCK ? 1 : 0]; }
+  return struck < SNAP ? 'Midnight, at last. Somewhere below, the band strikes up again.'
+    : struck < WISPS ? "But the house doesn't care for midnight. Not one bit." : 'Five pale lights slip out of the clock and away into the dark.';
+}
 
 /* ---------- the two players ---------- */
 const SIZE = { alive: { w: 30, h: 58 }, ghost: { w: 34, h: 52 } };
@@ -768,18 +881,22 @@ function play(m) {
 }
 function tags() {                          // the name and next step, on each half
   for (const r of ['alive', 'ghost']) {
-    const t = $('tag' + r), on = playing(); if (t.hidden === on) t.hidden = !on;
+    const t = $('tag' + r), on = playing() && !opening(); if (t.hidden === on) t.hidden = !on;
     if (!on) continue;
     const who = (r === 'alive' ? 'Human player: ' : 'Ghost player: ') + (names[r] || 'not here yet'), g = goal(r);
     if (t.firstChild.textContent !== who) t.firstChild.textContent = who;
     if (t.lastChild.textContent !== g) t.lastChild.textContent = g;
+    const [, , top, , tall] = halves().find(h => h[0] === r), low = tall < 460 && (P[r].y <= UP + 1 || S.s === 3);      // small screens: keep the hint off the floor you're on
+    const at = Math.round(low ? top + tall - 10 - t.offsetHeight : top + 10) + 'px';
+    if (t.style.top !== at) t.style.top = at;
   }
-  const won = playing() && S.s === 3 && chimeOver();
+  $('pads').style.visibility = opening() ? 'hidden' : '';
+  const won = playing() && S.s === 3 && chapterOver();
   if ($('win').hidden === won) {
     $('win').hidden = !won;
     const mine = mode === 'local' || (net && net.isHost);
     $('again').hidden = !mine; $('swap').hidden = !mine || mode === 'local';
-    $('winText').textContent = 'You got through all three puzzles.' + (mine ? '' : ' Waiting for ' + (names[net.other] || 'your friend') + ' to start again.');
+    $('winText').textContent = `Five portraits in this house still have something to finish, and the clock won't move on without them. In the guest book, the ink on ${names.ghost || 'your friend'}'s name is as dark as ever. Next comes Chapter 2: The Proud Cook.` + (mine ? '' : ' Waiting for ' + (names[net.other] || 'your friend') + ' to start again.');
   }
 }
 function toMenu(msg) {
@@ -839,7 +956,7 @@ $('joinForm').onsubmit = e => {
 $('leave').onclick = $('winLeave').onclick = leave;
 $('again').onclick = () => {
   $('again').blur();
-  if (net) net.room.child('state').set(newRound(net.role)).catch(() => {}); else resetRound(newRound('alive'));
+  if (net) net.room.child('state').set(newRound(net.role, true)).catch(() => {}); else resetRound(newRound('alive', true));
 };
 const copyFrom = b => async () => {
   try { await navigator.clipboard.writeText(canLink ? location.href : net.code); b.textContent = 'Copied'; }
@@ -871,17 +988,59 @@ const cams = {};
 function half(role, x, y, w, h, dt) {
   const p = P[role], spirit = role === 'ghost';
   const z = clamp(Math.max(h / 800, w / 1000), h / 800, h / 400), sw = w / z, sh = h / z;   // never wider than 1000 units across
-  const tx = clamp(p.x - sw / 2, -40, Math.max(-40, W + 40 - sw)), ty = clamp(p.y - 30 - sh * .55, -10, Math.max(-10, 780 - sh));
+  let tx = clamp(p.x - sw / 2, -40, Math.max(-40, W + 40 - sw));
+  const ty = clamp(p.y - 30 - sh * .55, -10, Math.max(-10, 780 - sh));
+  if (S.s === 3 && playing()) tx = clamp(490 - sw / 2, -40, Math.max(-40, W + 40 - sw));                        // everyone looks at the clock
   const c = cams[role] || (cams[role] = { x: tx, y: ty }), e = 1 - Math.exp(-dt * 7);
   c.x += (tx - c.x) * e; c.y += (ty - c.y) * e;
   if (Math.abs(tx - c.x) > 900) c.x = tx;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-  g.translate(x, y); g.scale(z, z); g.translate(-c.x, -c.y);
+  g.translate(x, y); g.scale(z, z); g.translate(-c.x + shudder(), -c.y + shudder(1));
   (spirit ? spiritHouse : aliveHouse)(c.x, c.y, sw, sh);
   const gone = r => mode === 'online' && net && r === net.other && !net.friend;
   drawGhost(P.ghost, spirit, gone('ghost')); drawAlive(P.alive, spirit, gone('alive'));
-  if (playing() && (mode === 'local' || net.role === role)) prompt(role);
+  if (playing() && S.s < 3 && (mode === 'local' || net.role === role)) prompt(role);
+  if (S.s === 3) finale(spirit, c.x, c.y, sw, sh);
   g.restore();
+}
+
+/* ---------- the end of the chapter ----------
+   Worked out here from how long ago the clock struck, so nothing extra is sent. Times in seconds. */
+const BLINK = 3.2, SPEAK = 4.4, SNAP = 10.5, WISPS = 12.4, OVER = 18;
+const chapterOver = () => struck > OVER;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function shudder(way) {
+  const t = struck - SNAP;
+  return t < 0 || t > 1.5 || calm.matches ? 0 : Math.sin(t * (way ? 47 : 39)) * (way ? 4 : 6) * (1 - t / 1.5);
+}
+const LIGHTS = [[1200, 560, -70], [1990, 560, 60], [1990, 190, -50], [1190, 190, 40], [630, 128, -90]];                  // dining room, kitchen, study, landing, and Grandmother herself
+function finale(spirit, x, y, w, h) {
+  const t = struck;
+  if (spirit && pic('bedroom-spirit') && [BLINK, BLINK + .45, SPEAK + 2.6, WISPS + 3].some(b => t > b && t < b + .17)) {   // Grandmother blinks
+    g.fillStyle = '#8d9296'; g.strokeStyle = '#2b3135'; g.lineWidth = 1;
+    for (const ex of [624.3, 636]) { g.beginPath(); g.ellipse(ex, 131.4, 3.6, 2.5, 0, 0, 7); g.fill(); path([[ex - 3.2, 132.6], [ex + 3.2, 132.6]]); }
+  }
+  if (t > SPEAK && t < SNAP - .6) note('Oh dear. Which of you did that?', 630, 222);
+  const dim = t > SNAP ? .5 * Math.max(0, 1 - (t - SNAP) / 2.4) : 0;                                                     // the lamps sink, then come back
+  if (dim) rect([x - 10, y - 10, w + 20, h + 20], `rgba(10,8,8,${dim})`);
+  LIGHTS.forEach(([tx, ty, bend], i) => {
+    const q = clamp((t - WISPS - i * .35) / 4, 0, 1);
+    if (q <= 0) return;
+    const at = k => { const e = k * k * (3 - 2 * k), side = Math.sin(e * Math.PI); return [HAND.x + (tx - HAND.x) * e + Math.sin(k * 9 + i) * 9, HAND.y + (ty - HAND.y) * e + side * bend]; };
+    for (let n = 7; n >= 0; n--) {
+      const [wx, wy] = at(Math.max(0, q - n * .018)), r = 17 - n * 1.6, a = (spirit ? .95 : .7) * (1 - n / 8) * Math.min(1, q * 9);
+      const glow = g.createRadialGradient(wx, wy, 0, wx, wy, r);
+      glow.addColorStop(0, `rgba(255,244,208,${a})`); glow.addColorStop(.3, `rgba(240,214,150,${a * .55})`); glow.addColorStop(1, 'rgba(240,214,150,0)');
+      g.fillStyle = glow; g.fillRect(wx - r, wy - r, r * 2, r * 2);
+    }
+  });
+}
+// The guest book, on the little table in the hall.
+function guestBook(spirit) {
+  const x = 497, y = 594;
+  g.fillStyle = spirit ? '#1d2a30' : '#4a2c1f'; g.fillRect(x - 15, y - 3, 30, 4);
+  g.fillStyle = spirit ? '#dee8de' : '#e9dfc8'; g.strokeStyle = spirit ? '#26343a' : '#6d5f50'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x, y - 4); g.quadraticCurveTo(x - 7, y - 10, x - 14, y - 6); g.lineTo(x - 14, y - 3); g.lineTo(x + 14, y - 3); g.lineTo(x + 14, y - 6); g.quadraticCurveTo(x + 7, y - 10, x, y - 4); g.fill(); g.stroke();
 }
 const rect = (a, c) => { g.fillStyle = c; g.fillRect(a[0], a[1], a[2], a[3]); };
 const crackLine = [[800, 400], [792, 432], [809, 465], [795, 505], [806, 545], [798, 590]];
@@ -946,7 +1105,7 @@ function aliveHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(3, 7)) rect([s[0], s[1], s[2], 7], '#8a6b4b');                                // floorboards
   rect(crack, '#3d3028');
   g.strokeStyle = '#120d0a'; g.lineWidth = 4; path(crackLine);
-  boards(false); doorway(false); clock(false);
+  boards(false); doorway(false); clock(false); guestBook(false);
 }
 function spiritHouse(cx, cy, cw, ch) {
   rect([cx, cy, cw, ch], '#26343a');
@@ -973,7 +1132,7 @@ function spiritHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
   g.strokeRect(0, 60, W, 640);
   g.setLineDash([10, 12]); g.strokeStyle = '#d9b36a'; g.strokeRect(...crack); g.setLineDash([]);              // the way through
-  boards(true); doorway(true); clock(true);
+  boards(true); doorway(true); clock(true); guestBook(true);
 }
 const INK = { true: '#dee8de', false: '#8a6b4b' };
 let falling = [], seenBroken = 0;
@@ -1004,7 +1163,7 @@ function boards(spirit) {
 let lift = 0, handAt = 9, struck = 0, turned = 0;
 function animate(dt) {                     // small movements, worked out here from the shared facts
   lift = toward(lift, doorOpen() ? 1 : 0, dt * 7);
-  const to = 9 + S.s + (S.c === 1 ? .9 : 0);
+  const to = S.s === 3 && struck > SNAP ? 11.8 : 9 + S.s + (S.c === 1 ? .9 : 0);     // the minute hand: a quarter to twelve, midnight, then back to 11:59
   handAt = S.s === 0 && handAt > 10.5 ? 9 : toward(handAt, to, dt * (to > handAt ? .75 : 1.6));
   if (act.alive === 2) turned += dt * (S.c === 1 ? 7 : 1.2);
   struck = S.s === 3 ? struck + dt : 0;
@@ -1012,7 +1171,6 @@ function animate(dt) {                     // small movements, worked out here f
   for (let i = 0; i < BOARDS; i++) if (bit(fresh, i)) falling.push({ i, at: performance.now() });
   falling = falling.filter(f => performance.now() - f.at < 800);
 }
-const chimeOver = () => struck > 1.6;
 function doorway(spirit) {
   const [x, y, w, h] = door, up = lift * 92, by = 645 - lift * 34;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -1029,13 +1187,14 @@ function doorway(spirit) {
 }
 function clock(spirit) {
   const { x, y } = HAND, line = spirit ? INK.true : '#2d1c11';
-  const swing = S.s === 3 ? Math.sin(performance.now() / 300) : 0, a = handAt * Math.PI / 6;
+  const swing = S.s === 3 && struck < SNAP ? Math.sin(performance.now() / 300) : 0, hour = (11 + handAt / 12) * Math.PI / 6, a = handAt * Math.PI / 6;
   for (const [w, c] of spirit ? [[3, line]] : [[6, '#1c130c'], [3, '#8f8d86']]) { g.lineWidth = w; g.strokeStyle = c; path([[x + 40, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]); }   // rod to the crank
   if (thing('clock', spirit, x - 56, y - 75, 112, 265)) {
     const bx = x + Math.sin(swing * .2) * 72, by = y + 62 + Math.cos(swing * .2) * 72;
     g.strokeStyle = g.fillStyle = spirit ? '#dee8de' : '#b8924e'; g.lineWidth = 2.5; path([[x, y + 62], [bx, by]]);
     g.beginPath(); g.arc(bx, by, 7, 0, 7); g.fill();
-    g.lineWidth = 5; g.strokeStyle = spirit ? '#d9b36a' : '#2d1c11'; path([[x, y - 4], [x + Math.sin(a) * 25, y - 4 - Math.cos(a) * 25]]);
+    g.lineWidth = 5; g.strokeStyle = spirit ? '#7d918f' : '#5b4331'; path([[x, y - 4], [x + Math.sin(hour) * 14, y - 4 - Math.cos(hour) * 14]]);
+    g.lineWidth = 4; g.strokeStyle = spirit ? '#d9b36a' : '#2d1c11'; path([[x, y - 4], [x + Math.sin(a) * 25, y - 4 - Math.cos(a) * 25]]);
     if (spirit && S.f && S.s < 3) { g.lineWidth = 2.5; g.beginPath(); g.arc(x, y - 4, 36, 0, 7); g.stroke(); }
   } else plainClock(x, y, spirit, line, swing * .3, a);
   g.save(); g.translate(CRANK.x, CRANK.y); g.rotate(turned);
@@ -1044,8 +1203,8 @@ function clock(spirit) {
     g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[0, 0], [24, 0]]);
   }
   g.restore();
-  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
-  const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'Too far apart. Both let go, then grab together.' : S.c === 3 ? 'It struck! Both let go, then go again.' : S.c === 1 ? 'Keep holding' : '';
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s && struck < SNAP ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
+  const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'It heard one of you, then the other. Let go, then together.' : S.c === 3 ? 'It struck! Let go, and ask it again.' : S.c === 1 ? 'It’s moving. Hold on!' : '';
   if (say) note(say, x + 78, y + 92, 'left');
 }
 function plainClock(x, y, spirit, line, swing, a) {
@@ -1103,7 +1262,7 @@ function drawKid(p, sheet, gone) {
   g.restore();
 }
 function drawSpook(p, sheet, spirit, gone) {
-  const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = S.s === 3 && struck > 0;
+  const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = S.s === 3 && struck > 0 && struck < SNAP;
   g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
   if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : (HAND.x >= p.x ? 1 : -1) }, { up });
   else if (won) pose(sheet, SPOOK, 3, p, { up: up + Math.abs(Math.sin(t * 5)) * 6 });
@@ -1198,8 +1357,8 @@ function hit(name, at, loud = 1) {         // at: where it happened. Online, thi
 }
 function wanted() {                        // how loud each loop should be right now. This is what makes the music follow the game
   if (!playing()) return { piano: .5, wind: .2 };
-  const won = S.s === 3;
-  if (won) return { piano: chimeOver() ? .5 : 0, ticking: .15, wind: .1, room: .3 };
+  if (S.i < 4) return S.i < 3 ? { piano: S.i ? .3 : .12, wind: S.i ? .25 : .6 } : { piano: .55, wind: .2 };              // the party gets closer as you sign
+  if (S.s === 3) return struck < SNAP ? { piano: struck > 1.6 ? .7 : 0, wind: .1, room: .3 } : struck < WISPS ? { wind: .6, room: .3 } : { base: .4, wind: .25, room: .4 };
   const danger = S.f ? [.3, .55, .8][S.s] : S.d && P.alive.y <= UP + 1 ? .7 : 0;      // the clock builds step by step; the rotten floor is tense throughout
   return {
     base: .5 * Math.sqrt(1 - danger), tense: .4 * Math.sqrt(danger), wind: .22, room: .5,
@@ -1221,7 +1380,8 @@ function listen(dt) {                      // spots what has just changed, and p
   const a = P.alive, gh = P.ghost, now = {
     round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
     broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
-    air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt
+    air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt,
+    page: S.i, ink: Math.ceil(pen.n * 2), snapped: S.s === 3 && struck > SNAP, freed: S.s === 3 && struck > WISPS
   };
   const was = ear; ear = now;
   if (was.round !== now.round) { if (ringing) ringing.stop(); ringing = null; return; }  // a new round, or back to the menu: nothing has happened yet
@@ -1233,6 +1393,11 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.broken & ~was.broken) hit('snap', a);
   if (now.marks !== was.marks) hit('chalk', gh);
   if (now.open !== was.open) { hit('bolt', BOLT); if (now.open) hit('door', BOLT); }
+  if (now.page === 1 && was.page === 0) hit('door');
+  if (now.page === 3 && was.page === 2) hit('whoosh');
+  if (now.page === SIGN && now.ink > was.ink) hit('chalk');                                                              // the pen scratching
+  if (now.snapped && !was.snapped) { if (ringing) ringing.stop(); ringing = null; hit('snap'); hit('bolt'); hit('land'); }     // the chimes are cut short
+  if (now.freed && !was.freed) hit('whoosh');
   if (now.struck > was.struck) ringing = hit(now.struck === 3 ? 'twelve' : 'strike');
 }
 const quietButtons = document.querySelectorAll('.quiet');
@@ -1249,8 +1414,13 @@ let last = performance.now(), spare = 0;
 const TICK = 1 / 120;
 function frame(t) {
   const dt = Math.min(.1, (t - last) / 1000); last = t;
-  if (!playing()) { tags(); listen(dt); return requestAnimationFrame(frame); }
-  spare += dt;
+  if (!playing()) { tags(); showOpening(); listen(dt); return requestAnimationFrame(frame); }
+  if (opening()) {                         // nobody walks until the book is signed
+    const on = k => k.use || tapped ? TURN : 0;
+    if (mode === 'local') { act.alive = on(held.wasd); act.ghost = on(held.arrows); } else act[net.role] = on(anyKeys());
+    P.alive.wasUse = P.ghost.wasUse = true;
+    write(dt);
+  } else { spare += dt; wonder(dt); }
   while (spare >= TICK) {
     spare -= TICK;
     if (mode === 'local') { use('alive', held.wasd); use('ghost', held.arrows); step(P.alive, held.wasd, TICK); step(P.ghost, held.arrows, TICK); }
@@ -1258,7 +1428,7 @@ function frame(t) {
   }
   if (mode === 'online') { slide(net, Date.now(), dt); tell(net, Date.now(), false); }
   if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
-  animate(dt); walked(dt); tags(); listen(dt);
+  animate(dt); walked(dt); tags(); showOpening(); listen(dt);
   g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
   for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
   requestAnimationFrame(frame);

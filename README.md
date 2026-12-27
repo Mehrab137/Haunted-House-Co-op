@@ -4,6 +4,8 @@ A two-player co-op puzzle game. One of you is human, the other is a ghost, and y
 
 **Play:** https://mehrab137.github.io/Haunted-House-Co-op/
 
+The game is the first chapter of a story, *The Party That Never Ended*: one of you signs a guest book as a joke, and becomes a guest at a party that has been stuck just before midnight for a hundred years.
+
 Create a room, press **Copy link** and send it to a friend. You can also share one keyboard.
 
 ## What's here
