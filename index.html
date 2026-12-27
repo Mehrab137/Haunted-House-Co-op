@@ -1487,7 +1487,6 @@ function studyRoom(spirit) {
   rect([2070, UP, 60, 40], spirit ? '#172126' : '#2d241e'); rect([2072, UP + 1, 56, 7], spirit ? '#4d5f67' : '#6b4c30'); rect([2095, UP + 3, 10, 3], line);
   if (art) {
     const k = art.naturalWidth / 800, copy = (x, y, w, h, tx, ty) => g.drawImage(art, x * k, y * k, w * k, h * k, 1600 + tx, 60 + ty, w, h);
-    if (spirit) copy(549.5, 148, 74, 46, 620, 148);                                              // two books are painted over the desk, but only the real ones should show
     if (study.shiver > .6) copy(26, 72, 216, 194, 26 + Math.sin(t * 52) * 1.6, 72 + Math.abs(Math.sin(t * 41)) * -1.2);     // the shelves rattle
   }
   if (!S.n) {                              // the letter, leaning on the wall on top of the tall shelf
