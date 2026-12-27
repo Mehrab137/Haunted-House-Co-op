@@ -1,0 +1,17 @@
+Save the picture as:  art/menu.png   (menu.jpg also works)
+Shape: wide, 16:9, at least 1920 x 1080
+
+PROMPT
+------
+A wide 16:9 illustrated background for a video game's main menu. A tall, crooked old house stands alone on a low hill at night, placed in the right half of the picture. The house is split straight down the middle by one clean vertical line. On the left side of the line is the living world: warm dark wood, amber light in the windows, dust in the air, and the small silhouette of a person looking out of one window. On the right side of the line is the spirit world: the same house in exactly the same shape, but drawn in pale chalk white and cold slate blue-grey, with empty windows and one small, friendly ghost floating beside the roof. The sky and the hill change from warm brown to cold slate at the same line. A bare tree and a broken wooden fence stand to the left of the house, with a pale moon behind thin cloud.
+
+The left 40 percent of the picture is dark, calm and nearly empty, just night sky and hill, because the menu text goes there. Hand-painted storybook style with visible brush texture. Spooky but playful, not gory. Muted colours: dark brown, amber, slate grey, chalk white. Eye-level view, whole house visible with space above the roof.
+
+No text, no letters, no logo, no buttons, no border, no watermark.
+
+IF IT GOES WRONG (reply with one of these)
+------------------------------------------
+House too far left:   Keep everything the same, but move the house further right and leave the left 40 percent as empty dark sky and hill.
+Text appeared:        Remove all text and letters. Change nothing else.
+Halves don't match:   Make both halves of the house the same shape, so the walls, roof and windows line up across the middle line.
+Too bright on left:   Darken the left 40 percent so white text is easy to read on it. Change nothing else.

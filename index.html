@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Haunted House</title>
+<style>
+@font-face{font-family:Fell;src:url(fonts/im-fell-english-sc.woff2) format("woff2");font-display:swap}
+@font-face{font-family:FellItalic;src:url(fonts/im-fell-english-italic.woff2) format("woff2");font-display:swap}
+:root{--card:#e9dfc8;--ink:#2b2420;--soft:#6d5f50;--rust:#8f3f24;--line:#b9a988}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#15120f;color:var(--ink);font:17px/1.45 Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ink);background:transparent;padding:10px 16px;border-radius:3px}
+button:hover{background:#ddd0b3}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+button.main{background:var(--rust);border-color:var(--rust);color:#fff6e6}
+button.main:hover{background:#7a3420}
+button:disabled{opacity:.5;cursor:default}
+kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;padding:3px 6px;margin-right:2px;background:#f6efdf}
+.ctl{display:flex;gap:4px 16px;flex-wrap:wrap;flex:1;min-width:0}
+.ctl span{white-space:nowrap}
+.tag{position:fixed;background:var(--card);padding:6px 11px 7px;border-radius:3px;font-size:14px;line-height:1.35;pointer-events:none}
+.tag b{display:block;font-size:15px;overflow-wrap:anywhere}
+.names{display:flex;gap:10px}
+.field{display:block;flex:1;min-width:0;font-size:15px;color:var(--soft)}
+.field input{display:block;width:100%;margin-top:3px;font-size:17px;color:var(--ink);border:1px solid var(--ink);background:#f6efdf;border-radius:3px;padding:8px 11px;user-select:text;-webkit-user-select:text}
+#win{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(21,18,15,.55)}
+/* landing page */
+#menu{position:fixed;inset:0;overflow:auto;background:#1b1f1f;color:#efe6d0}
+#bg,#bg svg{position:absolute;inset:0;width:100%;height:100%}
+#bg{position:fixed;background:no-repeat 72% 50%/cover}
+#menu::before{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(90deg,rgba(18,17,15,.86),rgba(18,17,15,.55) 38%,transparent 66%)}
+.front{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,5vh,46px);padding:32px clamp(22px,6.5vw,110px);max-width:820px}
+.front h1{font:400 clamp(46px,8.2vw,112px)/.88 Fell,Georgia,serif;letter-spacing:.01em;margin:0;text-wrap:balance}
+.front h1 span{display:block;font:400 .33em/1.3 FellItalic,Georgia,serif;letter-spacing:0;color:#d9b36a}
+.items{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.item{border:0;padding:7px 14px 7px 0;text-align:left;font:400 clamp(23px,2.6vw,32px)/1.2 Fell,Georgia,serif;color:#cfc5ae;position:relative;transition:padding .16s,color .16s}
+.item small{display:block;font:15px/1.4 Georgia,serif;color:#a99f8a}
+.item::before{content:"";position:absolute;left:0;top:.95em;width:0;height:2px;background:#d9b36a;transition:width .16s}
+.item:hover,.item:focus-visible{background:none;color:#fff7e2;padding-left:42px;outline:0}
+.item:hover::before,.item:focus-visible::before{width:28px}
+.panel{width:min(400px,100%)}
+.panel h2{font:400 30px/1.1 Fell,Georgia,serif;margin:0 0 14px}
+.panel .field{color:#cfc5ae}
+.panel input,.foot input{color:var(--ink)}
+.panel button,.foot button,.room button{border-color:#cfc5ae;color:#efe6d0}
+.panel button:hover,.foot button:hover,.room button:hover{background:rgba(239,230,208,.14)}
+.panel button.main,.foot button.main{background:var(--rust);border-color:var(--rust);color:#fff6e6}
+.panel button.main:hover,.foot button.main:hover{background:#a64a2c}
+.row{display:flex;gap:10px;margin-top:14px}
+#menu #err{color:#ffc9a8;margin:0;max-width:46ch}
+/* room lobby: a side each, and a gap in the middle until you choose */
+#lobby{--mid:clamp(150px,24vw,330px);--left:calc((100% - var(--mid))/4);position:fixed;inset:0;display:grid;grid-template-columns:1fr var(--mid) 1fr;grid-template-rows:auto 1fr auto;background:#171512;color:#efe6d0;overflow:hidden}
+.side{grid-row:1/3;border:0;border-radius:0;padding:0 14px 20px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#efe6d0;text-align:center;min-width:0;transition:filter .25s;filter:brightness(.62) saturate(.8)}
+.side.on{filter:none}
+.side:hover{filter:brightness(.85)}.side.on:hover{filter:none}
+.side:focus-visible{outline-offset:-6px;outline-color:#d9b36a}
+#sideAlive{grid-column:1;background:linear-gradient(rgba(30,20,14,0) 74%,rgba(30,20,14,.42) 74%),repeating-linear-gradient(90deg,#6b4a3e 0 26px,#62432f 26px 40px)}
+#sideGhost{grid-column:3;background:linear-gradient(#26343a 74%,#1d2a30 74%)}
+.side svg{width:min(62%,27vh);max-height:32vh;margin-bottom:6px}
+.side strong{font:400 clamp(25px,4vw,50px)/1 Fell,Georgia,serif}
+.side em{font:15px/1.4 Georgia,serif;max-width:30ch}
+.room{grid-column:2;grid-row:1;padding:22px 8px 0;text-align:center}
+.room p{margin:0;font-size:15px;color:#a99f8a}
+#roomCode{font:400 clamp(28px,4.4vw,54px)/1.1 Georgia,serif;letter-spacing:.07em;margin:2px 0 10px;user-select:text;-webkit-user-select:text}
+.room button{padding:6px 13px;font-size:15px}
+#toks{grid-column:1/4;grid-row:1/3;position:relative;pointer-events:none}
+.tok{position:absolute;top:27%;left:50%;width:min(270px,calc(var(--mid) - 8px));transform:translateX(-50%);transition:left .22s ease-out;background:var(--card);color:var(--ink);border-radius:3px;padding:11px 40px;text-align:center;pointer-events:auto}
+.tok+.tok{top:calc(27% + 92px)}
+.tok.alive{left:var(--left)}.tok.ghost{left:calc(100% - var(--left))}
+.tok b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.tok span{font-size:14px;color:var(--soft)}
+.tok.ready{background:#d9b36a}.tok.ready span{color:var(--ink);font-weight:700}
+.tok.empty{background:none;border:1px dashed #8d8370;color:#cfc5ae}.tok.empty span{color:#a99f8a}
+.tok button{position:absolute;top:0;bottom:0;width:36px;padding:0;border:0;border-radius:3px;font-size:17px}
+.tok button:first-of-type{left:0}.tok button:last-of-type{right:0}
+.tok button:disabled{opacity:.22}
+.foot{grid-column:1/4;grid-row:3;background:#171512;display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
+.foot .field{flex:0 1 210px;display:flex;align-items:center;gap:9px;color:#a99f8a;white-space:nowrap}
+.foot .field input{margin:0;min-width:0}
+#say{flex:1 1 200px;text-align:center}
+.foot button{min-width:112px}
+@media (max-width:640px){
+  #bg{overflow:hidden}#bg svg{width:calc(100% + 28vh)}#menu::before{background:rgba(18,17,15,.66)}
+  #lobby{--mid:36vw}.side{padding:0 4px 14px}.side em{display:none}
+  .tok{width:31.5vw;padding:9px 20px}.tok button{width:20px;font-size:13px}.tok b{font-size:15px}.tok span{font-size:12px}
+  .foot{padding:10px;gap:10px}#say{order:-2;flex:1 1 100%}.foot .field{order:-1;flex:1 1 100%}.foot button{min-width:0;flex:1;padding:10px 6px;white-space:nowrap}
+}
+@media (prefers-reduced-motion:no-preference){.lamp{animation:lamp 5s infinite}.drift{animation:drift 9s ease-in-out infinite alternate}}
+@keyframes lamp{0%,100%,46%,54%{opacity:1}50%{opacity:.72}78%{opacity:.88}}
+@keyframes drift{from{transform:translate(-5px,5px)}to{transform:translate(6px,-7px)}}
+#win .card{text-align:center}
+#win button+button{margin-top:8px}
+.card{width:min(430px,100%);background:var(--card);border-radius:4px;padding:26px 28px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:700}
+.card p{margin:0 0 16px;color:var(--soft)}
+.card button{width:100%}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0 18px}
+h2{font-size:19px;margin:0 0 10px}
+form{display:flex;gap:8px;margin-top:10px}
+form input{flex:1;min-width:0;border:1px solid var(--ink);background:#f6efdf;border-radius:3px;padding:10px 12px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+form input::placeholder{text-transform:none;color:#86775f}
+.card form button{width:auto}
+#err{margin:14px 0 0;color:var(--rust)}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:7px 10px 7px 14px;background:var(--card);font-size:15px}
+#bar button{padding:4px 11px}
+#status{flex:1;min-width:150px}
+#bar.two #ctlalive{flex:0 0 calc(50% - 21px)}
+#leave{margin-left:auto}
+#code{font-weight:700;letter-spacing:.09em;user-select:text;-webkit-user-select:text}
+#pads{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+#pads div{display:flex;gap:8px}
+#pads .use{font-size:17px}
+#pads button{pointer-events:auto;width:58px;height:58px;padding:0;font-size:24px;background:rgba(233,223,200,.82);touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="bar" hidden>
+  <span id="status" role="status"></span>
+  <span id="code"></span>
+  <button id="copy" type="button">Copy link</button>
+  <div class="ctl" id="ctlalive"></div>
+  <div class="ctl" id="ctlghost"></div>
+  <button id="leave" type="button">Leave</button>
+</div>
+
+<div class="tag" id="tagalive" hidden><b></b><span></span></div>
+<div class="tag" id="tagghost" hidden><b></b><span></span></div>
+
+<div id="pads" hidden>
+  <div><button type="button" data-k="left" aria-label="Left">&#9664;&#xFE0E;</button><button type="button" data-k="right" aria-label="Right">&#9654;&#xFE0E;</button></div>
+  <div><button type="button" data-k="down" aria-label="Down">&#9660;&#xFE0E;</button><button type="button" data-k="up" aria-label="Up">&#9650;&#xFE0E;</button><button type="button" class="use" data-k="use">Use</button></div>
+</div>
+
+<div id="menu">
+  <div id="bg">
+    <!-- Stand-in picture. art/menu.png takes its place as soon as that file exists. -->
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20282a"/><stop offset=".62" stop-color="#57534a"/><stop offset="1" stop-color="#7a6248"/></linearGradient>
+        <linearGradient id="skyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#182226"/><stop offset="1" stop-color="#2f4249"/></linearGradient>
+        <clipPath id="cl"><path d="M0 0H1150V900H0z"/></clipPath><clipPath id="cr"><path d="M1150 0H1600V900H1150z"/></clipPath>
+        <g id="walls"><path d="M925 742V452L905 452 985 318H1070V742z"/><path d="M1375 742V452L1395 452 1315 318H1230V742z"/><path d="M1064 742V262L1042 262 1150 96 1258 262H1236V742z"/><path d="M950 372V276H986V318z"/><path d="M1350 372V276H1314V318z"/></g>
+        <g id="trim"><path d="M905 452H1066M1234 452H1395M1042 262H1258M925 590H1064M1236 590H1375M1064 430H1236"/></g>
+        <g id="panes"><path d="M962 490h62v76h-62zM962 624h62v76h-62zM1276 490h62v76h-62zM1276 624h62v76h-62zM1108 306h84v88h-84zM1118 196a32 32 0 0 1 64 0v34h-64z"/></g>
+        <g id="bars"><path d="M993 490v76M962 528h62M993 624v76M962 662h62M1307 490v76M1276 528h62M1307 624v76M1276 662h62M1150 306v88M1108 350h84M1150 164v66"/></g>
+        <g id="door"><path d="M1104 742V640a46 46 0 0 1 92 0V742z"/></g>
+        <g id="fence"><path d="M690 772V706l9-13 9 13V772M750 768V702l9-13 9 13V768M810 764V698l9-13 9 13V764M870 762V696l9-13 9 13V762M1430 762V696l9-13 9 13V762M1490 766V700l9-13 9 13V766M1550 770V704l9-13 9 13V770M680 722H900M1420 722H1600"/></g>
+        <path id="hill" d="M0 852C260 836 560 790 860 752 1000 736 1300 736 1440 754 1510 762 1560 774 1600 786V900H0z"/>
+      </defs>
+      <g clip-path="url(#cl)">
+        <path fill="url(#sky)" d="M0 0H1600V900H0z"/><circle cx="800" cy="196" r="62" fill="#d8ccb0"/><path d="M764 176c14-10 28-6 32 6s-14 20-26 14zM812 220c12-8 24 0 20 10s-22 8-20-10z" fill="#c2b494"/>
+        <g fill="none" stroke="#1d1712" stroke-linecap="round"><path stroke-width="17" d="M640 800C652 700 628 640 648 560"/><path stroke-width="9" d="M648 566C640 500 600 470 566 452M646 590C690 540 700 500 744 474M642 660C600 630 570 628 536 604"/><path stroke-width="5" d="M600 474C590 440 596 420 584 392M700 512C730 512 748 520 776 510M572 628C552 632 536 646 512 644M648 556C660 520 652 480 668 438"/></g>
+        <use href="#hill" fill="#1d1712"/><use href="#walls" fill="#2d211a"/><use href="#trim" fill="none" stroke="#4a3526" stroke-width="7"/>
+        <use href="#panes" class="lamp" fill="#e0a24a"/><g fill="#3b2415"><rect x="978" y="522" width="25" height="44" rx="6"/></g><path fill="#e0a24a" d="M985 531h4v7h-4zM993 531h4v7h-4z"/>
+        <use href="#bars" stroke="#2d211a" stroke-width="5" fill="none"/><use href="#door" fill="#6b3a26"/><use href="#fence" fill="#1d1712" stroke="#1d1712" stroke-width="6"/>
+      </g>
+      <g clip-path="url(#cr)">
+        <path fill="url(#skyR)" d="M0 0H1600V900H0z"/>
+        <g stroke="#dee8de" fill="none" stroke-width="3" stroke-linejoin="round"><use href="#hill" fill="#172126"/><use href="#walls" fill="#1d2a30"/><use href="#trim" opacity=".7"/><use href="#panes" fill="#172126"/><use href="#bars" opacity=".6"/><use href="#door" fill="#172126"/><use href="#fence" opacity=".65"/></g>
+        <g class="drift"><path fill="#eef3ea" d="M1420 408v-46a30 30 0 0 1 60 0v46l-10-13-10 13-10-13-10 13-10-13z"/><g fill="#26343a"><ellipse cx="1438" cy="364" rx="4" ry="7"/><ellipse cx="1455" cy="364" rx="4" ry="7"/></g></g>
+      </g>
+    </svg>
+  </div>
+  <div class="front">
+    <h1><span>Welcome to</span>Haunted House</h1>
+    <div class="items" id="home">
+      <button class="item" id="create" type="button">Create a room<small>Play co-op with a friend online</small></button>
+      <button class="item" id="toJoin" type="button">Join a room<small>Your friend has a code for you</small></button>
+      <button class="item" id="toLocal" type="button">Share one keyboard<small>Both of you, side by side</small></button>
+    </div>
+    <div class="panel" id="joinBox" hidden>
+      <h2>Join a room</h2>
+      <form id="joinForm">
+        <input id="joinCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6-letter code" aria-label="Room code">
+        <button class="main" type="submit">Join</button>
+      </form>
+      <div class="row"><button type="button" class="back">Back</button></div>
+    </div>
+    <div class="panel" id="localBox" hidden>
+      <h2>Share one keyboard</h2>
+      <div class="names">
+        <label class="field">Alive player<input id="name1" maxlength="16" autocomplete="off" placeholder="Player 1"></label>
+        <label class="field">Ghost player<input id="name2" maxlength="16" autocomplete="off" placeholder="Player 2"></label>
+      </div>
+      <div class="row"><button type="button" id="local" class="main">Start game</button><button type="button" class="back">Back</button></div>
+    </div>
+    <p id="err" role="alert" hidden></p>
+  </div>
+</div>
+
+<div id="lobby" hidden>
+  <button class="side" id="sideAlive" type="button" data-side="alive">
+    <svg viewBox="0 0 120 170" aria-hidden="true"><rect x="22" y="8" width="76" height="154" rx="18" fill="#d98a3d"/><path fill="#2b1c10" d="M62 44h11v22H62zM82 44h11v22H82z"/></svg>
+    <strong>Alive</strong><em>Jumps, climbs and turns heavy things</em>
+  </button>
+  <button class="side" id="sideGhost" type="button" data-side="ghost">
+    <svg class="drift" viewBox="0 0 120 170" aria-hidden="true"><path fill="#eef3ea" d="M18 158V56a42 42 0 0 1 84 0v102l-14-20-14 20-14-20-14 20-14-20z"/><g fill="#26343a"><ellipse cx="42" cy="58" rx="7" ry="12"/><ellipse cx="68" cy="58" rx="7" ry="12"/></g></svg>
+    <strong>Ghost</strong><em>Floats, slips through cracks and sees what the living can't</em>
+  </button>
+  <div class="room">
+    <p>Room code</p>
+    <div id="roomCode"></div>
+    <button id="copyRoom" type="button">Copy code</button>
+  </div>
+  <div id="toks">
+    <div class="tok" id="tokMe"><button type="button" aria-label="Move left">&#9664;&#xFE0E;</button><b></b><span></span><button type="button" aria-label="Move right">&#9654;&#xFE0E;</button></div>
+    <div class="tok" id="tokFriend"><b></b><span></span></div>
+  </div>
+  <div class="foot">
+    <button id="lobbyLeave" type="button">Leave</button>
+    <label class="field">Your name<input id="myName" maxlength="16" autocomplete="off"></label>
+    <span id="say" role="status"></span>
+    <button id="ready" type="button">Ready</button>
+    <button id="start" class="main" type="button" disabled>Start game</button>
+  </div>
+</div>
+
+<div id="win" hidden>
+  <div class="card">
+    <h1>The clock strikes twelve</h1>
+    <p id="winText"></p>
+    <button id="again" class="main" type="button">Play again</button>
+    <button id="swap" type="button">Back to the room</button>
+    <button id="winLeave" type="button">Leave</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ---------- the game's own Firebase project ----------
+   Safe to share, like a street address. The database rules are the lock on the door. */
+const firebaseConfig = {
+  apiKey: 'AIzaSyD7ff8x9xhk2iAFNhNEAgq0Lbwg15q0EXY',
+  authDomain: 'haunted-house-ce536.firebaseapp.com',
+  databaseURL: 'https://haunted-house-ce536-default-rtdb.firebaseio.com',
+  projectId: 'haunted-house-ce536',
+  storageBucket: 'haunted-house-ce536.firebasestorage.app',
+  messagingSenderId: '14403239028',
+  appId: '1:14403239028:web:3f339018ebf5e30782a521'
+};
+
+const FIREBASE = 'https://www.gstatic.com/firebasejs/10.12.5/';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- the house ----------
+   One list of walls, floors and ladders. Both halves of the screen are drawn from it. */
+const W = 2400, UP = 360, DOWN = 700;      // house width, and the height of each floor
+const solids = [                           // x, y, width, height
+  [-40, 20, W + 80, 40],                   // roof
+  [-40, 20, 40, 760], [W, 20, 40, 760],    // outer walls
+  [-40, DOWN, W + 80, 80],                 // ground
+  [0, UP, 885, 40], [1515, UP, 555, 40], [2130, UP, 270, 40],                       // upstairs floor, either side of the rotten boards
+  [785, 60, 30, 145], [1585, 60, 30, 145], // walls above the upstairs doorways
+  [1585, 400, 30, 145]                     // wall above the downstairs doorway
+];
+const crack = [785, 400, 30, 190];         // above the bolted door: solid for the alive player, open for the ghost
+const door = [785, 590, 30, 110];
+const BOARD = 70, BOARDS = 9, boardAt = i => [885 + i * BOARD, UP, BOARD, 40];
+const boardUnder = x => { const i = Math.floor((x - 885) / BOARD); return i >= 0 && i < BOARDS ? i : -1; };
+const ledges = [                           // you can jump up through these and land on top
+  { x: 2070, y: UP, w: 60, kind: 'hatch' },
+  { x: 1186, y: 520, w: 104, kind: 'cupboard' }, { x: 1302, y: 610, w: 150, kind: 'table' }
+];
+const ladders = [2100];                    // from the kitchen up to the study
+const rooms = [
+  { n: 'Bedroom', x: 0, y: 60, c: '#6f5a4e' }, { n: 'Landing', x: 800, y: 60, c: '#5f5f4c' }, { n: 'Study', x: 1600, y: 60, c: '#4f5a52' },
+  { n: 'Hall', x: 0, y: 400, c: '#6b4a3e' }, { n: 'Dining room', x: 800, y: 400, c: '#54505c' }, { n: 'Kitchen', x: 1600, y: 400, c: '#71654a' }
+];
+
+/* ---------- the puzzles ----------
+   S holds the shared facts. The host decides them (or this device, on one keyboard).
+     g round number, h the host's side
+        b which boards are rotten (one bit each)
+     d door done       f floor done       s clock strikes, 0 to 3
+     c clock: 0 waiting, 1 winding, 2 grabbed too far apart, 3 struck, so let go
+   Each player owns one mask of their own: the alive player's broken boards, the ghost's chalk marks. */
+const BOLT = { id: 1, x: 850, y: 645, r: 58 }, CRANK = { id: 2, x: 520, y: 318, r: 50 }, HAND = { id: 2, x: 330, y: 170, r: 64 };
+const TOGETHER = 1000, WIND = 1400;        // how close the two grabs must be, and how long to hold (ms)
+let S, mask, act, wind;
+const bit = (m, i) => (m >> i) & 1;
+function rottenBoards() {                  // random every time, but never a gap too wide to jump
+  for (;;) {
+    const m = Math.floor(Math.random() * 512), t = m.toString(2).padStart(BOARDS, '0');
+    if (!/111|000/.test(t) && (t.match(/1/g) || []).length >= 5) return m;
+  }
+}
+const newRound = h => ({ g: Date.now(), h, b: rottenBoards(), d: 0, f: 0, s: 0, c: 0 });
+function resetRound(state) {
+  S = state;
+  mask = { alive: 0, ghost: 0 };           // broken boards, chalk marks
+  act = { alive: 0, ghost: 0 };            // what each player is holding: 0 nothing, or a target's id
+  wind = { alive: 0, ghost: 0, used: false };
+  P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
+  falling = []; seenBroken = 0;
+}
+const doorOpen = () => S.d || act.ghost === BOLT.id;
+const target = role => {
+  const p = P[role], y = p.y - SIZE[role].h / 2, near = t => Math.hypot(p.x - t.x, y - t.y) < t.r;
+  if (role === 'ghost' && !S.d && near(BOLT)) return BOLT;
+  if (S.f && S.s < 3) { const t = role === 'alive' ? CRANK : HAND; if (near(t)) return t; }
+  return null;
+};
+const markable = p => !S.f && p.y <= UP + 1 && p.y > 200 ? boardUnder(p.x) : -1;
+function use(role, k) {                    // the Use key: hold a target, or (ghost) mark the board below
+  const p = P[role], t = target(role), pressed = k.use && !p.wasUse;
+  p.wasUse = k.use;
+  if (pressed && t) p.holding = t.id;
+  if (!k.use || !t) p.holding = 0;
+  act[role] = p.holding;
+  if (pressed && !t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) mask.ghost ^= 1 << i; }
+}
+function judge(now) {                      // only the host, or one-keyboard mode, runs this
+  const was = JSON.stringify(S), a = P.alive;
+  if (!S.d && a.x > 832) S.d = 1;
+  if (S.d && !S.f && a.y <= UP + 1 && a.x < 868) S.f = 1;
+  if (S.f && S.s < 3) {
+    const w = wind;
+    for (const r of ['alive', 'ghost']) w[r] = act[r] === 2 ? w[r] || now : 0;
+    if (!w.alive && !w.ghost) { w.used = false; S.c = 0; }
+    else if (w.used) S.c = 3;
+    else if (!w.alive || !w.ghost) { if (S.c !== 2) S.c = 0; }
+    else if (S.c === 2 || Math.abs(w.alive - w.ghost) > TOGETHER) S.c = 2;
+    else if (now - Math.max(w.alive, w.ghost) < WIND) S.c = 1;
+    else { S.s++; w.used = true; S.c = S.s < 3 ? 3 : 0; }
+  }
+  return JSON.stringify(S) !== was;
+}
+const GOALS = {
+  alive: ['The door is bolted from the far side. Walk through while your friend holds it.', 'Climb the kitchen ladder.', 'Some of these boards are rotten. Trust the chalk marks.', 'Hold the crank just as your friend grabs the clock hand. Three times.'],
+  ghost: ['Float through the crack above the door, then hold up the bolt.', 'Float up through the hatch at the top of the kitchen ladder.', 'Good boards glow when you are close. Mark them for your friend.', 'Hold the clock hand just as your friend turns the crank. Three times.']
+};
+const goal = role => S.s === 3 ? '' : GOALS[role][S.f ? 3 : !S.d ? 0 : P[role].y <= UP + 1 ? 2 : 1];
+
+/* ---------- the two players ---------- */
+const SIZE = { alive: { w: 30, h: 58 }, ghost: { w: 34, h: 52 } };
+const START = { alive: 180, ghost: 290 };
+const newPlayer = role => ({ role, x: START[role], y: DOWN, vx: 0, vy: 0, f: 1, m: 0, ground: true, coyote: 0, buffer: 0, wasUp: false, climb: false, wasUse: false, holding: 0, creak: 0 });
+let P;
+const noKeys = { left: false, right: false, up: false, down: false, use: false };
+
+const box = p => { const s = SIZE[p.role]; return [p.x - s.w / 2, p.y - s.h, s.w, s.h]; };   // p.x is the middle, p.y is the feet
+const hits = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+const toward = (v, to, by) => v < to ? Math.min(to, v + by) : Math.max(to, v - by);
+
+function step(p, k, dt) {
+  const s = SIZE[p.role], dir = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+  if (dir) p.f = dir;
+  if (p.role === 'ghost') {
+    p.vx = toward(p.vx, dir * 250, 900 * dt);
+    p.vy = toward(p.vy, k.up ? -190 : k.down ? 260 : p.holding ? 0 : 45, 700 * dt);     // sinks gently when left alone
+  } else {
+    const pressed = k.up && !p.wasUp;
+    p.wasUp = k.up;
+    p.buffer = pressed ? .1 : Math.max(0, p.buffer - dt);               // a jump pressed slightly early still counts
+    p.coyote = p.ground ? .08 : Math.max(0, p.coyote - dt);             // so does one pressed slightly late
+    const lad = ladders.find(x => Math.abs(p.x - x) < 24);
+    if (lad === undefined || p.y < UP - 1) p.climb = false;
+    else if (!p.climb && ((k.up && p.y > UP + 1 && p.vy > -200) || (k.down && p.y < DOWN - 1))) p.climb = true;
+    if (p.climb) {
+      p.vx = dir * 120; p.vy = ((k.down ? 1 : 0) - (k.up ? 1 : 0)) * 190;
+      if (!dir) p.x = toward(p.x, lad, 120 * dt);
+      p.buffer = 0;
+    } else {
+      p.vx = toward(p.vx, dir * 250, (p.ground ? 2400 : 1500) * dt);
+      p.vy = Math.min(900, p.vy + 1700 * dt);
+      if (p.buffer && p.coyote) { p.vy = -620; p.buffer = p.coyote = 0; }
+      if (!k.up && p.vy < -260) p.vy = -260;                            // short tap, short hop
+    }
+  }
+  const walls = [...solids];
+  if (p.role === 'alive') walls.push(crack);
+  if (!doorOpen() && !hits(box(p), door)) walls.push(door);             // never shuts on someone standing in it
+  for (let i = 0; i < BOARDS; i++) if (!bit(mask.alive, i)) walls.push(boardAt(i));
+  const fell = p.vy;
+  p.x += p.vx * dt;
+  for (const w of walls) if (hits(box(p), w)) { p.x = p.vx > 0 ? w[0] - s.w / 2 : w[0] + w[2] + s.w / 2; p.vx = 0; }
+  const before = p.y;
+  p.y += p.vy * dt;
+  p.ground = false;
+  for (const w of walls) if (hits(box(p), w)) {
+    if (p.vy >= 0) { p.y = w[1]; p.ground = true; } else p.y = w[1] + w[3] + s.h;
+    p.vy = 0;
+  }
+  if (p.climb && p.vy < 0 && p.y <= UP) { p.y = UP; p.vy = 0; p.climb = false; p.ground = true; }
+  if (p.vy >= 0 && !k.down && !p.climb) for (const l of ledges)
+    if (p.x + s.w / 2 > l.x && p.x - s.w / 2 < l.x + l.w && before <= l.y + .5 && p.y >= l.y) { p.y = l.y; p.vy = 0; p.ground = true; }
+  if (p.climb && p.ground) p.climb = false;
+  if (p.role === 'alive') {                                             // rotten boards give way underfoot
+    const i = p.ground && p.y === UP ? boardUnder(p.x) : -1;
+    if (i >= 0 && bit(S.b, i) && !bit(mask.alive, i)) {
+      p.creak += dt;
+      if (p.creak > .1 || fell > 250) { mask.alive |= 1 << i; p.creak = 0; p.ground = false; }
+    } else p.creak = 0;
+  }
+  p.m = p.climb ? 3 : !p.ground ? 2 : Math.abs(p.vx) > 15 ? 1 : 0;      // 0 still, 1 walking, 2 in the air, 3 on a ladder
+}
+
+/* ---------- keys and touch ---------- */
+const KEYS = {
+  KeyA: ['wasd', 'left'], KeyD: ['wasd', 'right'], KeyW: ['wasd', 'up'], KeyS: ['wasd', 'down'], KeyE: ['wasd', 'use'],
+  ArrowLeft: ['arrows', 'left'], ArrowRight: ['arrows', 'right'], ArrowUp: ['arrows', 'up'], ArrowDown: ['arrows', 'down'], Enter: ['arrows', 'use']
+};
+const held = { wasd: { ...noKeys }, arrows: { ...noKeys }, touch: { ...noKeys } };
+const letGo = () => Object.values(held).forEach(h => Object.assign(h, noKeys));
+addEventListener('keydown', e => {
+  const k = KEYS[e.code];
+  if (mode === 'lobby') return lobbyKey(e);
+  if (!k || !mode || !$('win').hidden || e.target.tagName === 'BUTTON' && k[1] === 'use' || e.metaKey || e.ctrlKey || e.altKey) return;
+  held[k[0]][k[1]] = true; e.preventDefault();
+});
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) held[k[0]][k[1]] = false; });
+addEventListener('blur', letGo);
+document.querySelectorAll('#pads button').forEach(b => {
+  const set = v => e => { e.preventDefault(); held.touch[b.dataset.k] = v; };
+  b.addEventListener('pointerdown', set(true));
+  ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach(t => b.addEventListener(t, set(false)));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+});
+const anyKeys = () => { const o = {}; for (const k in noKeys) o[k] = held.wasd[k] || held.arrows[k] || held.touch[k]; return o; };
+
+/* ---------- online play (Firebase Realtime Database) ----------
+   rooms/ABC123/
+     hostId, createdAt             set once, when the room is made
+     guestId                       the second player's seat
+     lobby/<uid>                   each player's name, side and ready mark
+     state                         the puzzles (S above), written only by the host. No state means you're in the lobby
+     pos/alive, pos/ghost          one small entry each, overwritten as you move
+     presence/<uid>                who is connected right now                      */
+let mode = '';                 // '' menu, 'lobby' choosing sides, 'local' one keyboard, 'online'
+const playing = () => mode === 'local' || mode === 'online';
+let net = null, db = null, uid = '';
+const SEND_EVERY = 100, STILL_EVERY = 1000;
+
+function loadScript(src) {
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Could not reach Firebase. Check your internet and try again.')); };
+    document.head.appendChild(s);
+  });
+}
+const inTime = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('This is taking too long. Check your internet and try again.')), 15000))]);
+
+async function connect() {
+  if (db) return;
+  if (!window.firebase) await loadScript(FIREBASE + 'firebase-app-compat.js');
+  if (!firebase.auth) await loadScript(FIREBASE + 'firebase-auth-compat.js');
+  if (!firebase.database) await loadScript(FIREBASE + 'firebase-database-compat.js');
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  await new Promise(ok => { const stop = auth.onAuthStateChanged(() => { stop(); ok(); }); });   // wait, so a refresh keeps the same seat
+  const user = auth.currentUser || (await auth.signInAnonymously()).user;
+  uid = user.uid;
+  db = firebase.database();
+}
+// No O and 0, or I and 1: they look alike.
+const roomCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+
+async function hostRoom() {
+  await connect();
+  for (let i = 0; i < 5; i++) {
+    const code = roomCode(), room = db.ref('rooms/' + code);
+    let made;
+    try {
+      made = await room.transaction(now => now === null ? { hostId: uid, createdAt: firebase.database.ServerValue.TIMESTAMP } : undefined, undefined, false);
+    } catch (e) {
+      if (i < 4) continue;     // the code may belong to someone else's room, so try another
+      throw e;
+    }
+    if (made.committed) return enter(code, true);
+  }
+  throw new Error('Could not make a room. Please try again.');
+}
+async function joinRoom(code) {
+  await connect();
+  const room = db.ref('rooms/' + code);
+  const hostId = (await room.child('hostId').get()).val();
+  if (!hostId) throw new Error('No room found with that code. Ask your friend for a new one.');
+  if (hostId === uid) return enter(code, true);                 // the host coming back after a refresh
+  let seat;
+  for (let i = 0; !seat; i++) {                                 // a blip in the connection cancels this, so try again
+    try { seat = await room.child('guestId').transaction(now => now === null || now === uid ? uid : undefined, undefined, false); }
+    catch (e) { if (i > 2 || !/disconnect/i.test(e.message)) throw e; }
+  }
+  if (!seat.committed) throw new Error('That room already has two players.');
+  return enter(code, false);
+}
+const flip = side => side === 'alive' ? 'ghost' : 'alive';
+async function enter(code, isHost) {
+  const room = db.ref('rooms/' + code);
+  const [state, mine] = (await Promise.all([room.child('state').get(), room.child('lobby/' + uid).get()])).map(s => s.val());
+  const n = {
+    code, room, isHost, joined: false, up: true, friend: false, seen: false,
+    lobby: {}, hostId: isHost ? uid : '', side: mine ? mine.s : 'none', ready: !!(mine && mine.r),
+    role: '', other: '', saved: null, refs: [], posRef: null, over: false
+  };
+  if (state) n.saved = (await room.child('pos/' + (isHost ? state.h : flip(state.h))).get()).val();
+  if (mine && !cleanName($('myName').value)) $('myName').value = mine.n;
+  await room.child('lobby/' + uid).set(myCard(n));
+  net = n;
+  history.replaceState(null, '', '#' + code);
+  toLobby();
+  const watch = (ref, fn) => {
+    ref.on('value', fn, () => { if (net === n && !n.over) closed('You are no longer in that room.'); });
+    n.refs.push(ref);
+  };
+  n.present = room.child('presence/' + uid);
+  watch(db.ref('.info/connected'), s => {                       // runs again after every dropped connection
+    n.up = !!s.val();
+    if (n.up) { n.present.onDisconnect().remove(); n.present.set(true).catch(() => {}); n.lastKey = ''; }
+    showStatus();
+  });
+  watch(room.child('hostId'), s => {
+    if (s.val()) { n.joined = true; n.hostId = s.val(); setNames(); } else if (n.joined && !n.over) closed('Your friend closed the room.');
+  });
+  watch(room.child('presence'), s => {
+    n.friend = Object.keys(s.val() || {}).some(id => id !== uid);
+    if (n.friend) n.seen = true; else if (n.other) act[n.other] = 0;
+    showStatus();
+  });
+  watch(room.child('lobby'), s => { n.lobby = s.val() || {}; setNames(); showStatus(); });
+  watch(room.child('state'), s => {
+    const d = s.val();
+    if (!d) { if (mode === 'online') { n.ready = false; n.role = n.other = ''; sendCard(); toLobby(); } }
+    else if (mode !== 'online' || d.g !== S.g) begin(n, d);
+    else if (!n.isHost) S = d;
+  });
+}
+function begin(n, d) {                     // a round starts: take your side and listen for your friend
+  if (n.posRef) n.posRef.off();
+  n.role = n.isHost ? d.h : flip(d.h); n.other = flip(n.role); n.side = n.role;
+  Object.assign(n, { buf: [], gaps: [], base: 0, lag: null, placed: false, heard: false, away: false, lastSent: 0, lastKey: '', act: 0, mask: 0 });
+  resetRound(d);
+  const w = n.saved; n.saved = null;                            // after a refresh, back to where you stood
+  if (w && w.g === S.g) { Object.assign(P[n.role], { x: w.x, y: w.y, f: w.f }); mask[n.role] = w.b || 0; }
+  setNames();
+  play('online');
+  n.posRef = n.room.child('pos/' + n.other);
+  n.posRef.on('value', s => { if (s.val()) hear(n, s.val()); }, () => {});
+}
+const unwatch = n => { n.over = true; n.refs.forEach(r => r.off()); if (n.posRef) n.posRef.off(); n.present.onDisconnect().cancel().catch(() => {}); };
+
+// My own position goes out as one small entry, about ten times a second while I move.
+function tell(n, now, away) {
+  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], key = [x, y, p.f, p.m, a, b, S.g, away].join();
+  const since = now - n.lastSent;
+  const news = a !== n.act || b !== n.mask;                     // grabbing or marking goes out at once
+  if (!n.up || n.over || (!away && !news && since < (key === n.lastKey ? STILL_EVERY : SEND_EVERY - 6))) return;
+  const d = { x, y, f: p.f, m: p.m, a, b, g: S.g, t: now };
+  n.act = a; n.mask = b;
+  if (away) d.w = 1;
+  n.lastSent = now; n.lastKey = key;
+  n.room.child('pos/' + n.role).set(d).catch(() => {});
+}
+// A position from my friend. Their clock and mine differ, so only the gap between the two matters.
+function hear(n, d) {
+  if (d.g !== S.g) return;                                      // from the round before
+  const now = Date.now(), last = n.buf[n.buf.length - 1];
+  if (last && d.t <= last.t) return;                            // late or repeated
+  n.away = !!d.w;
+  act[n.other] = d.a; mask[n.other] = d.b;
+  const first = !n.heard;
+  n.heard = true;
+  n.buf.push(d); if (n.buf.length > 30) n.buf.shift();
+  if (!first) { n.gaps.push(now - d.t); if (n.gaps.length > 40) n.gaps.shift(); }   // the first one may be old, so it says nothing about delay
+  const sorted = [...(n.gaps.length ? n.gaps : [now - d.t])].sort((a, b) => a - b);
+  n.base = sorted[0];
+  n.wantLag = clamp(120 + sorted[Math.floor(sorted.length * .9)] - n.base, 120, 450);   // patchy internet gets a bit more cushion
+  showStatus();
+}
+// Draw my friend slightly in the past, sliding between the two positions either side of that moment.
+function slide(n, now, dt) {
+  const b = n.buf, p = P[n.other];
+  if (!b.length) return;
+  const want = n.base + n.wantLag;
+  n.lag = n.lag === null ? want : n.lag + (want - n.lag) * Math.min(1, dt * 2);   // change the cushion gradually, never in one go
+  const at = now - n.lag, ox = p.x, oy = p.y;
+  place(b, p, at);
+  const gap = Math.hypot(p.x - ox, p.y - oy), most = 480 * dt;  // after a hiccup, catch up quickly but don't teleport
+  if (n.placed && gap > most && gap < 400) { p.x = ox + (p.x - ox) * most / gap; p.y = oy + (p.y - oy) * most / gap; }
+  n.placed = true;
+}
+function place(b, p, at) {
+  let i = b.length - 1;
+  while (i > 0 && b[i].t > at) i--;
+  const a = b[i], c = b[i + 1];
+  p.f = a.f; p.m = a.m; p.x = a.x; p.y = a.y;
+  if (!c || at < a.t) return;
+  const from = Math.max(a.t, c.t - 200);                        // they stood still, then moved: wait, then slide
+  const q = clamp((at - from) / (c.t - from), 0, 1);
+  if (Math.hypot(c.x - a.x, c.y - a.y) > 400) return;           // too far to be a slide
+  p.x = a.x + (c.x - a.x) * q; p.y = a.y + (c.y - a.y) * q;
+  if (q > 0) { p.f = c.f; p.m = c.m; }
+}
+function leave() {
+  const n = net;
+  if (n) {
+    unwatch(n);
+    if (n.isHost) n.room.remove().catch(() => {});
+    else n.room.update({ ...(n.role ? { ['pos/' + n.role]: null } : {}), ['lobby/' + uid]: null, ['presence/' + uid]: null, guestId: null }).catch(() => {});
+  }
+  toMenu();
+}
+function closed(why) {
+  unwatch(net);
+  toMenu(why);
+}
+document.addEventListener('visibilitychange', () => { letGo(); if (net && mode === 'online') { net.lastKey = ''; tell(net, Date.now(), document.hidden); } });
+
+/* ---------- menu and top bar ---------- */
+const canLink = location.protocol.startsWith('http');
+let names = { alive: '', ghost: '' };
+const cleanName = v => v.replace(/\s+/g, ' ').trim().slice(0, 16);
+const store = { get(k) { try { return localStorage.getItem('hh-' + k) || ''; } catch { return ''; } }, set(k, v) { try { localStorage.setItem('hh-' + k, v); } catch {} } };
+const myName = isHost => cleanName($('myName').value) || (isHost ? 'Player 1' : 'Player 2');
+
+/* ---------- the lobby ---------- */
+const myCard = n => ({ n: myName(n.isHost), s: n.side, r: n.ready });
+const friendCard = n => { const id = Object.keys(n.lobby).find(k => k !== uid); return id ? n.lobby[id] : null; };
+function setNames() {
+  const n = net; if (!n) return;
+  const f = friendCard(n);
+  if (n.role) names = { [n.role]: myName(n.isHost), [n.other]: f ? f.n : '' };
+}
+function sendCard() { const n = net; if (n && !n.over) { showLobby(); n.room.child('lobby/' + uid).set(myCard(n)).catch(() => {}); } }
+function setSide(side) {
+  const n = net; if (!n || n.side === side) return;
+  n.side = side; n.ready = false; sendCard();                   // moving takes your Ready back
+}
+const SIDES = ['alive', 'none', 'ghost'];
+const nudge = by => setSide(SIDES[clamp(SIDES.indexOf(net.side) + by, 0, 2)]);
+function lobbyKey(e) {
+  if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = KEYS[e.code]; if (!k || e.repeat) return;
+  if (k[1] === 'left' || k[1] === 'right') { nudge(k[1] === 'left' ? -1 : 1); e.preventDefault(); }
+}
+function lobbyFacts(n) {
+  const f = friendCard(n), here = !!f && n.friend && n.up, clash = here && f.s === n.side && n.side !== 'none';
+  return { f, here, clash, canReady: n.up && n.side !== 'none' && !(clash && f.r), go: here && n.ready && f.r && !clash && f.s !== 'none' && n.side !== 'none' };
+}
+function showLobby() {
+  const n = net; if (!n || mode !== 'lobby') return;
+  const { f, here, clash, canReady, go } = lobbyFacts(n), who = f ? f.n : 'your friend';
+  const fill = (el, side, ready, name, note, empty) => {
+    el.className = 'tok ' + side + (ready ? ' ready' : '') + (empty ? ' empty' : '');
+    el.querySelector('b').textContent = name; el.querySelector('span').textContent = note;
+  };
+  const note = (ready, host) => ready ? 'Ready' : host ? 'Host' : 'Guest';
+  fill($('tokMe'), n.side, n.ready, myName(n.isHost), 'You, ' + note(n.ready, n.isHost).toLowerCase());
+  if (here) fill($('tokFriend'), f.s, f.r, f.n, note(f.r, !n.isHost));
+  else fill($('tokFriend'), 'none', false, f ? f.n : 'Empty seat', f ? 'Dropped out' : 'Waiting for a friend', true);
+  const [l, r] = $('tokMe').querySelectorAll('button'); l.disabled = n.side === 'alive'; r.disabled = n.side === 'ghost';
+  for (const b of document.querySelectorAll('.side')) {
+    const s = b.dataset.side; b.classList.toggle('on', n.side === s || (here && f.s === s)); b.setAttribute('aria-pressed', n.side === s);
+  }
+  $('ready').textContent = n.ready ? 'Not ready' : 'Ready'; $('ready').disabled = !n.ready && !canReady;
+  $('start').hidden = !n.isHost; $('start').disabled = !go;
+  $('say').textContent = !n.up ? 'Connection lost, trying again…'
+    : n.side === 'none' ? 'Pick your side.'
+    : clash ? 'You both picked the ' + (n.side === 'ghost' ? 'ghost' : 'living') + ' side. One of you has to switch.'
+    : !here ? (f ? who + ' dropped out. Their seat is saved.' : 'Send your friend the room code.')
+    : !n.ready ? 'Press Ready when you are set.'
+    : !f.r ? 'Waiting for ' + who + ' to get ready.'
+    : n.isHost ? 'You are both ready.' : 'Waiting for ' + who + ' to start the game.';
+}
+function toLobby() {
+  mode = 'lobby'; letGo();
+  $('menu').hidden = $('win').hidden = $('bar').hidden = $('pads').hidden = true; $('lobby').hidden = false; $('err').hidden = true;
+  $('roomCode').textContent = net.code; $('copyRoom').textContent = canLink ? 'Copy link' : 'Copy code';
+  showLobby();
+}
+function showStatus() {                    // the code shows only while someone is missing; after that, just the controls
+  if (mode === 'lobby') return showLobby();
+  const n = net, on = mode === 'online' && n, together = !on || (n.up && n.friend && !n.away);
+  $('bar').classList.toggle('two', mode === 'local' && innerWidth > 760);
+  $('status').hidden = together;
+  $('code').hidden = $('copy').hidden = !on || n.friend || !n.up;
+  $('ctlalive').hidden = !(mode === 'local' || (on && together && n.role === 'alive'));
+  $('ctlghost').hidden = !(mode === 'local' || (on && together && n.role === 'ghost'));
+  if (on) $('status').textContent = !n.up ? 'Connection lost, trying again…' : n.friend ? 'Your friend has switched to something else.'
+    : n.seen ? 'Your friend dropped out. Their place is saved.' : 'Waiting for your friend. Send them the code.';
+  size();
+}
+function controls(role) {
+  const local = mode === 'local', a = ['A', 'D', 'W', 'S', 'E'], b = ['\u2190', '\u2192', '\u2191', '\u2193', 'Enter'];
+  const k = local ? (role === 'alive' ? a : b) : a, ghost = role === 'ghost';
+  const rows = [[k[0] + ' ' + k[1], 'move'], [k[2], ghost ? 'float up' : 'jump, climb'], [k[3], ghost ? 'sink' : 'climb down'], [k[4], ghost ? 'hold, mark' : 'hold']];
+  if (!local) rows.push(['', 'or arrows and Enter']);
+  $('ctl' + role).replaceChildren(...rows.map(([keys, what]) => {
+    const s = document.createElement('span');
+    keys.split(' ').filter(Boolean).forEach(x => { const e = document.createElement('kbd'); e.textContent = x; s.append(e); });
+    s.append(' ' + what); return s;
+  }));
+}
+function play(m) {
+  mode = m; letGo();
+  if (document.activeElement) document.activeElement.blur();
+  $('menu').hidden = $('lobby').hidden = $('win').hidden = true; $('bar').hidden = false; $('err').hidden = true;
+  $('pads').hidden = !(m === 'online' && matchMedia('(pointer: coarse)').matches);
+  controls('alive'); controls('ghost');
+  if (m === 'online') { $('code').textContent = net.code; $('copy').textContent = canLink ? 'Copy link' : 'Copy code'; }
+  else {
+    resetRound(newRound('alive'));
+    names = { alive: cleanName($('name1').value), ghost: cleanName($('name2').value) };
+    store.set('1', names.alive); store.set('2', names.ghost);
+    names = { alive: names.alive || 'Player 1', ghost: names.ghost || 'Player 2' };
+  }
+  showStatus();
+}
+function tags() {                          // the name and next step, on each half
+  for (const r of ['alive', 'ghost']) {
+    const t = $('tag' + r), on = playing(); if (t.hidden === on) t.hidden = !on;
+    if (!on) continue;
+    const who = (r === 'alive' ? 'Alive player: ' : 'Ghost player: ') + (names[r] || 'not here yet'), g = goal(r);
+    if (t.firstChild.textContent !== who) t.firstChild.textContent = who;
+    if (t.lastChild.textContent !== g) t.lastChild.textContent = g;
+  }
+  const won = playing() && S.s === 3 && chimeOver();
+  if ($('win').hidden === won) {
+    $('win').hidden = !won;
+    const mine = mode === 'local' || (net && net.isHost);
+    $('again').hidden = !mine; $('swap').hidden = !mine || mode === 'local';
+    $('winText').textContent = 'You got through all three puzzles.' + (mine ? '' : ' Waiting for ' + (names[net.other] || 'your friend') + ' to start again.');
+  }
+}
+function toMenu(msg) {
+  mode = ''; net = null; letGo();
+  resetRound(newRound('alive'));
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if ($('menu').hidden) panel('home');
+  $('menu').hidden = false; $('win').hidden = $('lobby').hidden = true; $('bar').hidden = $('pads').hidden = true;
+  $('err').hidden = !msg; $('err').textContent = msg || '';
+  size();
+}
+let busy = false;
+async function go(task) {
+  if (busy) return;
+  busy = true; $('err').hidden = true;
+  const bs = document.querySelectorAll('#menu button'); bs.forEach(b => b.disabled = true);
+  try { await inTime(task()); }
+  catch (e) {
+    console.error(e);
+    const denied = /permission/i.test(e.message + e.code);
+    toMenu(denied ? 'The database said no. Its rules need updating: publish the new database.rules.json.' : /disconnect/i.test(e.message) ? 'The connection dropped. Please try again.' : e.message);
+  }
+  busy = false; bs.forEach(b => b.disabled = false);
+}
+function panel(id) {
+  for (const p of ['home', 'joinBox', 'localBox']) $(p).hidden = p !== id;
+  $('err').hidden = true;
+}
+const goodCode = s => /^[A-HJ-NP-Z2-9]{6}$/.test(s);
+$('local').onclick = () => play('local');
+const noOnline = () => { if (firebaseConfig) return false; $('err').textContent = "Online play isn't set up yet."; $('err').hidden = false; return true; };
+$('create').onclick = () => { if (!noOnline()) go(hostRoom); };
+$('toJoin').onclick = () => { if (!noOnline()) { panel('joinBox'); $('joinCode').focus(); } };
+$('toLocal').onclick = () => { panel('localBox'); $('local').focus(); };
+document.querySelectorAll('.back').forEach(b => { b.onclick = () => { panel('home'); $('create').focus(); }; });
+$('menu').addEventListener('keydown', e => {                    // up and down move through the menu, Escape goes back
+  if (e.key === 'Escape' && $('home').hidden) { panel('home'); $('create').focus(); }
+  const by = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0, all = [...document.querySelectorAll('.item')];
+  if (by && !$('home').hidden) { const i = all.indexOf(document.activeElement); all[i < 0 ? 0 : (i + by + all.length) % all.length].focus(); e.preventDefault(); }
+});
+document.querySelectorAll('.side').forEach(b => { b.onclick = () => setSide(b.dataset.side); });
+$('tokMe').querySelectorAll('button').forEach((b, i) => { b.onclick = () => nudge(i ? 1 : -1); });
+$('ready').onclick = () => { if (net.ready || lobbyFacts(net).canReady) { net.ready = !net.ready; sendCard(); } };
+$('start').onclick = () => {
+  const n = net; if (!lobbyFacts(n).go) return;
+  n.room.child('state').set(newRound(n.side)).catch(() => { $('say').textContent = 'The game could not start. The database rules may need updating.'; });
+};
+let typing = 0;
+$('myName').oninput = () => { store.set('me', cleanName($('myName').value)); showLobby(); clearTimeout(typing); typing = setTimeout(sendCard, 350); };
+$('lobbyLeave').onclick = leave;
+$('joinForm').onsubmit = e => {
+  e.preventDefault();
+  const code = $('joinCode').value.trim().toUpperCase();
+  if (goodCode(code)) go(() => joinRoom(code));
+  else { $('err').textContent = 'A room code is 6 letters and numbers, like K7PQ2M.'; $('err').hidden = false; }
+};
+$('leave').onclick = $('winLeave').onclick = leave;
+$('again').onclick = () => {
+  $('again').blur();
+  if (net) net.room.child('state').set(newRound(net.role)).catch(() => {}); else resetRound(newRound('alive'));
+};
+const copyFrom = b => async () => {
+  try { await navigator.clipboard.writeText(canLink ? location.href : net.code); b.textContent = 'Copied'; }
+  catch { b.textContent = 'Copy it by hand'; }
+  setTimeout(() => { b.textContent = canLink ? 'Copy link' : 'Copy code'; }, 1800);
+};
+$('copy').onclick = copyFrom($('copy')); $('copyRoom').onclick = copyFrom($('copyRoom'));
+
+$('swap').onclick = () => net.room.child('state').remove().catch(() => {});
+
+/* ---------- drawing ----------
+   The alive half is flat, dusty colour. The spirit half is chalk on slate. */
+const cv = $('c'), g = cv.getContext('2d');
+let vw = 0, vh = 0, topGap = 0, lowGap = 0;
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
+  lowGap = $('pads').hidden ? 0 : 84;
+  halves().forEach(([r, x, y, w]) => Object.assign($('tag' + r).style, { left: x + 10 + 'px', top: y + 10 + 'px', maxWidth: Math.min(430, w - 20) + 'px' }));
+  cv.width = Math.round(vw * d); cv.height = Math.round(vh * d); g.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener('resize', size);
+function halves() {
+  const h = vh - topGap - lowGap, gap = 6;
+  if (vw >= h) { const w = (vw - gap) / 2; return [['alive', 0, topGap, w, h], ['ghost', w + gap, topGap, w, h]]; }
+  const k = (h - gap) / 2; return [['alive', 0, topGap, vw, k], ['ghost', 0, topGap + k + gap, vw, k]];
+}
+const cams = {};
+function half(role, x, y, w, h, dt) {
+  const p = P[role], spirit = role === 'ghost';
+  const z = clamp(Math.max(h / 800, w / 1000), h / 800, h / 400), sw = w / z, sh = h / z;   // never wider than 1000 units across
+  const tx = clamp(p.x - sw / 2, -40, Math.max(-40, W + 40 - sw)), ty = clamp(p.y - 30 - sh * .55, -10, Math.max(-10, 780 - sh));
+  const c = cams[role] || (cams[role] = { x: tx, y: ty }), e = 1 - Math.exp(-dt * 7);
+  c.x += (tx - c.x) * e; c.y += (ty - c.y) * e;
+  if (Math.abs(tx - c.x) > 900) c.x = tx;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.translate(x, y); g.scale(z, z); g.translate(-c.x, -c.y);
+  (spirit ? spiritHouse : aliveHouse)(c.x, c.y, sw, sh);
+  const gone = r => mode === 'online' && net && r === net.other && !net.friend;
+  drawGhost(P.ghost, spirit, gone('ghost')); drawAlive(P.alive, spirit, gone('alive'));
+  if (playing() && (mode === 'local' || net.role === role)) prompt(role);
+  g.restore();
+}
+const rect = (a, c) => { g.fillStyle = c; g.fillRect(a[0], a[1], a[2], a[3]); };
+const crackLine = [[800, 400], [792, 432], [809, 465], [795, 505], [806, 545], [798, 590]];
+const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]];
+
+function aliveHouse(cx, cy, cw, ch) {
+  rect([cx, cy, cw, ch], '#1c1814');
+  for (const r of rooms) {
+    rect([r.x, r.y, 800, 300], r.c);
+    g.fillStyle = 'rgba(0,0,0,.09)'; for (let i = 20; i < 800; i += 40) g.fillRect(r.x + i, r.y, 14, 300);   // wallpaper
+    rect([r.x, r.y + 232, 800, 68], 'rgba(30,20,14,.34)'); rect([r.x, r.y + 230, 800, 5], 'rgba(20,12,8,.45)');
+  }
+  for (const [x, y] of portraits) rect([x, y, 66, 84], 'rgba(255,240,210,.09)');                             // pale patch where a picture hung
+  label('rgba(255,240,215,.4)');
+  for (const x of ladders) {
+    g.fillStyle = '#a5825a';
+    g.fillRect(x - 21, UP, 6, 340); g.fillRect(x + 15, UP, 6, 340);
+    for (let y = UP + 22; y < DOWN; y += 28) g.fillRect(x - 18, y, 36, 5);
+  }
+  for (const l of ledges) {
+    if (l.kind === 'hatch') { rect([l.x, l.y, l.w, 9], '#a5825a'); continue; }
+    if (l.kind === 'table') { rect([l.x, l.y, l.w, 12], '#8b6844'); rect([l.x + 10, l.y, 10, DOWN - l.y], '#745536'); rect([l.x + l.w - 20, l.y, 10, DOWN - l.y], '#745536'); continue; }
+    rect([l.x, l.y, l.w, DOWN - l.y], '#745536'); rect([l.x - 4, l.y, l.w + 8, 10], '#8b6844');
+    rect([l.x + l.w / 2 - 1, l.y + 18, 2, DOWN - l.y - 30], '#4d3722');
+  }
+  for (const s of solids) rect(s, '#2d241e');
+  for (const s of solids.slice(3, 7)) rect([s[0], s[1], s[2], 7], '#8a6b4b');                                // floorboards
+  rect(crack, '#3d3028');
+  g.strokeStyle = '#120d0a'; g.lineWidth = 4; path(crackLine);
+  boards(false); doorway(false); clock(false);
+}
+function spiritHouse(cx, cy, cw, ch) {
+  rect([cx, cy, cw, ch], '#26343a');
+  g.strokeStyle = 'rgba(222,232,222,.17)'; g.lineWidth = 1.5;
+  for (const r of rooms) path([[r.x, r.y + 231], [r.x + 800, r.y + 231]]);
+  g.strokeStyle = 'rgba(222,232,222,.62)'; g.lineWidth = 2.5;
+  for (const [x, y] of portraits) {                                                                           // the pictures are still here
+    g.strokeRect(x, y, 66, 84); g.strokeRect(x + 7, y + 7, 52, 70);
+    g.beginPath(); g.arc(x + 33, y + 33, 11, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 33, y + 72, 21, Math.PI, 0); g.stroke();
+  }
+  label('rgba(222,232,222,.42)');
+  g.strokeStyle = 'rgba(222,232,222,.45)';
+  for (const x of ladders) { path([[x - 18, UP], [x - 18, DOWN]]); path([[x + 18, UP], [x + 18, DOWN]]); for (let y = UP + 24; y < DOWN; y += 28) path([[x - 18, y], [x + 18, y]]); }
+  for (const l of ledges) {
+    if (l.kind === 'hatch') { g.setLineDash([9, 7]); path([[l.x, l.y + 3], [l.x + l.w, l.y + 3]]); g.setLineDash([]); }
+    else if (l.kind === 'table') path([[l.x + 14, DOWN], [l.x + 14, l.y], [l.x, l.y], [l.x + l.w, l.y], [l.x + l.w - 14, l.y], [l.x + l.w - 14, DOWN]]);
+    else { g.strokeRect(l.x, l.y, l.w, DOWN - l.y); path([[l.x + l.w / 2, l.y + 14], [l.x + l.w / 2, DOWN - 14]]); }
+  }
+  g.strokeStyle = '#dee8de'; g.lineWidth = 3;
+  for (const s of solids) { rect(s, '#172126'); }
+  for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
+  g.strokeRect(0, 60, W, 640);
+  g.setLineDash([10, 12]); g.strokeStyle = '#d9b36a'; g.strokeRect(...crack); g.setLineDash([]);              // the way through
+  boards(true); doorway(true); clock(true);
+}
+const INK = { true: '#dee8de', false: '#8a6b4b' };
+let falling = [], seenBroken = 0;
+function boards(spirit) {
+  const gp = P.ghost;
+  for (let i = 0; i < BOARDS; i++) {
+    if (bit(mask.alive, i)) continue;
+    const [x, y, w] = boardAt(i), near = gp.y <= UP + 1 && Math.abs(gp.x - x - w / 2) < 150;
+    if (spirit) {
+      const good = near && !bit(S.b, i);
+      rect([x + 2, y, w - 4, 16], good ? '#d9b36a' : '#172126');
+      g.strokeStyle = good ? '#f3dca6' : 'rgba(222,232,222,.6)'; g.lineWidth = 2; g.strokeRect(x + 2, y, w - 4, 16);
+    } else { rect([x + 1, y, w - 2, 16], '#7a6449'); rect([x + 1, y, w - 2, 4], '#92795a'); rect([x + 12, y + 8, 30, 2], '#574631'); }
+    if (bit(mask.ghost, i)) { g.strokeStyle = '#f4f1e4'; g.lineWidth = 4; path([[x + 22, y - 19], [x + 31, y - 9], [x + 48, y - 29]]); }   // chalk tick
+  }
+  for (const f of falling) {
+    const t = (performance.now() - f.at) / 1000, [x, y, w] = boardAt(f.i);
+    g.save(); g.globalAlpha = Math.max(0, 1 - t * 1.4); g.translate(x + w / 2, y + 8 + 600 * t * t); g.rotate(t * 2);
+    rect([-w / 2, -8, w / 2 - 3, 14], INK[spirit]); rect([3, -8 + t * 30, w / 2 - 3, 14], INK[spirit]); g.restore();
+  }
+}
+let lift = 0, handAt = 9, struck = 0, turned = 0;
+function animate(dt) {                     // small movements, worked out here from the shared facts
+  lift = toward(lift, doorOpen() ? 1 : 0, dt * 7);
+  const to = 9 + S.s + (S.c === 1 ? .9 : 0);
+  handAt = S.s === 0 && handAt > 10.5 ? 9 : toward(handAt, to, dt * (to > handAt ? .75 : 1.6));
+  if (act.alive === 2) turned += dt * (S.c === 1 ? 7 : 1.2);
+  struck = S.s === 3 ? struck + dt : 0;
+  const fresh = mask.alive & ~seenBroken; seenBroken = mask.alive;
+  for (let i = 0; i < BOARDS; i++) if (bit(fresh, i)) falling.push({ i, at: performance.now() });
+  falling = falling.filter(f => performance.now() - f.at < 800);
+}
+const chimeOver = () => struck > 1.6;
+function doorway(spirit) {
+  const [x, y, w, h] = door, up = lift * 92, by = 645 - lift * 34;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (!spirit) rect([x, y, w, h], '#1c1814');
+  if (spirit) { rect([x + 3, y - up, w - 6, h], '#26343a'); g.strokeStyle = INK.true; g.lineWidth = 3; g.strokeRect(x + 3, y - up, w - 6, h - 2); }
+  else { rect([x + 3, y - up, w - 6, h], '#99704a'); rect([x + 14, y - up, 2, h], '#5d412a'); }
+  g.restore();
+  if (S.d) return;
+  if (spirit) { g.strokeStyle = '#d9b36a'; g.lineWidth = 3; g.strokeRect(818, by - 7, 44, 14); path([[826, 612], [826, 676]]); }          // the bolt, on the far side
+  else { rect([823, 606, 6, 76], '#3a3a3c'); rect([815, by - 7, 47, 14], '#9a9a98'); }
+}
+function clock(spirit) {
+  const { x, y } = HAND, wood = spirit ? '#1d2a30' : '#5a3d2a', line = spirit ? INK.true : '#2d1c11';
+  g.lineWidth = 3; g.strokeStyle = line;
+  for (const b of [[x - 46, y + 50, 92, 140], [x - 68, y - 72, 136, 136]]) { rect(b, wood); g.strokeRect(...b); }
+  g.fillStyle = spirit ? '#26343a' : '#d8ccb0'; g.beginPath(); g.arc(x, y - 4, 54, 0, 7); g.fill(); g.stroke();
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, q = i % 3 ? 47 : 42; path([[x + Math.sin(a) * q, y - 4 - Math.cos(a) * q], [x + Math.sin(a) * 51, y - 4 - Math.cos(a) * 51]]); }
+  const swing = S.s === 3 ? Math.sin(performance.now() / 300) * .3 : 0;
+  path([[x, y + 70], [x + Math.sin(swing) * 90, y + 70 + Math.cos(swing) * 90]]);
+  g.beginPath(); g.arc(x + Math.sin(swing) * 90, y + 70 + Math.cos(swing) * 90, 9, 0, 7); g.fillStyle = line; g.fill();
+  const a = handAt * Math.PI / 6;
+  g.lineWidth = 6; g.strokeStyle = spirit ? '#d9b36a' : 'rgba(45,28,17,.75)'; path([[x, y - 4], [x + Math.sin(a) * 38, y - 4 - Math.cos(a) * 38]]);
+  g.lineWidth = 3; g.strokeStyle = line; path([[x + 46, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]);                                      // rod to the crank
+  g.fillStyle = spirit ? '#1d2a30' : '#8d8d8b'; g.beginPath(); g.arc(CRANK.x, CRANK.y, 13, 0, 7); g.fill(); g.stroke();
+  const hx = CRANK.x + Math.cos(turned) * 24, hy = CRANK.y + Math.sin(turned) * 24;
+  g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[CRANK.x, CRANK.y], [hx, hy]]);
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 53, 6, 0, 7); g.fillStyle = i < S.s ? '#d9b36a' : 'rgba(0,0,0,.35)'; g.fill(); }
+  const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'Too far apart. Both let go, then grab together.' : S.c === 3 ? 'It struck! Both let go, then go again.' : S.c === 1 ? 'Keep holding' : '';
+  if (say) note(say, x + 78, y + 92, 'left');
+}
+function note(t, x, y, align) {
+  g.font = '17px Georgia,serif'; const w = g.measureText(t).width + 18;
+  if (align !== 'left') x -= w / 2;
+  g.fillStyle = '#e9dfc8'; g.beginPath(); g.roundRect(x, y - 19, w, 28, 3); g.fill();
+  g.fillStyle = '#2b2420'; g.textAlign = 'left'; g.fillText(t, x + 9, y);
+}
+function prompt(role) {
+  const p = P[role], t = target(role), key = !$('pads').hidden ? 'Use' : mode === 'local' && role === 'ghost' ? 'Enter' : 'E';
+  let say = '';
+  if (t && !p.holding) say = 'Hold ' + key;
+  else if (!t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) say = key + (bit(mask.ghost, i) ? ' to rub out' : ' to mark'); }
+  if (say) note(say, p.x, p.y - SIZE[role].h - 22);
+}
+function path(a) { g.beginPath(); a.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+function label(c) { g.fillStyle = c; g.font = 'italic 19px Georgia,serif'; g.textAlign = 'left'; for (const r of rooms) g.fillText(r.n, r.x + 32, r.y + 34); }
+
+function drawAlive(p, spirit, gone) {
+  const [x, y, w, h] = box(p), t = performance.now() / 1000, bob = p.m === 1 ? Math.abs(Math.sin(t * 11)) * 3 : 0;
+  g.save(); g.globalAlpha = gone ? .35 : 1;
+  g.beginPath(); g.roundRect(x, y - bob, w, h, 7);
+  if (spirit) { g.fillStyle = '#172126'; g.fill(); g.strokeStyle = '#e2a15c'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#e2a15c'; }
+  else { g.fillStyle = '#d98a3d'; g.fill(); g.fillStyle = '#2b1c10'; }
+  g.fillRect(p.x + p.f * 7 - 5, y + 13 - bob, 4, 8); g.fillRect(p.x + p.f * 7 + 3, y + 13 - bob, 4, 8);
+  g.restore();
+}
+function drawGhost(p, spirit, gone) {
+  const [x, y0, w, h] = box(p), t = performance.now() / 1000, y = y0 - 5 + Math.sin(t * 2.4) * 3;
+  g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
+  g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + w / 2); g.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, y + h);
+  for (let i = 1; i <= 6; i++) g.lineTo(x + w - w / 6 * i, y + h - (i % 2 ? 8 : 0));
+  g.closePath(); g.fillStyle = spirit ? '#eef3ea' : '#c3d0cd'; g.fill();
+  g.fillStyle = '#26343a';
+  for (const d of [-5, 5]) { g.beginPath(); g.ellipse(p.x + p.f * 5 + d, y + 19, 2.6, 4.4, 0, 0, 7); g.fill(); }
+  g.restore();
+}
+
+/* ---------- the loop ---------- */
+let last = performance.now(), spare = 0;
+const TICK = 1 / 120;
+function frame(t) {
+  const dt = Math.min(.1, (t - last) / 1000); last = t;
+  if (!playing()) { tags(); return requestAnimationFrame(frame); }
+  spare += dt;
+  while (spare >= TICK) {
+    spare -= TICK;
+    if (mode === 'local') { use('alive', held.wasd); use('ghost', held.arrows); step(P.alive, held.wasd, TICK); step(P.ghost, held.arrows, TICK); }
+    else if (mode === 'online') { const k = anyKeys(); use(net.role, k); step(P[net.role], k, TICK); }
+  }
+  if (mode === 'online') { slide(net, Date.now(), dt); tell(net, Date.now(), false); }
+  if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
+  animate(dt); tags();
+  g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
+  for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
+  requestAnimationFrame(frame);
+}
+resetRound(newRound('alive')); size(); requestAnimationFrame(frame);
+$('name1').value = store.get('1'); $('name2').value = store.get('2'); $('myName').value = store.get('me');
+
+// Your own menu picture, if it's there. Otherwise the stand-in stays.
+(function tryArt(list) {
+  if (!list.length) return;
+  const i = new Image();
+  i.onload = () => { $('bg').replaceChildren(); $('bg').style.backgroundImage = `url(${list[0]})`; };
+  i.onerror = () => tryArt(list.slice(1));
+  i.src = list[0];
+})(['art/menu.png', 'art/menu.jpg']);
+const linked = location.hash.slice(1).toUpperCase();
+if (firebaseConfig && goodCode(linked)) go(() => joinRoom(linked));   // a friend's link, or a refresh
+addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>
