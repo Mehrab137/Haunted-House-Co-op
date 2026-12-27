@@ -61,6 +61,9 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #sideAlive{grid-column:1;background:linear-gradient(rgba(30,20,14,0) 74%,rgba(30,20,14,.42) 74%),repeating-linear-gradient(90deg,#6b4a3e 0 26px,#62432f 26px 40px)}
 #sideGhost{grid-column:3;background:linear-gradient(#26343a 74%,#1d2a30 74%)}
 .side svg{width:min(62%,27vh);max-height:32vh;margin-bottom:6px}
+.side img{height:min(40vh,72vw);max-width:86%;object-fit:contain;margin-bottom:10px;transform-origin:50% 100%}
+.side img[hidden],.side img:not([hidden])+svg{display:none}
+@keyframes breathe{50%{transform:scale(.994,1.014)}}
 .side strong{font:400 clamp(25px,4vw,50px)/1 Fell,Georgia,serif}
 .side em{font:15px/1.4 Georgia,serif;max-width:30ch}
 .room{grid-column:2;grid-row:1;padding:22px 8px 0;text-align:center}
@@ -89,7 +92,7 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
   .tok{width:31.5vw;padding:9px 20px}.tok button{width:20px;font-size:13px}.tok b{font-size:15px}.tok span{font-size:12px}
   .foot{padding:10px;gap:10px}#say{order:-2;flex:1 1 100%}.foot .field{order:-1;flex:1 1 100%}.foot button{min-width:0;flex:1;padding:10px 6px;white-space:nowrap}
 }
-@media (prefers-reduced-motion:no-preference){.lamp{animation:lamp 5s infinite}.drift{animation:drift 9s ease-in-out infinite alternate}}
+@media (prefers-reduced-motion:no-preference){.lamp{animation:lamp 5s infinite}.drift{animation:drift 9s ease-in-out infinite alternate}.breathe{animation:breathe 3s ease-in-out infinite}}
 @keyframes lamp{0%,100%,46%,54%{opacity:1}50%{opacity:.72}78%{opacity:.88}}
 @keyframes drift{from{transform:translate(-5px,5px)}to{transform:translate(6px,-7px)}}
 #win .card{text-align:center}
@@ -139,7 +142,7 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div id="menu">
   <div id="bg">
-    <!-- Stand-in picture. art/menu.png takes its place as soon as that file exists. -->
+    <!-- Stand-in picture. art/menu.webp takes its place once it has loaded. -->
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20282a"/><stop offset=".62" stop-color="#57534a"/><stop offset="1" stop-color="#7a6248"/></linearGradient>
@@ -196,10 +199,12 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div id="lobby" hidden>
   <button class="side" id="sideAlive" type="button" data-side="alive">
+    <img class="breathe" src="art/alive.webp" alt="" onerror="this.hidden=true">
     <svg viewBox="0 0 120 170" aria-hidden="true"><rect x="22" y="8" width="76" height="154" rx="18" fill="#d98a3d"/><path fill="#2b1c10" d="M62 44h11v22H62zM82 44h11v22H82z"/></svg>
     <strong>Alive</strong><em>Jumps, climbs and turns heavy things</em>
   </button>
   <button class="side" id="sideGhost" type="button" data-side="ghost">
+    <img class="drift" src="art/ghost.webp" alt="" onerror="this.hidden=true">
     <svg class="drift" viewBox="0 0 120 170" aria-hidden="true"><path fill="#eef3ea" d="M18 158V56a42 42 0 0 1 84 0v102l-14-20-14 20-14-20-14 20-14-20z"/><g fill="#26343a"><ellipse cx="42" cy="58" rx="7" ry="12"/><ellipse cx="68" cy="58" rx="7" ry="12"/></g></svg>
     <strong>Ghost</strong><em>Floats, slips through cracks and sees what the living can't</em>
   </button>
@@ -270,8 +275,8 @@ const ledges = [                           // you can jump up through these and 
 ];
 const ladders = [2100];                    // from the kitchen up to the study
 const rooms = [
-  { n: 'Bedroom', x: 0, y: 60, c: '#6f5a4e' }, { n: 'Landing', x: 800, y: 60, c: '#5f5f4c' }, { n: 'Study', x: 1600, y: 60, c: '#4f5a52' },
-  { n: 'Hall', x: 0, y: 400, c: '#6b4a3e' }, { n: 'Dining room', x: 800, y: 400, c: '#54505c' }, { n: 'Kitchen', x: 1600, y: 400, c: '#71654a' }
+  { n: 'Bedroom', pic: 'bedroom', x: 0, y: 60, c: '#6f5a4e' }, { n: 'Landing', pic: 'landing', x: 800, y: 60, c: '#5f5f4c' }, { n: 'Study', pic: 'study', x: 1600, y: 60, c: '#4f5a52' },
+  { n: 'Hall', pic: 'hall', x: 0, y: 400, c: '#6b4a3e' }, { n: 'Dining room', pic: 'dining', x: 800, y: 400, c: '#54505c' }, { n: 'Kitchen', pic: 'kitchen', x: 1600, y: 400, c: '#71654a' }
 ];
 
 /* ---------- the puzzles ----------
@@ -806,7 +811,7 @@ function size() {
   vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
   lowGap = $('pads').hidden ? 0 : 84;
   halves().forEach(([r, x, y, w]) => Object.assign($('tag' + r).style, { left: x + 10 + 'px', top: y + 10 + 'px', maxWidth: Math.min(430, w - 20) + 'px' }));
-  cv.width = Math.round(vw * d); cv.height = Math.round(vh * d); g.setTransform(d, 0, 0, d, 0, 0);
+  cv.width = Math.round(vw * d); cv.height = Math.round(vh * d); g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingQuality = 'high';
 }
 addEventListener('resize', size);
 function halves() {
@@ -832,24 +837,59 @@ function half(role, x, y, w, h, dt) {
 }
 const rect = (a, c) => { g.fillStyle = c; g.fillRect(a[0], a[1], a[2], a[3]); };
 const crackLine = [[800, 400], [792, 432], [809, 465], [795, 505], [806, 545], [798, 590]];
+const painted = (x, y, spirit) => { const r = rooms.find(r => x >= r.x && x < r.x + 800 && y >= r.y && y < r.y + 300); return pic(r.pic + (spirit ? '-spirit' : '')); };
 const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]];
+
+/* ---------- the pictures ----------
+   Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
+const pics = {};
+const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
+for (const n of ['kid', 'spook', 'things', 'things-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+  const i = pics[n] = new Image();
+  i.onload = () => { i.ready = true; };
+  i.src = 'art/' + n + '.webp';
+}
+const THINGS = {                           // where each object sits on the things sheet: x, y, width, height
+  clock: [0, 0, 250, 588], cupboard: [256, 0, 273, 441], table: [535, 0, 372, 208], door: [913, 0, 78, 322],
+  bolt: [997, 0, 141, 61], board: [1144, 0, 219, 60], ladder: [1369, 0, 140, 654], crank: [1515, 0, 137, 74]
+};
+function thing(n, spirit, x, y, w, h) {    // draws an object, or says it couldn't
+  const i = pic(spirit ? 'things-spirit' : 'things');
+  if (i) g.drawImage(i, ...THINGS[n], x, y, w, h);
+  return !!i;
+}
+function backdrop(r, spirit) {
+  const i = pic(r.pic + (spirit ? '-spirit' : ''));
+  if (i) g.drawImage(i, r.x, r.y, 800, 300);
+  return !!i;
+}
+function openings(spirit) {                // the thickness of the wall, seen through each open doorway
+  for (const [x, y] of [[785, 205], [1585, 205], [1585, 545]]) {
+    rect([x, y, 30, 155], spirit ? '#141d21' : '#1a1410');
+    rect([x, y, 3, 155], spirit ? '#4d5f67' : '#5a412c'); rect([x + 27, y, 3, 155], spirit ? '#4d5f67' : '#5a412c');
+  }
+}
 
 function aliveHouse(cx, cy, cw, ch) {
   rect([cx, cy, cw, ch], '#1c1814');
   for (const r of rooms) {
+    if (backdrop(r, false)) continue;
     rect([r.x, r.y, 800, 300], r.c);
     g.fillStyle = 'rgba(0,0,0,.09)'; for (let i = 20; i < 800; i += 40) g.fillRect(r.x + i, r.y, 14, 300);   // wallpaper
     rect([r.x, r.y + 232, 800, 68], 'rgba(30,20,14,.34)'); rect([r.x, r.y + 230, 800, 5], 'rgba(20,12,8,.45)');
   }
-  for (const [x, y] of portraits) rect([x, y, 66, 84], 'rgba(255,240,210,.09)');                             // pale patch where a picture hung
+  for (const [x, y] of portraits) if (!painted(x, y, false)) rect([x, y, 66, 84], 'rgba(255,240,210,.09)');  // pale patch where a picture hung
+  openings(false);
   label('rgba(255,240,215,.4)');
   for (const x of ladders) {
+    if (thing('ladder', false, x - 22, UP, 44, DOWN - UP)) continue;
     g.fillStyle = '#a5825a';
     g.fillRect(x - 21, UP, 6, 340); g.fillRect(x + 15, UP, 6, 340);
     for (let y = UP + 22; y < DOWN; y += 28) g.fillRect(x - 18, y, 36, 5);
   }
   for (const l of ledges) {
     if (l.kind === 'hatch') { rect([l.x, l.y, l.w, 9], '#a5825a'); continue; }
+    if (thing(l.kind, false, l.x - 4, l.y, l.w + 8, DOWN - l.y)) continue;
     if (l.kind === 'table') { rect([l.x, l.y, l.w, 12], '#8b6844'); rect([l.x + 10, l.y, 10, DOWN - l.y], '#745536'); rect([l.x + l.w - 20, l.y, 10, DOWN - l.y], '#745536'); continue; }
     rect([l.x, l.y, l.w, DOWN - l.y], '#745536'); rect([l.x - 4, l.y, l.w + 8, 10], '#8b6844');
     rect([l.x + l.w / 2 - 1, l.y + 18, 2, DOWN - l.y - 30], '#4d3722');
@@ -863,21 +903,24 @@ function aliveHouse(cx, cy, cw, ch) {
 function spiritHouse(cx, cy, cw, ch) {
   rect([cx, cy, cw, ch], '#26343a');
   g.strokeStyle = 'rgba(222,232,222,.17)'; g.lineWidth = 1.5;
-  for (const r of rooms) path([[r.x, r.y + 231], [r.x + 800, r.y + 231]]);
+  for (const r of rooms) if (!backdrop(r, true)) path([[r.x, r.y + 231], [r.x + 800, r.y + 231]]);
+  openings(true);
   g.strokeStyle = 'rgba(222,232,222,.62)'; g.lineWidth = 2.5;
   for (const [x, y] of portraits) {                                                                           // the pictures are still here
+    if (painted(x, y, true)) continue;
     g.strokeRect(x, y, 66, 84); g.strokeRect(x + 7, y + 7, 52, 70);
     g.beginPath(); g.arc(x + 33, y + 33, 11, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 33, y + 72, 21, Math.PI, 0); g.stroke();
   }
   label('rgba(222,232,222,.42)');
   g.strokeStyle = 'rgba(222,232,222,.45)';
-  for (const x of ladders) { path([[x - 18, UP], [x - 18, DOWN]]); path([[x + 18, UP], [x + 18, DOWN]]); for (let y = UP + 24; y < DOWN; y += 28) path([[x - 18, y], [x + 18, y]]); }
+  for (const x of ladders) { if (thing('ladder', true, x - 22, UP, 44, DOWN - UP)) continue; path([[x - 18, UP], [x - 18, DOWN]]); path([[x + 18, UP], [x + 18, DOWN]]); for (let y = UP + 24; y < DOWN; y += 28) path([[x - 18, y], [x + 18, y]]); }
   for (const l of ledges) {
     if (l.kind === 'hatch') { g.setLineDash([9, 7]); path([[l.x, l.y + 3], [l.x + l.w, l.y + 3]]); g.setLineDash([]); }
+    else if (thing(l.kind, true, l.x - 4, l.y, l.w + 8, DOWN - l.y)) continue;
     else if (l.kind === 'table') path([[l.x + 14, DOWN], [l.x + 14, l.y], [l.x, l.y], [l.x + l.w, l.y], [l.x + l.w - 14, l.y], [l.x + l.w - 14, DOWN]]);
     else { g.strokeRect(l.x, l.y, l.w, DOWN - l.y); path([[l.x + l.w / 2, l.y + 14], [l.x + l.w / 2, DOWN - 14]]); }
   }
-  g.strokeStyle = '#dee8de'; g.lineWidth = 3;
+  g.strokeStyle = pic('hall-spirit') ? '#6d828a' : '#dee8de'; g.lineWidth = 3;
   for (const s of solids) { rect(s, '#172126'); }
   for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
   g.strokeRect(0, 60, W, 640);
@@ -886,17 +929,23 @@ function spiritHouse(cx, cy, cw, ch) {
 }
 const INK = { true: '#dee8de', false: '#8a6b4b' };
 let falling = [], seenBroken = 0;
+function tick(x, y) {                       // the ghost's chalk mark, with a dark edge so it shows on any wall
+  const line = [[x + 22, y - 19], [x + 31, y - 9], [x + 48, y - 29]];
+  g.strokeStyle = 'rgba(20,16,12,.55)'; g.lineWidth = 8; path(line);
+  g.strokeStyle = '#f4f1e4'; g.lineWidth = 4; path(line);
+}
 function boards(spirit) {
   const gp = P.ghost;
   for (let i = 0; i < BOARDS; i++) {
     if (bit(mask.alive, i)) continue;
     const [x, y, w] = boardAt(i), near = gp.y <= UP + 1 && Math.abs(gp.x - x - w / 2) < 150;
     if (spirit) {
-      const good = near && !bit(S.b, i);
+      const good = near && !bit(S.b, i), drawn = thing('board', true, x + 1, y, w - 2, 16);
+      if (drawn && !good) { if (bit(mask.ghost, i)) tick(x, y); continue; }
       rect([x + 2, y, w - 4, 16], good ? '#d9b36a' : '#172126');
       g.strokeStyle = good ? '#f3dca6' : 'rgba(222,232,222,.6)'; g.lineWidth = 2; g.strokeRect(x + 2, y, w - 4, 16);
-    } else { rect([x + 1, y, w - 2, 16], '#7a6449'); rect([x + 1, y, w - 2, 4], '#92795a'); rect([x + 12, y + 8, 30, 2], '#574631'); }
-    if (bit(mask.ghost, i)) { g.strokeStyle = '#f4f1e4'; g.lineWidth = 4; path([[x + 22, y - 19], [x + 31, y - 9], [x + 48, y - 29]]); }   // chalk tick
+    } else if (!thing('board', false, x + 1, y, w - 2, 16)) { rect([x + 1, y, w - 2, 16], '#7a6449'); rect([x + 1, y, w - 2, 4], '#92795a'); rect([x + 12, y + 8, 30, 2], '#574631'); }
+    if (bit(mask.ghost, i)) tick(x, y);
   }
   for (const f of falling) {
     const t = (performance.now() - f.at) / 1000, [x, y, w] = boardAt(f.i);
@@ -919,32 +968,47 @@ const chimeOver = () => struck > 1.6;
 function doorway(spirit) {
   const [x, y, w, h] = door, up = lift * 92, by = 645 - lift * 34;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-  if (!spirit) rect([x, y, w, h], '#1c1814');
-  if (spirit) { rect([x + 3, y - up, w - 6, h], '#26343a'); g.strokeStyle = INK.true; g.lineWidth = 3; g.strokeRect(x + 3, y - up, w - 6, h - 2); }
+  rect([x, y, w, h], spirit ? '#141d21' : '#1c1814');
+  if (thing('door', spirit, x + 1, y - up, w - 2, h)) { /* drawn */ }
+  else if (spirit) { rect([x + 3, y - up, w - 6, h], '#26343a'); g.strokeStyle = INK.true; g.lineWidth = 3; g.strokeRect(x + 3, y - up, w - 6, h - 2); }
   else { rect([x + 3, y - up, w - 6, h], '#99704a'); rect([x + 14, y - up, 2, h], '#5d412a'); }
   g.restore();
   if (S.d) return;
-  if (spirit) { g.strokeStyle = '#d9b36a'; g.lineWidth = 3; g.strokeRect(818, by - 7, 44, 14); path([[826, 612], [826, 676]]); }          // the bolt, on the far side
+  if (thing('bolt', spirit, 814, by - 11, 50, 22)) {                                                          // the bolt, on the far side
+    if (spirit) { g.strokeStyle = '#d9b36a'; g.lineWidth = 2.5; g.strokeRect(811, by - 14, 56, 28); }
+  } else if (spirit) { g.strokeStyle = '#d9b36a'; g.lineWidth = 3; g.strokeRect(818, by - 7, 44, 14); path([[826, 612], [826, 676]]); }
   else { rect([823, 606, 6, 76], '#3a3a3c'); rect([815, by - 7, 47, 14], '#9a9a98'); }
 }
 function clock(spirit) {
-  const { x, y } = HAND, wood = spirit ? '#1d2a30' : '#5a3d2a', line = spirit ? INK.true : '#2d1c11';
+  const { x, y } = HAND, line = spirit ? INK.true : '#2d1c11';
+  const swing = S.s === 3 ? Math.sin(performance.now() / 300) : 0, a = handAt * Math.PI / 6;
+  for (const [w, c] of spirit ? [[3, line]] : [[6, '#1c130c'], [3, '#8f8d86']]) { g.lineWidth = w; g.strokeStyle = c; path([[x + 40, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]); }   // rod to the crank
+  if (thing('clock', spirit, x - 56, y - 75, 112, 265)) {
+    const bx = x + Math.sin(swing * .2) * 72, by = y + 62 + Math.cos(swing * .2) * 72;
+    g.strokeStyle = g.fillStyle = spirit ? '#dee8de' : '#b8924e'; g.lineWidth = 2.5; path([[x, y + 62], [bx, by]]);
+    g.beginPath(); g.arc(bx, by, 7, 0, 7); g.fill();
+    g.lineWidth = 5; g.strokeStyle = spirit ? '#d9b36a' : '#2d1c11'; path([[x, y - 4], [x + Math.sin(a) * 25, y - 4 - Math.cos(a) * 25]]);
+    if (spirit && S.f && S.s < 3) { g.lineWidth = 2.5; g.beginPath(); g.arc(x, y - 4, 36, 0, 7); g.stroke(); }
+  } else plainClock(x, y, spirit, line, swing * .3, a);
+  g.save(); g.translate(CRANK.x, CRANK.y); g.rotate(turned);
+  if (!thing('crank', spirit, -13, -13, 50, 27)) {
+    g.lineWidth = 3; g.strokeStyle = line; g.fillStyle = spirit ? '#1d2a30' : '#8d8d8b'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); g.stroke();
+    g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[0, 0], [24, 0]]);
+  }
+  g.restore();
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
+  const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'Too far apart. Both let go, then grab together.' : S.c === 3 ? 'It struck! Both let go, then go again.' : S.c === 1 ? 'Keep holding' : '';
+  if (say) note(say, x + 78, y + 92, 'left');
+}
+function plainClock(x, y, spirit, line, swing, a) {
+  const wood = spirit ? '#1d2a30' : '#5a3d2a';
   g.lineWidth = 3; g.strokeStyle = line;
   for (const b of [[x - 46, y + 50, 92, 140], [x - 68, y - 72, 136, 136]]) { rect(b, wood); g.strokeRect(...b); }
   g.fillStyle = spirit ? '#26343a' : '#d8ccb0'; g.beginPath(); g.arc(x, y - 4, 54, 0, 7); g.fill(); g.stroke();
   for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, q = i % 3 ? 47 : 42; path([[x + Math.sin(a) * q, y - 4 - Math.cos(a) * q], [x + Math.sin(a) * 51, y - 4 - Math.cos(a) * 51]]); }
-  const swing = S.s === 3 ? Math.sin(performance.now() / 300) * .3 : 0;
   path([[x, y + 70], [x + Math.sin(swing) * 90, y + 70 + Math.cos(swing) * 90]]);
   g.beginPath(); g.arc(x + Math.sin(swing) * 90, y + 70 + Math.cos(swing) * 90, 9, 0, 7); g.fillStyle = line; g.fill();
-  const a = handAt * Math.PI / 6;
   g.lineWidth = 6; g.strokeStyle = spirit ? '#d9b36a' : 'rgba(45,28,17,.75)'; path([[x, y - 4], [x + Math.sin(a) * 38, y - 4 - Math.cos(a) * 38]]);
-  g.lineWidth = 3; g.strokeStyle = line; path([[x + 46, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]);                                      // rod to the crank
-  g.fillStyle = spirit ? '#1d2a30' : '#8d8d8b'; g.beginPath(); g.arc(CRANK.x, CRANK.y, 13, 0, 7); g.fill(); g.stroke();
-  const hx = CRANK.x + Math.cos(turned) * 24, hy = CRANK.y + Math.sin(turned) * 24;
-  g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[CRANK.x, CRANK.y], [hx, hy]]);
-  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 53, 6, 0, 7); g.fillStyle = i < S.s ? '#d9b36a' : 'rgba(0,0,0,.35)'; g.fill(); }
-  const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'Too far apart. Both let go, then grab together.' : S.c === 3 ? 'It struck! Both let go, then go again.' : S.c === 1 ? 'Keep holding' : '';
-  if (say) note(say, x + 78, y + 92, 'left');
 }
 function note(t, x, y, align) {
   g.font = '17px Georgia,serif'; const w = g.measureText(t).width + 18;
@@ -960,9 +1024,47 @@ function prompt(role) {
   if (say) note(say, p.x, p.y - SIZE[role].h - 22);
 }
 function path(a) { g.beginPath(); a.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
-function label(c) { g.fillStyle = c; g.font = 'italic 19px Georgia,serif'; g.textAlign = 'left'; for (const r of rooms) g.fillText(r.n, r.x + 32, r.y + 34); }
+function label(c) { g.fillStyle = c; g.font = 'italic 19px Georgia,serif'; g.textAlign = 'left'; for (const r of rooms) g.fillText(r.n, r.x + (r.pic === 'landing' ? 150 : 32), r.y + 34); }   // the landing has a window in that corner
 
+/* Each sheet is a row of poses in equal cells, all facing right, with the feet on the same line.
+   SPRITE is how many of the sheet's pixels make one unit of the house. */
+const SPRITE = 4.55, KID = { w: 240, h: 330, feet: 316 }, SPOOK = { w: 280, h: 310, feet: 290 };
+const STEPS = [1, 0, 2, 0], CLIMB = 34, STRIDE = 24;        // walking: stride, legs together, stride, legs together
+const gait = { alive: { x: 0, y: 0, n: 0 }, ghost: { x: 0, y: 0, n: 0 } };
+function walked(dt) {                      // how far each player has moved, which is what turns the steps
+  for (const r in gait) {
+    const w = gait[r], p = P[r], across = p.x - w.x, by = Math.hypot(across, p.y - w.y);
+    if (by < 100) w.n += by;
+    if (p.m === 0) w.n = 0;
+    w.x = p.x; w.y = p.y;
+    if (Math.abs(across) > 60 * dt) w.gliding = .2; else w.gliding = Math.max(0, (w.gliding || 0) - dt);
+  }
+}
+function pose(sheet, c, i, p, o) {         // o: up, tilt, wide, tall
+  g.translate(p.x, p.y - (o.up || 0)); g.scale(p.f * (o.flip || 1), 1); g.rotate(o.tilt || 0); g.scale(o.wide || 1, o.tall || 1);
+  g.drawImage(sheet, i * c.w, 0, c.w, c.h, -c.w / 2 / SPRITE, -c.feet / SPRITE, c.w / SPRITE, c.h / SPRITE);
+}
+function drawKid(p, sheet, gone) {
+  const t = performance.now() / 1000, n = gait.alive.n, breath = Math.sin(t * 2.1);
+  g.save(); g.globalAlpha = gone ? .35 : 1;
+  if (act.alive === CRANK.id) { pose(sheet, KID, 5, { ...p, f: CRANK.x >= p.x ? 1 : -1 }, { tall: 1 + Math.sin(turned) * .02 }); }
+  else if (p.m === 3) pose(sheet, KID, 4, p, { flip: p.f * (Math.floor(n / CLIMB) % 2 ? -1 : 1) });
+  else if (p.m === 2) pose(sheet, KID, 3, p, {});
+  else if (p.m === 1) pose(sheet, KID, STEPS[Math.floor(n / STRIDE) % 4], p, { up: Math.abs(Math.sin(n / STRIDE * Math.PI / 2)) * 1.5 });
+  else pose(sheet, KID, 0, p, { tall: 1 + breath * .014, wide: 1 - breath * .006 });                            // breathing: the boots stay put
+  g.restore();
+}
+function drawSpook(p, sheet, spirit, gone) {
+  const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = S.s === 3 && struck > 0;
+  g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
+  if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : (HAND.x >= p.x ? 1 : -1) }, { up });
+  else if (won) pose(sheet, SPOOK, 3, p, { up: up + Math.abs(Math.sin(t * 5)) * 6 });
+  else if (gait.ghost.gliding) pose(sheet, SPOOK, 1, p, { up });
+  else pose(sheet, SPOOK, 0, p, { up, tilt: Math.sin(t * 1.3) * .025 });
+  g.restore();
+}
 function drawAlive(p, spirit, gone) {
+  if (pic('kid')) return drawKid(p, pic('kid'), gone);
   const [x, y, w, h] = box(p), t = performance.now() / 1000, bob = p.m === 1 ? Math.abs(Math.sin(t * 11)) * 3 : 0;
   g.save(); g.globalAlpha = gone ? .35 : 1;
   g.beginPath(); g.roundRect(x, y - bob, w, h, 7);
@@ -972,6 +1074,7 @@ function drawAlive(p, spirit, gone) {
   g.restore();
 }
 function drawGhost(p, spirit, gone) {
+  if (pic('spook')) return drawSpook(p, pic('spook'), spirit, gone);
   const [x, y0, w, h] = box(p), t = performance.now() / 1000, y = y0 - 5 + Math.sin(t * 2.4) * 3;
   g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
   g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + w / 2); g.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, y + h);
@@ -996,7 +1099,7 @@ function frame(t) {
   }
   if (mode === 'online') { slide(net, Date.now(), dt); tell(net, Date.now(), false); }
   if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
-  animate(dt); tags();
+  animate(dt); walked(dt); tags();
   g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
   for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
   requestAnimationFrame(frame);
@@ -1004,14 +1107,14 @@ function frame(t) {
 resetRound(newRound('alive')); size(); requestAnimationFrame(frame);
 $('name1').value = store.get('1'); $('name2').value = store.get('2'); $('myName').value = store.get('me');
 
-// Your own menu picture, if it's there. Otherwise the stand-in stays.
+// The menu picture. If it can't load, the stand-in stays.
 (function tryArt(list) {
   if (!list.length) return;
   const i = new Image();
   i.onload = () => { $('bg').replaceChildren(); $('bg').style.backgroundImage = `url(${list[0]})`; };
   i.onerror = () => tryArt(list.slice(1));
   i.src = list[0];
-})(['art/menu.png', 'art/menu.jpg']);
+})(['art/menu.webp']);
 const linked = location.hash.slice(1).toUpperCase();
 if (firebaseConfig && goodCode(linked)) go(() => joinRoom(linked));   // a friend's link, or a refresh
 addEventListener('hashchange', () => location.reload());

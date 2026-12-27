@@ -9,6 +9,6 @@ Create a room, press **Copy link** and send it to a friend. You can also share o
 ## What's here
 
 - `index.html` is the whole game.
-- `art/` holds the menu picture. Save yours as `art/menu.png`; until then the game draws a stand-in.
+- `art/` holds the pictures. If one is missing, the game draws a plain shape in its place.
 - `fonts/` holds the lettering (IM Fell English, licence included).
 - `database.rules.json` is a copy of the Firebase database rules. Changing it here does not publish it; paste it into the Firebase console for that.
