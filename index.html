@@ -587,7 +587,7 @@ const BOARD = 70, BOARDS = 9, boardAt = i => [885 + i * BOARD, UP, BOARD, 40];
 const boardUnder = x => { const i = Math.floor((x - 885) / BOARD); return i >= 0 && i < BOARDS ? i : -1; };
 const ledges = [                           // you can jump up through these and land on top
   { x: 2070, y: UP, w: 60, kind: 'hatch' },
-  { x: 1186, y: 520, w: 104, kind: 'cupboard' }, { x: 1302, y: 610, w: 150, kind: 'table' }
+  { x: 1340, y: 520, w: 104, kind: 'cupboard' }, { x: 985, y: 610, w: 150, kind: 'table' }   // the cupboard is too tall to jump onto, and too far from the table
 ];
 const ladders = [2100];                    // from the kitchen up to the study
 const rooms = [
@@ -606,17 +606,20 @@ const rooms = [
         b which three pans rattle, in order (each digit is a pan, counting from 1)
         n pans matched, 0 to 3. 4 means the supper bell has rung
         c 1 while the heat matches the pan
+     Chapter 1 uses n for the crank's handle: 0 in the wall, 1 on top of the cupboard, 2 in the human's hands, 3 back in the wall
      Chapter 3 only needs n: 1 once the letter is found
      Chapter 4: n 1 once the human has the umbrella, then 2, 3 and 4 as the shutter comes down a notch at a time. c 1 while it is moving
    Each player owns one mask of their own: the alive player's broken boards, the ghost's chalk marks. */
 const BOLT = { id: 1, x: 850, y: 645, r: 58 }, CRANK = { id: 2, x: 520, y: 318, r: 50 }, HAND = { id: 2, x: 330, y: 170, r: 64 };
+const HANDLE = { id: 3, x: 1386, y: 508, r: 42 };                      // where it comes to rest, on top of the cupboard
+const handleOff = () => S.k === 1 && (S.n === 1 || S.n === 2);
 const TOGETHER = 1000, WIND = 1400;        // how close the two grabs must be, and how long to hold (ms)
 let S, mask, act, wind;
 const bit = (m, i) => (m >> i) & 1;
-function rottenBoards() {                  // random every time, but never a gap too wide to jump
+function rottenBoards() {                  // random every time, but never a gap too wide to jump, and always a way down onto the cupboard
   for (;;) {
     const m = Math.floor(Math.random() * 512), t = m.toString(2).padStart(BOARDS, '0');
-    if (!/111|000/.test(t) && (t.match(/1/g) || []).length >= 5) return m;
+    if (!/111|000/.test(t) && m & 0b11000000 && (t.match(/1/g) || []).length >= 5) return m;
   }
 }
 const DONE = 99;
@@ -628,12 +631,12 @@ function resetRound(state) {
   act = { alive: 0, ghost: 0 };            // what each player is holding: 0 nothing, or a target's id
   wind = { alive: 0, ghost: 0, used: false };
   P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
-  falling = []; seenBroken = 0; struck = 0;
+  falling = []; seenBroken = 0; struck = 0; loose = S.k === 1 && S.n ? 99 : 0;
   heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0] };
   study = { at: -1, hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
   gale = newGale();
   pen = { n: S.k > 1 ? 1 : 0, ready: false }; page = { i: -1 };
-  stuck = { alive: [0, 0, 0, 0], ghost: [0, 0, 0, 0] };
+  stuck = { alive: [0, 0, 0, 0, 0, 0], ghost: [0, 0, 0, 0, 0, 0] };
   voice = { alive: newVoice(), ghost: newVoice() };
 }
 const doorOpen = () => S.d || act.ghost === BOLT.id;
@@ -662,10 +665,11 @@ const target = role => {
     return onRack(p) && near(WINCH) ? WINCH : BROLLY;                                         // the umbrella opens anywhere
   }
   if (role === 'ghost' && !S.d && near(BOLT)) return BOLT;
+  if (S.n === 1) return role === 'alive' && loose > LANDS && near(HANDLE) ? HANDLE : null;
   if (S.f && S.s < 3) { const t = role === 'alive' ? CRANK : HAND; if (near(t)) return t; }
   return null;
 };
-const markable = p => S.k === 1 && !S.f && p.y <= UP + 1 && p.y > 200 ? boardUnder(p.x) : -1;
+const markable = p => S.k === 1 && S.n !== 3 && p.y <= UP + 1 && p.y > 200 ? boardUnder(p.x) : -1;
 function use(role, k) {                    // the Use key: hold a target, or (ghost) mark the board below
   const p = P[role], t = target(role), pressed = k.use && !p.wasUse;
   p.wasUse = k.use;
@@ -683,7 +687,10 @@ function judge(now) {                      // only the host, or one-keyboard mod
   if (S.k === 4) { judgeGale(now); return JSON.stringify(S) !== was; }
   if (!S.d && a.x > 832) S.d = 1;
   if (S.d && !S.f && a.y <= UP + 1 && a.x < 868) S.f = 1;
-  if (S.f && S.s < 3) {
+  if (S.n === 1 && act.alive === HANDLE.id) S.n = 2;
+  if (S.n === 2 && act.alive === CRANK.id) S.n = 3;
+  if (handleOff()) { wind = { alive: 0, ghost: 0, used: false }; S.c = 0; }
+  else if (S.f && S.s < 3) {
     const w = wind;
     for (const r of ['alive', 'ghost']) w[r] = act[r] === 2 ? w[r] || now : 0;
     if (!w.alive && !w.ghost) { w.used = false; S.c = 0; }
@@ -691,7 +698,7 @@ function judge(now) {                      // only the host, or one-keyboard mod
     else if (!w.alive || !w.ghost) { if (S.c !== 2) S.c = 0; }
     else if (S.c === 2 || Math.abs(w.alive - w.ghost) > TOGETHER) S.c = 2;
     else if (now - Math.max(w.alive, w.ghost) < WIND) S.c = 1;
-    else { S.s++; w.used = true; S.c = S.s < 3 ? 3 : 0; }
+    else { S.s++; w.used = true; S.c = S.s < 3 ? 3 : 0; if (S.s === 1 && !S.n) S.n = 1; }            // the first strike shakes the handle loose
   }
   return JSON.stringify(S) !== was;
 }
@@ -991,20 +998,25 @@ const BLINK = 3.6, SPEAK = 5.5, SNAP = 10.5, WISPS = 12.4, OVER = 18.6;         
 
 /* ---------- the hints ----------
    The storyteller hints first. A pair stuck on the same thing for a while gets a clearer one. */
-const STUCK = 60, WAITS = 28;              // seconds: until the clearer hint, and in Chapter 4, until the first one
+const STUCK = 60;                          // seconds until the clearer hint
+const waits = i => S.k === 1 ? [12, 28, 28, 20, 28, 28][i] : S.k === 4 ? 28 : 0;               // and until the first one
 let stuck;
-const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rotten floor, 3 stopped clock
+const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rotten floor, 3 stopped clock, 4 the handle is gone, 5 bringing it back
   alive: [
     ["There's music behind this door, and the bolt is on the other side. Someone in there would have to let you in.", 'Your friend can get behind this door. Wait right beside it, and walk through while they hold up the bolt.'],
     ['The music is coming from upstairs. Something smells like supper, and every kitchen has a ladder for the high shelves.', 'Go right, through the dining room, and climb the ladder in the kitchen.'],
     ["A hundred years of dancing wore this floor thin. You can't tell what will hold. Your friend can still see where they danced.", 'Let your friend go first. Step only on boards with a chalk mark, and jump over the rest.'],
-    ['The crank turns, but the clock only sighs. It feels like half of a job for two.', 'Count to three together. Hold the crank just as your friend takes the clock hand, then let go. Do it three times.']
+    ['The crank turns, but the clock only sighs. It feels like half of a job for two.', 'Count to three together. Hold the crank just as your friend takes the clock hand, then let go. Do it three times.'],
+    ['The handle went out of the door as if it had a coach to catch. Then a clunk, somewhere below, like metal on old wood.', "It's on top of the tall cupboard in the dining room, too high to climb. So come at it from above. Ask your friend which board over the cupboard is rotten, and step on it."],
+    ['The clock is holding its breath.', 'Take the handle back up to the bedroom, and put it in the wall below the clock rod.']
   ],
   ghost: [
     ["A draught whistles through the crack above the door. A thin sort of guest could slip in. The bolt is heavy, and it won't stay up by itself.", 'Float up and through the crack above the door. Then hold up the bolt until your friend has walked through.'],
     ['The music is coming from upstairs. A little hatch above the kitchen ladder never did shut properly.', 'Go right to the kitchen, then float up through the hatch at the top of the ladder.'],
     ['The dancers kept to the good boards, and those still glow as you pass. Your friend sees only dust. A little chalk would help.', 'Fly low over the boards. When one glows gold, stop above it and mark it for your friend.'],
-    ['The hand is stuck just before midnight. It might move if you pulled at the very moment the crank turned. Old clocks like to be asked three times.', 'Count to three together. Hold the clock hand just as your friend takes the crank, then let go. Do it three times.']
+    ['The hand is stuck just before midnight. It might move if you pulled at the very moment the crank turned. Old clocks like to be asked three times.', 'Count to three together. Hold the clock hand just as your friend takes the crank, then let go. Do it three times.'],
+    ['Too heavy for hands like yours. You know which boards will hold, though. So you also know which ones will not.', "Boards that don't glow will break. Find one right above the tall cupboard, and show your friend where to fall."],
+    ['The clock is holding its breath.', 'Go back up with your friend, and across the floor to the clock.']
   ]
 }, 2: {                                    // 0 the pans, 1 the bell
   alive: [
@@ -1040,7 +1052,7 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
     ['One more breath, then let go and breathe again.', 'Hold the curtain while your friend turns the winch. Rest, and do it again, three times in all.']
   ]
 } };
-const stage = role => S.k === 4 ? (!S.n ? 0 : onRack(P.alive) ? 2 : 1) : S.k === 3 ? (study.hush ? 2 : study.mood) : S.k === 2 ? (S.n > 2 ? 1 : 0) : S.f ? 3 : !S.d ? 0 : P[role].y <= UP + 1 ? 2 : 1;
+const stage = role => S.k === 4 ? (!S.n ? 0 : onRack(P.alive) ? 2 : 1) : S.k === 3 ? (study.hush ? 2 : study.mood) : S.k === 2 ? (S.n > 2 ? 1 : 0) : S.f ? (handleOff() ? 3 + S.n : 3) : !S.d ? 0 : P[role].y <= UP + 1 ? 2 : 1;
 function wonder(dt) { for (const r of ['alive', 'ghost']) stuck[r][stage(r)] += dt; }
 const FINALE = { 4: [
   [.3, 3, 'The shutter drops, and the whole house lets out its breath.'], [THREADS[4] + .3, THREADS[4] + 4, who => `A third warm thread finds its way back into ${who}\u2019s scarf.`]
@@ -1092,7 +1104,7 @@ function speak(dt) {
     let show = '';
     if (playing() && !opening()) {
       if (ended()) { const f = FINALE[S.k].find(([a, b]) => struck > a && struck < b); if (f) show = f[2].call ? f[2](names.ghost || 'your friend') : f[2]; v.on = false; }
-      else if (S.k === 4 && stuck[r][stage(r)] < WAITS) { v.on = false; v.key = ''; }          // let them work it out first
+      else if (stuck[r][stage(r)] < waits(stage(r))) { v.on = false; v.key = ''; }          // let them work it out first
       else {
         const i = stage(r), level = stuck[r][i] > STUCK ? 1 : 0, key = i + '/' + level, lines = sentences(HINTS[S.k][r][i][level]);
         if (v.key !== key) Object.assign(v, { key, i: 0, on: false, t: .7 });
@@ -1710,7 +1722,7 @@ function roomOf(role) {                    // a little stickiness at each edge, 
 }
 function half(role, x, y, w, h, dt) {
   const p = P[role], spirit = role === 'ghost', room = roomOf(role), c = cams[role], tall = h - strip(w);
-  const wide = S.k === 4 ? (!ended() && (onRack(P.alive) || gale.open && P.alive.m === 2) ? .56 : .66) : S.k === 3 ? .72 : room.pic === 'landing' && !S.f ? .7 : 1;                                        // step back for the rotten floor, to see more boards and the drop below
+  const wide = S.k === 4 ? (!ended() && (onRack(P.alive) || gale.open && P.alive.m === 2) ? .56 : .66) : S.k === 3 ? .72 : room.pic === 'landing' ? .7 : 1;                                        // step back for the rotten floor, to see more boards and the drop below
   c.wide = c.wide === undefined ? wide : c.wide + (wide - c.wide) * (1 - Math.exp(-dt * 3.5));
   const near = clamp(w / ROOM.w, tall / ROOM.h, tall / 230), z = Math.max(near * c.wide, Math.min(near, w / ROOM.w)), sw = w / z, sh = tall / z;   // as big as it goes with the room filling the height
   const deep = S.k > 2 ? ROOM.h : Math.max(ROOM.h, Math.min(sh, 780 - c.y || ROOM.h));
@@ -1732,6 +1744,7 @@ function half(role, x, y, w, h, dt) {
   const gone = r => mode === 'online' && net && r === net.other && !net.friend;
   drawGhost(P.ghost, spirit, gone('ghost')); drawAlive(P.alive, spirit, gone('alive'));
   if (playing() && !ended() && (mode === 'local' || net.role === role)) prompt(role);
+  if (S.k === 1 && S.n === 2) crankHandle(P.alive.x + P.alive.f * 12, P.alive.y - 24, P.alive.f > 0 ? -.9 : -2.2, spirit);
   if (S.k === 2) supper(spirit, c.x, c.y);
   if (S.k === 3) hushed(spirit, c.x, c.y);
   if (S.k === 4) stormAir(spirit, c.x, c.y);
@@ -2118,7 +2131,7 @@ function aliveHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(3, 7)) rect([s[0], s[1], s[2], 7], '#8a6b4b');                                // floorboards
   rect(crack, '#3d3028');
   g.strokeStyle = '#120d0a'; g.lineWidth = 4; path(crackLine);
-  boards(false); doorway(false); clock(false); guestBook(false);
+  boards(false); doorway(false); clock(false); looseHandle(false); guestBook(false);
   if (S.k === 2) kitchen(false);
   if (S.k === 3) studyRoom(false);
   if (S.k === 4) landing(false);
@@ -2147,7 +2160,7 @@ function spiritHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
   g.strokeRect(0, 60, W, 640);
   if (S.k === 1) crackLight(); else { g.strokeStyle = '#0c1215'; g.lineWidth = 4; path(crackLine); }
-  boards(true); doorway(true); clock(true); guestBook(true);
+  boards(true); doorway(true); clock(true); looseHandle(true); guestBook(true);
   if (S.k === 2) kitchen(true);
   if (S.k === 3) studyRoom(true);
   if (S.k === 4) landing(true);
@@ -2245,11 +2258,38 @@ function boards(spirit) {
     rect([-w / 2, -8, w / 2 - 3, 14], INK[spirit]); rect([3, -8 + t * 30, w / 2 - 3, 14], INK[spirit]); g.restore();
   }
 }
+/* The first strike shakes the crank's handle out of the wall. It bounces out of the door, along the landing,
+   and drops between two boards onto the cupboard. Each device plays this for itself: loose is the seconds since. */
+let loose = 0;
+const ROLLS = .45, TEETERS = 2.85, DROPS = 3.3, LANDS = 3.72;
+function handleAt(t) {                     // x, y, how far it has turned
+  if (t < ROLLS) { const u = t / ROLLS; return [CRANK.x + 65 * u, CRANK.y + 34 * u - Math.sin(u * Math.PI) * 26, u * 5]; }
+  const x = Math.min(1375, 585 + (t - ROLLS) / (TEETERS - ROLLS) * 790), roll = 5 + (x - 585) / 17;
+  if (t < TEETERS) return [x, UP - 8 - Math.abs(Math.sin((t - ROLLS) * 7.85)) * 20, roll];
+  if (t < DROPS) return [x, UP - 8, roll + Math.sin((t - TEETERS) * 24) * .35];
+  if (t < LANDS) { const u = t - DROPS; return [x + u * 14, UP - 8 + u * u * 885, roll + u * 5]; }
+  const u = Math.min(1, (t - LANDS) / .4), rest = Math.ceil((roll + 2.1) / (Math.PI * 2)) * Math.PI * 2 + .16;
+  return [x + 6 + u * (HANDLE.x - x - 6), HANDLE.y - Math.sin(u * Math.PI) * 14, roll + 2.1 + (rest - roll - 2.1) * u];
+}
+function crankHandle(x, y, a, spirit) {
+  g.save(); g.translate(x, y); g.rotate(a);
+  if (!thing('crank', spirit, -13, -13, 50, 27)) {
+    g.lineWidth = 3; g.strokeStyle = spirit ? INK.true : '#2d1c11'; g.fillStyle = spirit ? '#1d2a30' : '#8d8d8b'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); g.stroke();
+    g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[0, 0], [24, 0]]);
+  }
+  g.restore();
+}
+function looseHandle(spirit) {
+  if (S.k !== 1 || S.n !== 1) return;
+  if (spirit && loose > LANDS) { warmth(HANDLE.x + 8, HANDLE.y, 150, 96, .5 * breath()); dust(HANDLE.x - 34, HANDLE.y - 52, 84, 60, 7, .85); }
+  crankHandle(...handleAt(loose), spirit);
+}
 let lift = 0, handAt = 9, struck = 0, turned = 0;
 function animate(dt) {                     // small movements, worked out here from the shared facts
   lift = toward(lift, doorOpen() ? 1 : 0, dt * 7);
   const to = S.s === 3 && struck > SNAP ? 11.8 : 9 + S.s + (S.c === 1 ? .9 : 0);     // the minute hand: a quarter to twelve, midnight, then back to 11:59
   handAt = S.s === 0 && handAt > 10.5 ? 9 : toward(handAt, to, dt * (to > handAt ? .75 : 1.6));
+  if (S.k === 1 && S.n === 1) loose += dt;
   if (S.k === 2) easeStove(dt);
   if (S.k === 3) easeStudy(dt);
   if (S.k === 4) easeGale(dt);
@@ -2285,19 +2325,18 @@ function clock(spirit) {
     const bx = x + Math.sin(swing * .2) * 72, by = y + 62 + Math.cos(swing * .2) * 72;
     g.strokeStyle = g.fillStyle = spirit ? '#93a7ab' : '#b8924e'; g.lineWidth = 2; path([[x, y + 62], [bx, by]]);
     g.beginPath(); g.arc(bx, by, 7, 0, 7); g.fill();
-    const asks = spirit && S.f && S.s < 3;
+    const asks = spirit && S.f && S.s < 3 && !handleOff();
     if (asks) { warmth(x, y - 4, 190, 190, .15 * breath()); dust(x - 44, y - 54, 88, 90, 10, .8); }
     clockHand(x, y - 4, hour, 17, 2.1, spirit ? '#33434a' : '#3a281b');
     if (asks) { g.save(); g.shadowColor = 'rgba(236,160,66,.95)'; g.shadowBlur = 9 * zoom * breath(); }
     clockHand(x, y - 4, a, 26, 2, asks ? '#a8642a' : spirit ? '#33434a' : '#2d1c11');
     if (asks) g.restore();
   } else plainClock(x, y, spirit, line, swing * .3, a);
-  g.save(); g.translate(CRANK.x, CRANK.y); g.rotate(turned);
-  if (!thing('crank', spirit, -13, -13, 50, 27)) {
-    g.lineWidth = 3; g.strokeStyle = line; g.fillStyle = spirit ? '#1d2a30' : '#8d8d8b'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill(); g.stroke();
-    g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[0, 0], [24, 0]]);
+  if (!handleOff()) crankHandle(CRANK.x, CRANK.y, turned, spirit);
+  else {                                   // only the bare peg is left
+    if (spirit && S.n === 2) warmth(CRANK.x, CRANK.y, 110, 90, .4 * breath());
+    for (const [r, c] of spirit ? [[7, '#11191d'], [4.5, '#7f949a'], [2, '#33434a']] : [[7, '#1c130c'], [4.5, '#8f8d86'], [2, '#3a2c20']]) { g.fillStyle = c; g.beginPath(); g.arc(CRANK.x, CRANK.y, r, 0, 7); g.fill(); }
   }
-  g.restore();
   for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s && struck < SNAP ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
   const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'It heard one of you, then the other. Let go, then together.' : S.c === 3 ? 'It struck! Let go, and ask it again.' : S.c === 1 ? 'It’s moving. Hold on!' : '';
   if (say) note(say, x + 78, y + 92, 'left');
@@ -2482,10 +2521,10 @@ function wanted() {                        // how loud each loop should be right
   if (S.k === 3) return { base: ended() ? 0 : .5, piano: ended() ? .6 : 0, tense: study.books.some(b => b.show && P.alive.y < 330) && P.alive.x < 2200 && P.alive.x > 1850 ? .25 : 0, wind: .2, room: .5 };
   if (S.k === 4) return { base: ended() ? 0 : .32, piano: ended() ? .6 : 0, tense: !ended() && gale.open && P.alive.m === 2 ? .4 : 0, wind: ended() ? .1 : .22 + gale.wind * .6, room: .4, crank: act.alive === WINCH.id ? S.c ? .4 : .15 : 0 };
   if (S.s === 3) return struck < SNAP ? { piano: struck > 1.6 ? .7 : 0, wind: .1, room: .3 } : struck < WISPS ? { wind: .6, room: .3 } : { base: .4, wind: .25, room: .4 };
-  const danger = S.f ? [.3, .55, .8][S.s] : S.d && P.alive.y <= UP + 1 ? .7 : 0;      // the clock builds step by step; the rotten floor is tense throughout
+  const danger = handleOff() ? P.alive.y <= UP + 1 && P.alive.x > 800 ? .5 : .15 : S.f ? [.3, .55, .8][S.s] : S.d && P.alive.y <= UP + 1 ? .7 : 0;      // the clock builds step by step; the rotten floor is tense throughout
   return {
     base: .5 * Math.sqrt(1 - danger), tense: .4 * Math.sqrt(danger), wind: .22, room: .5,
-    ticking: S.f ? S.c === 1 ? .7 : [0, .3, .5][S.s] : 0, crank: act.alive === CRANK.id ? S.c === 1 ? .4 : .15 : 0
+    ticking: S.f && !handleOff() ? S.c === 1 ? .7 : [0, .3, .5][S.s] : 0, crank: act.alive === CRANK.id ? S.c === 1 ? .4 : .15 : 0
   };
 }
 let ear = {}, ringing = null;
@@ -2504,7 +2543,7 @@ function listen(dt) {                      // spots what has just changed, and p
     round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
     broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
     air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt,
-    gust: S.k === 4 && gale.wind > .25, sail: gale.open > .3, pans: S.n, boils: stove.boils, rackets: study.rackets, bell: S.k === 2 && S.n === 4 ? Math.min(3, 1 + Math.floor(struck / 1.1)) : 0, page: scene(), ink: Math.ceil(pen.n * 2), snapped: S.k === 1 && S.s === 3 && struck > SNAP, freed: S.k === 1 && S.s === 3 && struck > WISPS
+    gust: S.k === 4 && gale.wind > .25, sail: gale.open > .3, pans: S.n, loose, boils: stove.boils, rackets: study.rackets, bell: S.k === 2 && S.n === 4 ? Math.min(3, 1 + Math.floor(struck / 1.1)) : 0, page: scene(), ink: Math.ceil(pen.n * 2), snapped: S.k === 1 && S.s === 3 && struck > SNAP, freed: S.k === 1 && S.s === 3 && struck > WISPS
   };
   const was = ear; ear = now;
   if (was.round !== now.round) { if (ringing) ringing.stop(); ringing = null; return; }  // a new round, or back to the menu: nothing has happened yet
@@ -2524,7 +2563,12 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.snapped && !was.snapped) { if (ringing) ringing.stop(); ringing = null; hit('snap'); hit('bolt'); hit('land'); }     // the chimes are cut short
   if (now.freed && !was.freed) hit('whoosh');
   if (now.boils > was.boils) { hit('whoosh', STOVE, 2.5); hit('snap', STOVE); hit('bolt', PANS[1]); }
-  if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', S.k === 2 ? PANS[1] : LETTER, .3);
+  if (S.k === 1) {                         // the handle: out of the wall, along the boards, onto the cupboard, and back again
+    const at = t => was.loose < t && now.loose >= t, where = { x: handleAt(loose)[0], y: UP };
+    if (now.pans !== was.pans) hit('bolt', a);
+    for (let t = ROLLS; t < TEETERS; t += .4) if (at(t)) hit('rung', where, 1.3);
+    if (at(LANDS)) { hit('bolt', HANDLE, 1.5); hit('land', HANDLE, 1.5); }
+  } else if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', S.k === 2 ? PANS[1] : LETTER, .3);
   if (S.k === 4 && now.pans === 4 && was.pans < 4) { hit('door', CURTAIN, 2); hit('land', CURTAIN, 2); }
   if (now.gust && !was.gust) hit('whoosh', CURTAIN, 2.2);
   if (now.sail && !was.sail) hit('whoosh', a, 1.6);
