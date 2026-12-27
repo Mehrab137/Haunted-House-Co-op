@@ -39,7 +39,6 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @keyframes word{to{opacity:1}}
 @media (max-height:480px){#speaker{padding-top:34px;padding-bottom:8px}#speaker canvas{width:62px}}
 @media (prefers-reduced-motion:reduce){#speaker{transform:none}#speaker i{animation:none;opacity:1}}
-#tale{transition:opacity .4s}#tale.off{opacity:0}
 .names{display:flex;gap:10px}
 .field{display:block;flex:1;min-width:0;font-size:15px;color:var(--soft)}
 .field input{display:block;width:100%;margin-top:3px;font-size:17px;color:var(--ink);border:1px solid var(--ink);background:#f6efdf;border-radius:3px;padding:8px 11px;user-select:text;-webkit-user-select:text}
@@ -73,17 +72,19 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .foot .credits{order:9;flex:1 1 100%;text-align:center}
 @media (max-height:480px){.foot .credits{display:none}}
 #menu #err{color:#ffc9a8;margin:0;max-width:46ch}
-/* Chapter 1 opens with the guest book. It sits over the house and fades away once the book is signed */
-#opening{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.4vh,30px);padding:64px 18px 24px;background:#15120f;color:#efe6d0;text-align:center;opacity:0;visibility:hidden;overflow:hidden;transition:opacity .9s,visibility .9s;touch-action:none;cursor:pointer}
+/* Each chapter opens with a conversation: framed faces and speech bubbles, over the room it happens in. Chapter 1 stops at the guest book to sign it */
+#opening{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:60px 18px 18px;background:#15120f;color:#efe6d0;text-align:center;opacity:0;visibility:hidden;overflow:hidden;transition:opacity .9s,visibility .9s;touch-action:none;cursor:pointer}
 #opening.on{opacity:1;visibility:visible;transition:none}
 #opening .view{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity 1s}
 #opening .far{background-image:url(art/menu.webp);background-position:72% 50%}
-#opening .near{background-image:linear-gradient(rgba(21,18,15,.72),rgba(21,18,15,.72)),url(art/hall.webp);background-position:0 0,58% 50%}
+#opening .near{background-image:linear-gradient(rgba(21,18,15,.55),rgba(21,18,15,.78)),url(art/hall.webp);background-position:0 0,58% 50%}
+#opening[data-ch="2"] .near{background-image:linear-gradient(rgba(21,18,15,.5),rgba(21,18,15,.78)),url(art/kitchen.webp);background-position:0 0,20% 50%}
+#opening[data-ch="3"] .near{background-image:linear-gradient(rgba(21,18,15,.5),rgba(21,18,15,.78)),url(art/study.webp);background-position:0 0,16% 50%}
 #opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"]) .near{opacity:1}
 #opening .rain{position:absolute;inset:-160px 0 0;opacity:0;background:repeating-linear-gradient(98deg,transparent 0 37px,rgba(222,232,222,.13) 37px 38px,transparent 38px 61px,rgba(222,232,222,.08) 61px 62px);-webkit-mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px);mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px)}
 #opening[data-page="0"] .rain{opacity:1}
 #book{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(780px,100%);background:var(--card);color:#5a4a3a;border-radius:4px;box-shadow:0 0 0 7px #4a2c1f,0 18px 40px rgba(0,0,0,.5);font:italic clamp(15px,2.1vw,21px)/1.25 FellItalic,Georgia,serif;text-align:left}
-#opening[data-page="0"] #book{display:none}
+#opening:not([data-page="2"]):not([data-page="3"]) #book{display:none}
 @keyframes appear{from{opacity:0}}#book{animation:appear .9s}
 #book>div{padding:clamp(12px,2.6vw,26px) clamp(11px,2.6vw,28px);min-width:0}
 #book>div:first-child{background:linear-gradient(90deg,transparent 82%,rgba(90,64,40,.28))}
@@ -94,14 +95,33 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #book .line{height:2.5em;display:flex;align-items:flex-end;padding:0 0 3px;font-size:clamp(21px,3.3vw,34px);line-height:1.05;white-space:nowrap}
 #ink{color:#1d1712;transition:color 1.4s,text-shadow 1.4s}
 #opening[data-page="3"] #ink{color:#b07a1e;text-shadow:0 0 14px rgba(217,179,106,.9)}
-#risen{position:absolute;right:7%;bottom:12%;height:min(210px,30vh);opacity:0;transform:translateY(40px)}
-#opening[data-page="3"] #risen{opacity:.94;transform:translateY(-34px);transition:opacity 1.6s .7s,transform 3.4s .7s ease-out}
-#tale{position:relative;margin:0;max-width:25em;font:clamp(21px,2.9vw,31px)/1.3 FellItalic,Georgia,serif;text-wrap:balance}
-#opening[data-page="0"]{align-items:flex-start}#opening[data-page="0"] #tale{max-width:15em;text-align:left;margin-left:5vw;text-shadow:0 1px 12px #000}
-#opening[data-page="0"] #turn{margin-left:5vw}
+/* the conversation: older lines slide up and fade under the title */
+#talk{position:relative;flex:1 1 0;min-height:0;width:min(860px,100%);overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
+#talk>div{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:clamp(10px,2.4vh,22px);padding:10px 8px 14px}
+#opening[data-page="2"] #talk,#opening[data-page="3"] #talk{flex:0 0 clamp(104px,24vh,170px);-webkit-mask:none;mask:none}
+#opening[data-page="2"] #talk .past,#opening[data-page="3"] #talk .past{visibility:hidden}
+.say{display:flex;align-items:center;gap:clamp(20px,2.6vw,30px);max-width:88%;text-align:left;transition:opacity .5s;transform-origin:0 100%;animation:pop .38s cubic-bezier(.2,1.3,.4,1)}
+.say.right{align-self:flex-end;flex-direction:row-reverse;transform-origin:100% 100%}
+.say.past,.aside.past,.slip.past{opacity:.5}
+.say canvas{position:static;flex:none;height:auto;width:clamp(58px,8vw,96px);aspect-ratio:5/6;border-radius:50%;border:3px solid #a8813f;box-shadow:0 0 0 5px #5b3a22,0 0 0 7px #1c120b,0 8px 18px rgba(0,0,0,.5);margin:7px}
+.say.guest canvas{width:clamp(66px,9.4vw,116px);border-width:4px;border-color:#c79a4c}
+.bubble{position:relative;padding:10px 18px 13px;border-radius:15px;background:#efe5cd;color:#2b2420;box-shadow:0 8px 20px rgba(0,0,0,.4);min-width:0}
+.bubble::before{content:"";position:absolute;top:50%;left:-15px;width:17px;height:24px;margin-top:-10px;background:inherit;clip-path:polygon(100% 0,0 62%,100% 100%)}
+.right .bubble::before{left:auto;right:-15px;transform:scaleX(-1)}
+.guest .bubble{background:#dfe5df}
+.bubble b{display:block;font:400 clamp(14px,1.5vw,18px)/1.2 Fell,Georgia,serif;color:#8f3f24}
+.guest .bubble b{color:#3f5a63}
+.bubble p{margin:2px 0 0;font:clamp(18px,2.2vw,26px)/1.2 FellItalic,Georgia,serif;text-wrap:pretty}
+.aside{margin:0;align-self:center;max-width:26em;font:clamp(17px,2.1vw,24px)/1.25 FellItalic,Georgia,serif;color:#e8dcc0;text-shadow:0 1px 8px #000;text-wrap:balance;transition:opacity .5s;animation:appear .7s}
+.slip{align-self:center;min-width:min(330px,70vw);padding:10px 30px 8px;background:#e9dfc8;box-shadow:0 8px 20px rgba(0,0,0,.45);transform:rotate(-1.2deg);clip-path:polygon(0 5%,4% 0,97% 2%,100% 9%,99% 95%,95% 100%,3% 98%,1% 92%);transition:opacity .5s;animation:appear .7s}
+.slip span{display:block;border-bottom:1px solid #b9a988;font:clamp(26px,3.6vw,40px)/1.15 FellItalic,Georgia,serif;color:#1d1712;transition:opacity 2.2s 1s}
+.bubble i{font-style:inherit;opacity:0;animation:word .25s forwards}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(14px)}}
+@media (max-height:480px){.say canvas,.say.guest canvas{width:52px}#opening{padding-bottom:6px;gap:6px}#opening[data-page] #talk{flex-basis:84px}#book{width:min(560px,100%);font-size:14px}#book>div{padding:8px 14px}#book>div:first-child p:last-child,#book>div:last-child p:nth-child(2){display:none}#book .line{font-size:23px}.bubble{padding:7px 14px 9px}}
+@media (prefers-reduced-motion:reduce){.say,.aside,.slip{animation:none}.bubble i{animation:none;opacity:1}}
 #turn{position:relative;margin:0;font-size:16px;color:#d9b36a;min-height:1.5em}
 #chapter{position:relative;margin:0;font:400 clamp(17px,2vw,22px)/1.2 Fell,Georgia,serif;color:#d9b36a}
-#opening[data-page="0"] #chapter{margin-left:5vw}#opening[data-ch="1"]:not([data-page="0"]) #chapter{display:none}
+#opening[data-ch="1"] #chapter{display:none}
 /* which chapter to play */
 .chapters{display:flex;flex-wrap:wrap;gap:8px}
 .chapters button{padding:6px 13px;font-size:15px;border-color:#8d8370;color:#efe6d0;background:rgba(23,21,18,.55)}
@@ -208,8 +228,7 @@ form input::placeholder{text-transform:none;color:#86775f}
       <p class="line"><span id="ink"></span></p>
     </div>
   </div>
-  <img id="risen" src="art/ghost.webp" alt="" onerror="this.hidden=true">
-  <p id="tale" role="status"></p>
+  <div id="talk" role="log"><div></div></div>
   <p id="turn"></p>
 </div>
 
@@ -576,24 +595,37 @@ function easeStudy(dt) {                   // the look of it, and on the ghost's
 }
 
 /* ---------- the opening ----------
-   One line at a time. Each moves on by itself, or either player can skip ahead, but only the ghost player can sign the book.
-   Each entry is: the picture (0 the hill, 1 the book, 2 signing, 3 signed), seconds on screen, the line. */
+   A conversation, one line at a time. Each moves on by itself, or either player can skip ahead, but only the ghost player can sign the book.
+   Each entry is: the scene (0 the hill, 1 the hall, 2 signing the book, 3 signed, 5 this chapter's room), who speaks, what they say, and their expression.
+   Who: 'human', 'ghost', a name from FACES, 'page' for the ghost's name in the guest book (then how strong the ink is), or nothing for the storyteller.
+   Expressions are poses on the character sheets. Human: 0 plain, 3 startled, 5 worried. Ghost: 0 surprised, 2 straining, 3 happy. */
 const TALES = { 1: [
-  [0, 4.6, () => "It's raining the way it only rains in stories."],
-  [0, 4.6, () => 'Two friends run for the only house on the hill.'],
-  [1, 4.6, () => 'The door is open and nobody comes.'],
-  [1, 7.5, () => "There's just a dusty guest book, and music from somewhere far away."],
-  [2, 0, who => `\u201cI\u2019m signing it,\u201d says ${who}. \u201cJust for fun.\u201d`],
-  [3, 4.6, () => 'The ink shines, and the music gets louder.'],
-  [3, 5.4, who => `${who}\u2019s feet are no longer on the floor.`]
+  [0, '', "It's raining the way it only rains in stories."],
+  [0, 'human', 'There! A house on the hill. Run!', 3],
+  [0, 'ghost', 'It looks empty. Perfect.', 0],
+  [1, 'human', 'Hello? The door was open.', 0],
+  [1, 'ghost', 'Can you hear music? And look, somebody left a guest book.', 0],
+  [1, 'human', "It's covered in dust. I don't think we should touch it.", 5],
+  [2, 'ghost', "I'm signing it. Just for fun.", 0],
+  [3, '', 'The ink shines, and the music gets louder.'],
+  [3, 'human', "Um. Your feet aren't touching the floor.", 3],
+  [3, 'ghost', 'Oh.', 0]
 ], 2: [
-  [1, 5.2, () => 'The first pale light drifts downstairs and slips under the kitchen door.'],
-  [1, 4.8, () => 'The friends follow it in. The door clicks shut behind them.'],
-  [1, 5.4, () => "The cook is still waiting for the midnight supper bell. He's been waiting for a hundred years."]
+  [5, 'page', 'The name in the guest book is as dark as ever.', 1],
+  [5, 'human', 'That little light slipped in here. Can you smell soup?', 0],
+  [5, 'ghost', 'Very old soup.', 0],
+  [5, 'human', 'The door just shut. By itself.', 5],
+  [5, 'The Cook', 'A hundred years I have waited for the supper bell! Who let my stove go cold?'],
+  [5, 'ghost', "We'll help! What do you need?", 3],
+  [5, 'The Cook', 'My pans, shining. My stove, just so. Then you may ring the bell.']
 ], 3: [
-  [1, 5.2, () => 'The second light climbs the ladder and waits by the study shelves.'],
-  [1, 4.8, () => 'The friends climb up after it. The hatch drops shut behind them.'],
-  [1, 6.4, () => 'A young sailor was meant to leave at midnight. His goodbye letter never made it downstairs.']
+  [5, 'page', 'The name in the guest book is a little fainter.', .62],
+  [5, 'ghost', 'My scarf feels warm. Just one thread of it.', 0],
+  [5, 'human', 'Then it is working! The second light went up here, by the bookshelves.', 0],
+  [5, 'The Sailor', 'Visitors! Mind your boots, please. This room hates a racket.'],
+  [5, 'human', "Weren't you supposed to leave at midnight?", 0],
+  [5, 'The Sailor', 'I was. My bag is packed. But my goodbye letter is up on that shelf, and it never made it downstairs.'],
+  [5, 'ghost', "We'll get it for you. How hard can it be?", 3]
 ] };
 const TITLES = { 1: 'Chapter One: The Guest Book', 2: 'Chapter Two: The Proud Cook', 3: 'Chapter Three: The Young Sailor' };
 const tale = () => TALES[S.k] || TALES[1];
@@ -606,29 +638,66 @@ function turnPage(now) {
   let pressed = false;
   for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
   const waited = (now - page.at) / 1000;
-  if (signing() ? pen.n >= 1 : (pressed && waited > .6) || waited > tale()[S.i][1]) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
+  if (signing() ? pen.n >= 1 : (pressed && waited > .6) || waited > 2.6 + tale()[S.i][2].length * .062) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
 }
 function write(dt) {                       // the name goes on while the ghost player holds the key, and stays if they let go
   const on = act.ghost === TURN;
   if (scene() > 2) pen.n = 1;
   else if (signing()) { if (!on) pen.ready = true; else if (pen.ready) pen.n = Math.min(1, pen.n + dt / 1.8); }
 }
-function swapLine(el, text, change) {        // fade the old line out, then the new one in
-  if (el.want === text) return;
-  el.want = text; el.classList.add('off'); clearTimeout(el.timer);
-  el.timer = setTimeout(() => { change(); el.textContent = text; el.classList.remove('off'); }, el.textContent ? 400 : 60);
+/* Faces for the round frames. In Chapter 1 the friend is still a child until the book is signed: the one of the two the human isn't. */
+const FACES = {                            // the portraits: which room's painting, where the face is in it, and how far it reaches
+  Grandmother: ['bedroom', 630, 72, 28], 'The Cook': ['kitchen', 261, 74, 32], 'The Sailor': ['study', 302, 66, 29]
+};
+function paintFace(cv, who, mood = 0) {
+  const q = cv.getContext('2d'); cv.width = 250; cv.height = 300;
+  if (FACES[who]) {
+    const [room, x, y, r] = FACES[who], art = pic(room + '-spirit'), k = art && art.naturalWidth / 800;
+    if (art) { q.filter = 'sepia(.55)'; q.drawImage(art, (x - r) * k, (y - r * 1.2) * k, r * 2 * k, r * 2.4 * k, 0, 0, 250, 300); }
+    return !!art;
+  }
+  const spook = who === 'ghost' && !(S.k === 1 && scene() < 3), look = who === 'human' ? humanLook() : humanLook() === 'girl' ? 'boy' : 'girl';
+  const art = pic(spook ? 'spook' : look === 'girl' && canChoose() ? 'girl-moves' : 'kid'), cell = spook ? SPOOK.w : KID.w;
+  const [x, y, w] = spook ? [[143, 84, 170], , [135, 86, 170], [142, 84, 180]][mood] : [[120, 84, 136], , , [132, 82, 140], , [144, 100, 140]][mood];
+  const back = q.createLinearGradient(0, 0, 0, 300); back.addColorStop(0, spook ? '#3d525b' : '#7b5a43'); back.addColorStop(1, spook ? '#1b272d' : '#3a261b');
+  q.fillStyle = back; q.fillRect(0, 0, 250, 300);
+  if (art) q.drawImage(art, cell * mood + x - w / 2, Math.max(0, y - w * .6), w, w * 1.2, 0, 0, 250, 300);
+  return !!art;
+}
+const spoken = (words, wait, gap) => words.split(' ').flatMap((w, i) => {                      // word by word, as if spoken
+  const e = document.createElement('i'); e.textContent = w; e.style.animationDelay = wait + i * gap + 's'; return i ? [' ', e] : [e];
+});
+function addLine(at) {                     // the newest line comes in at the bottom and the others move up
+  const list = $('talk').firstElementChild, [, who, words, mood] = tale()[at], name = names.ghost || 'your friend', rows = [], make = (tag, c) => { const e = document.createElement(tag); e.className = c; rows.push(e); return e; };
+  if (at !== list.at + 1 || !at) list.replaceChildren();                                        // a new chapter, or back after a refresh
+  list.at = at;
+  for (const e of list.children) e.classList.add('past');
+  if (who === 'page') {
+    const slip = make('div', 'slip'), ink = document.createElement('span'); ink.textContent = name; slip.append(ink);
+    requestAnimationFrame(() => requestAnimationFrame(() => { ink.style.opacity = mood; }));
+  }
+  if (!who || who === 'page') make('p', 'aside').textContent = words;
+  else {
+    const guest = !!FACES[who], row = make('div', 'say' + (guest ? ' guest' : '') + (guest || (who === 'ghost' && S.k === 1) ? ' right' : ''));      // the two friends stand together, facing whoever is in the picture
+    const face = document.createElement('canvas'), bubble = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
+    face.hidden = !paintFace(face, who, mood); face.setAttribute('aria-hidden', 'true');
+    b.textContent = guest ? who : who === 'ghost' ? names.ghost || 'Ghost' : names.alive || 'Human'; p.append(...spoken(words, .2, .07));
+    bubble.className = 'bubble'; bubble.append(b, p); row.append(face, bubble);
+  }
+  const before = list.offsetHeight; list.append(...rows);
+  if (!calm.matches && before && list.animate) list.animate([{ transform: `translateY(${list.offsetHeight - before}px)` }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
 }
 function showOpening() {
-  const el = $('opening'), on = opening();
+  const el = $('opening'), on = opening(), list = $('talk').firstElementChild;
   if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
-  if (!on) { if (!playing()) { $('tale').want = $('tale').textContent = ''; } return; }
+  if (!on) { list.at = -9; return; }                                                            // the words stay put while it fades out
   const touch = matchMedia('(pointer: coarse)').matches, who = names.ghost || 'your friend', put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   const mine = mode === 'local' || net.role === 'ghost', key = mode === 'local' ? 'Enter' : 'E';
-  const at = scene();
   if (el.dataset.ch !== String(S.k)) { el.dataset.ch = S.k; put($('chapter'), TITLES[S.k]); }
-  swapLine($('tale'), tale()[S.i][2](who), () => { el.dataset.page = at; }); put($('ink'), who);
+  el.dataset.page = scene(); put($('ink'), who);
+  if (list.at !== S.i) addLine(S.i);
   $('ink').style.clipPath = `inset(-20% ${100 - pen.n * 103}% -30% -5%)`;
-  put($('turn'), $('tale').classList.contains('off') ? '' : !signing() ? (touch ? 'Tap to go on' : 'E to go on') : pen.n >= 1 ? '' : mine ? (touch ? 'Press and hold to sign' : `Hold ${key} to sign`) : `Waiting for ${who} to sign`);
+  put($('turn'), !signing() ? (touch ? 'Tap to go on' : 'E to go on') : pen.n >= 1 ? '' : mine ? (touch ? 'Press and hold to sign' : `Hold ${key} to sign`) : `Waiting for ${who} to sign`);
 }
 $('opening').addEventListener('pointerdown', () => { tapped = true; });
 for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => { tapped = false; });
@@ -689,9 +758,6 @@ const FINALE = { 3: [
 ] };
 /* The people in the portraits. When one of them speaks, their face and name come up with the words,
    so nobody mistakes them for the storyteller. Any chapter can use this: add who, when and what. */
-const FACES = {                            // which room's painting, and where their face is in it: middle, and how far it reaches
-  Grandmother: ['bedroom', 630, 72, 28], 'The Cook': ['kitchen', 261, 74, 32], 'The Sailor': ['study', 302, 66, 29]
-};
 const SAYS = { 1: [                        // from when, until when, who, what they say
   [5.5, 9.9, 'Grandmother', 'Oh dear. Which of you did that?']
 ], 2: [
@@ -708,13 +774,10 @@ function showSpeaker() {
   if (!say) { el.said = null; return; }                                                       // the words stay put while it fades out
   if (el.said === say) return;
   el.said = say;
-  const [, , who, words] = say, [room, x, y, r] = FACES[who], art = pic(room + '-spirit'), face = el.querySelector('canvas'), q = face.getContext('2d');
-  face.hidden = !art;
-  if (art) { const k = art.naturalWidth / 800; q.filter = 'sepia(.55)'; q.drawImage(art, (x - r) * k, (y - r * 1.2) * k, r * 2 * k, r * 2.4 * k, 0, 0, 250, 300); }
+  const [, , who, words] = say, face = el.querySelector('canvas');
+  face.hidden = !paintFace(face, who);
   el.querySelector('b').textContent = who;
-  el.querySelector('p').replaceChildren(...`\u201c${words}\u201d`.split(' ').flatMap((w, i) => {      // word by word, as if spoken
-    const e = document.createElement('i'); e.textContent = w; e.style.animationDelay = .25 + i * .13 + 's'; return i ? [' ', e] : [e];
-  }));
+  el.querySelector('p').replaceChildren(...spoken(`\u201c${words}\u201d`, .25, .13));
 }
 /* Lines come in one by one and fade out. On one keyboard the two halves take turns, so there's only ever one to read.
    When a hint is finished it goes quiet for a while, then comes round again in case somebody missed it. */
@@ -1268,7 +1331,7 @@ function size() {
   const d = Math.min(devicePixelRatio || 1, 2);
   vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
   lowGap = $('pads').hidden ? 0 : 84;
-  $('speaker').style.bottom = lowGap + 'px';
+  $('speaker').style.bottom = lowGap + 'px'; $('opening').style.paddingTop = topGap + 14 + 'px';
   halves().forEach(([r, x, y, w, h]) => {
     Object.assign($('tag' + r).style, { left: x + 8 + 'px', top: y + 8 + 'px', maxWidth: w - 16 + 'px' });
     Object.assign($('line' + r).style, { left: x + 'px', top: y + h - strip(w) + 'px', width: w + 'px', height: strip(w) + 'px' });
