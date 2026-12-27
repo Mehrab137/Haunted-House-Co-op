@@ -408,7 +408,7 @@ function resetRound(state) {
   wind = { alive: 0, ghost: 0, used: false };
   P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
   falling = []; seenBroken = 0; struck = 0;
-  heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0 };
+  heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0] };
   pen = { n: S.k === 2 ? 1 : 0, ready: false }; page = { i: -1 };
   stuck = { alive: [0, 0, 0, 0], ghost: [0, 0, 0, 0] };
   voice = { alive: newVoice(), ghost: newVoice() };
@@ -466,7 +466,8 @@ const PANS = [                             // where they hang in the painting, h
 ];
 const STOVE = { id: 5, x: 1786, y: 652, r: 46 }, BELL = { id: 6, x: 2116, y: 436, r: 44 };
 const MARKS = [0, .3, .55, .8], SLACK = .1, STEADY = 1500;     // where each heat sits on the gauge, how close counts, and how long to keep it there (ms)
-let heat, stove;                           // lock: seconds until a boiled-over stove works again
+let heat, stove;                           // lock: seconds until a boiled-over stove works again. push: how fast the heat is changing
+                                           // Only for show: show the steam as drawn, spin the crank's speed, grip how long the human's hands stay on it, lit each mark's glow
 function pickPans() {                      // one of each heat, in any order
   const any = a => a[Math.floor(Math.random() * a.length)], three = [[1], [2, 4], [3, 5]].map(any);
   for (let i = 2; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [three[i], three[j]] = [three[j], three[i]]; }
@@ -478,10 +479,22 @@ const shining = () => { const p = rattling(); return p && act.ghost === p.id ? p
 function tendStove(dt) {
   const v = stove;
   v.lock = Math.max(0, v.lock - dt);
-  heat = clamp(heat + (v.lock ? -1.2 : act.alive === STOVE.id && S.n < 3 ? .3 : -.24) * dt, 0, 1);
+  const push = v.lock ? -1.2 : act.alive === STOVE.id && S.n < 3 ? .3 : -.24;
+  v.push += (push - v.push) * (1 - Math.exp(-dt / .13));                                      // the steam eases from rising to falling, never in one jolt
+  heat = clamp(heat + v.push * dt, 0, 1);
+  if (!heat) v.push = Math.max(0, v.push);
   const pan = shining(), at = markNow();
   v.wrong = pan && at > 0 && at !== pan.want ? v.wrong + dt : Math.max(0, v.wrong - dt);
   if (heat >= 1 || v.wrong > 2.6) { v.lock = 1.6; v.wrong = 0; v.boils++; }
+}
+function easeStove(dt) {                   // the look of it. The crank turns with the steam, and the steam pushes it back when you let go
+  const v = stove, mine = mode === 'local' || (net && net.role === 'alive'), was = v.show;
+  v.show += (heat - v.show) * (1 - Math.exp(-dt * (mine ? 26 : 9)));                          // online, the friend's stove arrives in small steps, so glide between them
+  if (dt > 0) v.spin += (clamp((v.show - was) / dt * 17, -9, 9) - v.spin) * (1 - Math.exp(-dt * 14));
+  turned += v.spin * dt;
+  v.grip = act.alive === STOVE.id ? .8 : Math.max(0, v.grip - dt);
+  const at = markNow();
+  v.lit = v.lit.map((l, i) => toward(l, i === at ? 1 : 0, dt * 5));
 }
 function judgeKitchen(now) {
   const pan = shining();
@@ -1229,6 +1242,27 @@ function dye(c) {
   return dyed[c];
 }
 const flame = (x, y, c) => { const i = dye(c); if (i) return g.drawImage(i, x - 5.2, y - 10.5, 10.4, 15.5); g.fillStyle = c; g.beginPath(); g.moveTo(x, y - 8); g.quadraticCurveTo(x + 6, y - 1, x + 3.4, y + 2.6); g.quadraticCurveTo(x, y + 5, x - 3.4, y + 2.6); g.quadraticCurveTo(x - 6, y - 1, x, y - 8); g.fill(); };
+// a worn brass tag, riveted at both ends, with its flames stamped in. They warm to ember red as the heat reaches them.
+function tag(x, y, n, spirit, lit = 0) {
+  const w = n * 10 + 13, h = 17, face = g.createLinearGradient(0, y, 0, y + h);
+  face.addColorStop(0, spirit ? '#7d9095' : '#957542'); face.addColorStop(.5, spirit ? '#64777e' : '#785b31'); face.addColorStop(1, spirit ? '#46575e' : '#533c20');
+  g.fillStyle = face; g.strokeStyle = spirit ? '#141c20' : '#1c120b'; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(x + 2, y); g.lineTo(x + w - 2, y); g.lineTo(x + w, y + 2); g.lineTo(x + w, y + h - 2); g.lineTo(x + w - 2, y + h); g.lineTo(x + 2, y + h); g.lineTo(x, y + h - 2); g.lineTo(x, y + 2); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(15,10,6,.6)'; for (const rx of [x + 3.4, x + w - 3.4]) { g.beginPath(); g.arc(rx, y + h / 2, 1.1, 0, 7); g.fill(); }
+  for (let f = 0; f < n; f++) {
+    const fx = x + w / 2 + (f - (n - 1) / 2) * 10, fy = y + 11.2;
+    flame(fx + .5, fy + .7, spirit ? '#a9bbbd' : '#b8955a'); flame(fx, fy, spirit ? '#1d282d' : '#2a1a0e');
+    if (lit) { g.save(); g.globalAlpha = lit; flame(fx, fy, '#e0702c'); g.restore(); }
+  }
+}
+// a little pan on a hook under the gauge: black until its big one is done, then polished copper
+function smallPan(x, y, done, spirit) {
+  const line = spirit ? '#141c20' : '#1c120b', c = g.createLinearGradient(x - 4, y - 4, x + 4, y + 5), tone = done ? ['#d99a62', '#a65c30', '#6b341a'] : spirit ? ['#72848a', '#526167', '#36444a'] : ['#7a6f64', '#544a42', '#352d28'];
+  tone.forEach((v, i) => c.addColorStop(i / 2, v));
+  g.strokeStyle = line; g.lineWidth = 3.4; path([[x, y - 11], [x, y - 3]]); g.strokeStyle = tone[1]; g.lineWidth = 1.6; path([[x, y - 11], [x, y - 3]]);
+  g.fillStyle = c; g.strokeStyle = line; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke();
+  g.strokeStyle = tone[2]; g.lineWidth = .8; g.beginPath(); g.arc(x, y, 3.3, 0, 7); g.stroke();
+}
 function kitchen(spirit) {
   const line = spirit ? '#dee8de' : '#2d1c11', t = performance.now() / 1000, gold = '#d9b36a';
   const [dx, dy, dw, dh] = SHUT[0];
@@ -1241,12 +1275,22 @@ function kitchen(spirit) {
   const sheet = parts(spirit), gx = 1832, top = sheet ? 547 : 538, tall = sheet ? 86 : 98, half = sheet ? 7.8 : 5, yAt = h => top + tall * (1 - h);
   if (!sheet) rect([gx - 8, top - 5, 16, tall + 10], spirit ? '#4d5f67' : '#4a3526');
   rect([gx - half, top, half * 2, tall], spirit ? '#172126' : '#1c140f');
-  const shake = heat > .93 ? Math.sin(t * 60) * .8 : 0;
-  rect([gx - half + 1 + shake, yAt(heat), half * 2 - 2, tall * heat], stove.lock ? '#a63a22' : '#e8e4d6');
+  const shake = stove.show > .9 ? Math.sin(t * 34) * (stove.show - .9) * 8 : 0, full = tall * stove.show, sy = yAt(stove.show), bottom = top + tall;
+  if (full > .5) {                         // the steam: a rocking surface, with paler puffs drifting up through it
+    g.save(); g.beginPath(); g.moveTo(gx - half + 1, bottom);
+    for (let i = 0; i <= 8; i++) { const x = gx - half + 1 + (half * 2 - 2) * i / 8; g.lineTo(x + shake, Math.max(top, sy + Math.sin(t * 5 + i * .9) * Math.min(1.3, full * .2))); }
+    g.lineTo(gx + half - 1, bottom); g.closePath(); g.clip();
+    rect([gx - half - 2, top, half * 2 + 4, tall], stove.lock ? '#a63a22' : '#d9d4c4');
+    for (let i = 0; i < 5; i++) {
+      const up = (t * (.22 + i * .035) + i * .37) % 1; g.globalAlpha = .55 * Math.sin(up * Math.PI);
+      g.fillStyle = stove.lock ? '#e0795c' : '#fffdf4'; g.beginPath(); g.arc(gx + Math.sin(t * 1.4 + i * 2.1) * (half - 4), bottom - up * full, 2.2 + i % 3, 0, 7); g.fill();
+    }
+    g.restore();
+  }
   for (let i = 1; i < 4; i++) {
-    const at = markNow() === i;
-    rect([gx - half, yAt(MARKS[i] + SLACK), half * 2, tall * SLACK * 2], at ? 'rgba(217,179,106,.6)' : 'rgba(217,179,106,.3)');
-    for (let f = 0; f < i; f++) flame(gx + (sheet ? 24 : 18) + f * 11, yAt(MARKS[i]) + 2, at ? '#ffc24a' : spirit ? '#8fa3a3' : '#d3a75a');
+    const lit = stove.lit[i];
+    rect([gx - half, yAt(MARKS[i] + SLACK), half * 2, tall * SLACK * 2], `rgba(217,179,106,${.3 + lit * .3})`);
+    tag(gx + (sheet ? 16 : 11), yAt(MARKS[i]) - 8.5, i, spirit, lit);
   }
   rect([gx - half, top, half * 2, 3], '#a63a22');
   if (sheet) { const k = tall / 412; g.drawImage(sheet, ...PARTS.gauge, gx - 73 * k, top - 100 * k, 146 * k, 612 * k); }
@@ -1259,7 +1303,9 @@ function kitchen(spirit) {
     else if (!art) { g.strokeStyle = line; g.lineWidth = 3; g.beginPath(); g.arc(p.x + wob, p.y, p.size, 0, 7); g.stroke(); path([[p.x + wob, p.y - p.size], [p.x, p.y - p.size - 16]]); }
     if (pan === p && !shine) { g.strokeStyle = spirit ? 'rgba(222,232,222,.75)' : 'rgba(255,240,210,.7)'; g.lineWidth = 1.8; for (const d of moving ? [-1, 1] : []) { g.beginPath(); g.arc(p.x, p.y, p.size + 6, d < 0 ? 2.6 : -.5, d < 0 ? 3.7 : .6); g.stroke(); } }
   });
-  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(gx - 13 + i * 13, sheet ? 662 : 652, 4, 0, 7); g.fillStyle = i < S.n ? gold : 'rgba(0,0,0,.5)'; g.fill(); }                    // how many are done
+  const rail = 625, rx = 1870;             // how many are done
+  g.strokeStyle = spirit ? '#141c20' : '#1c120b'; g.lineWidth = 5.4; path([[rx - 21, rail], [rx + 21, rail]]); g.strokeStyle = spirit ? '#5d7078' : '#8a623c'; g.lineWidth = 2.8; path([[rx - 20, rail], [rx + 20, rail]]);
+  for (let i = 0; i < 3; i++) smallPan(rx - 14 + i * 14, rail + 12, i < S.n, spirit);
   // the supper bell, tied up under the ceiling until the pans are done
   const free = S.n > 2, bx = BELL.x + 22, by = free ? 432 : 418, swing = S.n === 4 ? Math.sin(struck * 9) * .6 * Math.max(0, 1 - struck / 3) : free ? Math.sin(t * 2.2) * .12 : 0;
   if (sheet) {
@@ -1278,13 +1324,20 @@ function supper(spirit, x, y) {            // over everything: a boil-over, then
   if (stove.clatter > 0) rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${.55 * Math.min(1, stove.clatter)})`);
   const p = shining();
   if (p) {
-    const glow = g.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.size * 2.6);
-    glow.addColorStop(0, 'rgba(255,236,180,.85)'); glow.addColorStop(.45, 'rgba(240,200,110,.4)'); glow.addColorStop(1, 'rgba(240,200,110,0)');
-    g.fillStyle = glow; g.fillRect(p.x - 40, p.y - 40, 80, 80);
-    g.strokeStyle = 'rgba(255,246,214,.45)'; g.lineWidth = 2.5; g.beginPath(); g.arc(p.x, p.y, p.size + 3, 0, 7); g.stroke();
-    g.strokeStyle = '#fff3cf'; g.lineWidth = 4; g.beginPath(); g.arc(p.x, p.y, p.size + 3, -Math.PI / 2, -Math.PI / 2 + stove.fill * Math.PI * 2); g.stroke();
-    rect([p.x - 21, p.y - p.size - 45, 42, 20], 'rgba(20,16,12,.72)');
-    for (let f = 0; f < p.want; f++) flame(p.x + (f - (p.want - 1) / 2) * 12, p.y - p.size - 33, '#f0c060');
+    // the old copper comes back: a faint warmth at first, then polished bright around the pan as the heat holds
+    const r = p.size - 1, t = performance.now() / 1000, copper = g.createLinearGradient(p.x - r, p.y - r, p.x + r, p.y + r);
+    copper.addColorStop(0, '#eab183'); copper.addColorStop(.35, '#b9693a'); copper.addColorStop(.6, '#8c4823'); copper.addColorStop(1, '#c98150');
+    g.save(); g.fillStyle = copper;
+    g.lineCap = 'round';                   // held up like a hand mirror, so the handle never hides the ghost's face
+    const hx = p.x + 5, hy = p.y + r + 14; g.strokeStyle = '#2a160c'; g.lineWidth = 5.6; path([[p.x + 1, p.y + r], [hx, hy]]); g.strokeStyle = '#a95e34'; g.lineWidth = 3; path([[p.x + 1, p.y + r - 1], [hx, hy]]);
+    g.globalAlpha = .5; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill();
+    g.globalAlpha = 1; g.beginPath(); g.moveTo(p.x, p.y); g.arc(p.x, p.y, r, -Math.PI / 2, -Math.PI / 2 + stove.fill * Math.PI * 2); g.closePath(); g.fill();
+    g.strokeStyle = '#2a160c'; g.lineWidth = 1.6; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke();
+    g.globalAlpha = .5; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, r * .74, 0, 7); g.stroke();
+    g.globalAlpha = .35 + .35 * Math.sin(t * 2.4) ** 2; g.strokeStyle = '#ffe6cb'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.arc(p.x, p.y, r * .86, 3.5, 4.5); g.stroke();
+    g.restore();
+    const w = p.want * 10 + 13, ty = p.y - p.size - 46;
+    tag(p.x - w / 2, ty, p.want, false, 1);
   }
   if (stove.clatter > .6) note('Ssssss!', 1786, 556);
   if (!ended()) return;
@@ -1426,10 +1479,10 @@ function animate(dt) {                     // small movements, worked out here f
   lift = toward(lift, doorOpen() ? 1 : 0, dt * 7);
   const to = S.s === 3 && struck > SNAP ? 11.8 : 9 + S.s + (S.c === 1 ? .9 : 0);     // the minute hand: a quarter to twelve, midnight, then back to 11:59
   handAt = S.s === 0 && handAt > 10.5 ? 9 : toward(handAt, to, dt * (to > handAt ? .75 : 1.6));
-  if (act.alive === STOVE.id && !stove.lock) turned += dt * 5;
+  if (S.k === 2) easeStove(dt);
   if (stove.boils !== stove.seen) { stove.seen = stove.boils; stove.clatter = 2; }
   stove.clatter = Math.max(0, stove.clatter - dt);
-  stove.fill = S.k === 2 && S.c === 1 ? Math.min(1, stove.fill + dt * 1000 / STEADY) : 0;
+  stove.fill = S.k === 2 && S.c === 1 ? Math.min(1, stove.fill + dt * 1000 / STEADY) : S.k === 2 && !shining() ? 0 : Math.max(0, stove.fill - dt * 3);
   if (act.alive === 2) turned += dt * (S.c === 1 ? 7 : 1.2);
   struck = ended() ? struck + dt : 0;
   const fresh = mask.alive & ~seenBroken; seenBroken = mask.alive;
@@ -1493,7 +1546,7 @@ function note(t, x, y, align) {
 function prompt(role) {
   const p = P[role], t = target(role), key = !$('pads').hidden ? 'Use' : mode === 'local' && role === 'ghost' ? 'Enter' : 'E';
   let say = '';
-  if (t && !p.holding) say = 'Hold ' + key;
+  if (t && !p.holding && !(t === STOVE && stove.grip > 0)) say = 'Hold ' + key;
   else if (!t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) say = key + (bit(mask.ghost, i) ? ' to rub out' : ' to mark'); }
   if (say) note(say, p.x, p.y - SIZE[role].h - 22);
 }
@@ -1520,7 +1573,8 @@ function pose(sheet, c, i, p, o) {         // o: up, tilt, wide, tall
 function drawKid(p, sheet, gone) {
   const t = performance.now() / 1000, n = gait.alive.n, breath = Math.sin(t * 2.1);
   g.save(); g.globalAlpha = gone ? .35 : 1;
-  if (act.alive === CRANK.id || act.alive === STOVE.id) { pose(sheet, KID, 5, { ...p, f: (act.alive === CRANK.id ? CRANK.x : STOVE.x) >= p.x ? 1 : -1 }, { tall: 1 + Math.sin(turned) * .02 }); }
+  const tending = S.k === 2 && stove.grip > 0 && p.m === 0 && Math.abs(p.x - STOVE.x) < STOVE.r;                       // hands stay on the crank between one pull and the next
+  if (act.alive === CRANK.id || tending) { pose(sheet, KID, 5, { ...p, f: (tending ? STOVE.x : CRANK.x) >= p.x ? 1 : -1 }, { tall: 1 + Math.sin(turned) * .02, tilt: tending ? stove.spin * .008 : 0 }); }
   else if (p.m === 3) pose(sheet, KID, 4, p, { flip: p.f * (Math.floor(n / CLIMB) % 2 ? -1 : 1) });
   else if (p.m === 2) pose(sheet, KID, 3, p, {});
   else if (p.m === 1) pose(sheet, KID, STEPS[Math.floor(n / STRIDE) % 4], p, { up: Math.abs(Math.sin(n / STRIDE * Math.PI / 2)) * 1.5 });
@@ -1630,7 +1684,7 @@ function wanted() {                        // how loud each loop should be right
   if (S.i < DONE) return scene() < 3 ? { piano: scene() ? .3 : .12, wind: scene() ? .25 : .6 } : { piano: .55, wind: .2 };              // the party gets closer as you sign
   if (S.k === 2) {
     const near = ended() ? 0 : clamp((heat - .6) / .4, 0, 1);
-    return { base: ended() ? 0 : .5 * Math.sqrt(1 - near), piano: ended() ? .6 : 0, tense: .4 * Math.sqrt(near), wind: .2, room: .5, crank: act.alive === STOVE.id && !stove.lock ? .3 : 0 };
+    return { base: ended() ? 0 : .5 * Math.sqrt(1 - near), piano: ended() ? .6 : 0, tense: .4 * Math.sqrt(near), wind: .2, room: .5, crank: .3 * clamp(Math.abs(stove.spin) / 5, 0, 1) };
   }
   if (S.s === 3) return struck < SNAP ? { piano: struck > 1.6 ? .7 : 0, wind: .1, room: .3 } : struck < WISPS ? { wind: .6, room: .3 } : { base: .4, wind: .25, room: .4 };
   const danger = S.f ? [.3, .55, .8][S.s] : S.d && P.alive.y <= UP + 1 ? .7 : 0;      // the clock builds step by step; the rotten floor is tense throughout
