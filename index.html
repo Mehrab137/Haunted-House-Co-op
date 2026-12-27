@@ -808,7 +808,7 @@ function easeStudy(dt) {                   // the look of it, and on the ghost's
      5. Up there a winch lowers the storm shutter, one notch for each breath the ghost can hold.
    Each device works out the wind for itself from whether the ghost is holding on, so nothing extra is sent. */
 const CURTAIN = { id: 40, x: 872, y: 196, r: 66 }, BROLLY = { id: 41 }, STAND = { id: 42, x: 952, y: 328, r: 44 }, WINCH = { id: 43, x: 1384, y: 116, r: 42 };
-const TRUNK = [1168, 304, 84, 56], RACK = { x: 1288, y: 150, w: 114 }, RAIL = [1402, 92, 8, 58];
+const TRUNK = [1136, 306, 116, 54], RACK = { x: 1286, y: 150, w: 116 }, RAIL = [1402, 92, 8, 58];
 const GRIP = 2.7, REST = 1.4, NOTCH = 1300;                    // how long the ghost can hold on and has to rest (seconds), and how long one notch of the shutter takes (ms)
 let gale;                                  // wind: how hard it blows, 0 to 1. grip: what the ghost has left. auto: seconds the storm still has hold of the umbrella
                                            // Only for show: shut how far the curtain is drawn, drop how far the shutter is down, open the umbrella, leaves
@@ -1956,11 +1956,25 @@ function hushed(spirit, x, y) {            // after a hard landing
   rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${.45 * Math.min(1, v)})`);
   cry('Shhh!', 1738 + Math.sin(performance.now() / 23) * Math.min(1.5, v), 120, v * 1.4);
 }
-/* Chapter 4: the storm at the window, the trunk, the umbrella and the shelf with its winch. Plain shapes until there are pictures. */
+/* Chapter 4: the storm at the window, the trunk, the umbrella and the shelf with its winch. */
+const STORM = {                            // where each piece sits on the landing-parts sheet
+  open: [0, 0, 432, 407], shut: [444, 0, 85, 408], stand: [541, 0, 199, 330], trunk: [0, 420, 407, 195],
+  shelf: [0, 627, 674, 332], shutter: [752, 0, 328, 646], cloth: [1092, 0, 416, 435]
+};
+function storm(n, spirit, x, y, w, h) {    // draws one, or says it couldn't
+  const i = pic(spirit ? 'landing-parts-spirit' : 'landing-parts');
+  if (i) g.drawImage(i, ...STORM[n], x, y, w, h);
+  return !!i;
+}
 const EYES = [[1048.2, 128], [1060, 127.8]];                                                  // the gentleman's, in his portrait
 function parasol(x, y, open, lean, spirit) { // x, y is the hand. Shut it's a stick; open it's a canopy overhead
   const line = spirit ? '#10181c' : '#1c0f0b', cloth = spirit ? ['#c9d6d8', '#93a6ab', '#a9babd'] : ['#c0392b', '#8c281f', '#a83226'];
   g.save(); g.translate(x, y); g.rotate(lean); g.lineJoin = g.lineCap = 'round';
+  if (pic(spirit ? 'landing-parts-spirit' : 'landing-parts')) {
+    if (open < .35) { g.rotate(Math.PI); storm('shut', spirit, -10.6, -13, 14.2, 68); }                    // the handle stays in the hand
+    else { g.scale(.25 + .75 * open, 1); storm('open', spirit, -34.9, -53, 70, 66); }
+    g.restore(); return;
+  }
   g.strokeStyle = line; g.lineWidth = 3.6; path([[0, 12], [0, -46]]); g.strokeStyle = spirit ? '#7f9197' : '#8a6238'; g.lineWidth = 1.8; path([[0, 12], [0, -46]]);
   g.strokeStyle = line; g.lineWidth = 3.4; g.beginPath(); g.arc(-3.5, 12, 3.5, 0, Math.PI); g.stroke(); g.strokeStyle = spirit ? '#7f9197' : '#8a6238'; g.lineWidth = 1.6; g.beginPath(); g.arc(-3.5, 12, 3.5, 0, Math.PI); g.stroke();
   const half = 6.5 + open * 28.5, top = -48, rim = -12 - open * 18, n = 4;
@@ -1980,8 +1994,19 @@ function drapes(spirit) {                  // one tall cloth on a rod. Loose, it
   const edge = (u, a, b) => { for (let i = 0; i <= 14; i++) g.lineTo(...at(u, a + (b - a) * i / 14)); };
   const c = g.createLinearGradient(820, 0, 930, 0); (spirit ? ['#5d7179', '#8b9ea5', '#54676f', '#7d9198'] : ['#4d4a3b', '#77725b', '#454235', '#666149']).forEach((k, i) => c.addColorStop(i / 3, k));
   g.lineJoin = 'round'; g.beginPath(); edge(0, 0, 1); for (let i = 1; i < 9; i++) { const [x, y] = at(i / 9, 1); g.lineTo(x, y + (spirit ? 0 : i % 2 ? -7 : 3)); } edge(1, 1, 0); g.closePath();
-  g.fillStyle = c; g.fill(); g.strokeStyle = line; g.lineWidth = 2; g.stroke();
-  g.lineWidth = 1.2; g.strokeStyle = spirit ? 'rgba(16,24,28,.55)' : 'rgba(20,16,10,.6)'; for (const u of [.17, .36, .52, .7, .86]) { g.beginPath(); edge(u, .02, .97); g.stroke(); }
+  const cloth = pic(spirit ? 'landing-parts-spirit' : 'landing-parts');
+  if (cloth) {                             // the cloth, laid on in bands so it bends with the wind, then the folds
+    const [sx, sy, sw, sh] = STORM.cloth, N = 14;
+    g.save(); g.clip();
+    for (let i = 0; i < N; i++) {
+      const [ax, ay] = at(0, i / N), [bx, by] = at(1, i / N), [dx, dy] = at(0, (i + 1) / N), [ex, ey] = at(1, (i + 1) / N), wide = Math.max(bx, ex) + 8;
+      g.save(); g.transform((wide - ax) / sw, (by - ay) / sw, (dx - ax) / (sh / N), (dy - ay) / (sh / N), ax, ay);
+      g.drawImage(cloth, sx, sy + i * sh / N, sw, sh / N, -8, -.5, sw + 16, sh / N + 3); g.restore();
+    }
+    g.restore(); g.globalAlpha = .24;
+  }
+  g.fillStyle = c; g.fill(); g.globalAlpha = 1; g.strokeStyle = line; g.lineWidth = 2; g.stroke();
+  g.lineWidth = cloth ? 3 : 1.2; g.strokeStyle = cloth ? 'rgba(14,16,16,.17)' : spirit ? 'rgba(16,24,28,.55)' : 'rgba(20,16,10,.6)'; for (const u of [.17, .36, .52, .7, .86]) { g.beginPath(); edge(u, .02, .97); g.stroke(); }
   if (!spirit) for (const [u, q] of [[.3, .62], [.66, .44], [.55, .8]]) { const [x, y] = at(u, q); g.fillStyle = 'rgba(18,20,26,.75)'; g.beginPath(); g.ellipse(x, y, 2.6, 7, .3, 0, 7); g.fill(); }       // torn, on the living side
   g.strokeStyle = line; g.lineWidth = 5; path([[814, 63], [922, 63]]); g.strokeStyle = spirit ? '#8fa3a9' : '#7a5a30'; g.lineWidth = 2.4; path([[814, 63], [922, 63]]);
 }
@@ -2002,24 +2027,30 @@ function landing(spirit) {
   g.setLineDash([4, 3]); g.lineDashOffset = -turned * 7; g.strokeStyle = line; g.lineWidth = 4; path([[918, 74], [WINCH.x, 74], [WINCH.x, 104]]); g.strokeStyle = iron; g.lineWidth = 2; path([[918, 74], [WINCH.x, 74], [WINCH.x, 104]]); g.setLineDash([]);
   for (const x of [924, WINCH.x]) { g.fillStyle = iron; g.strokeStyle = line; g.lineWidth = 1.6; g.beginPath(); g.arc(x, 74, 5.5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(x, 74, 1.6, 0, 7); g.stroke(); }
   // the shelf
+  if (!storm('shelf', spirit, RACK.x, RACK.y - 45, 131.4, 64.7)) {
   g.fillStyle = wood[1]; g.strokeStyle = line; g.lineWidth = 1.8;
   for (const x of [RACK.x + 12, RACK.x + RACK.w - 14]) { g.beginPath(); g.moveTo(x, RACK.y + 7); g.lineTo(x, RACK.y + 34); g.quadraticCurveTo(x + 2, RACK.y + 12, x + 22, RACK.y + 7); g.closePath(); g.fill(); g.stroke(); }
   rect([RACK.x, RACK.y, RACK.w + 8, 9], wood[0]); rect([RACK.x, RACK.y, RACK.w + 8, 2.4], wood[2]); g.strokeRect(RACK.x, RACK.y, RACK.w + 8, 9);
   rect(RAIL, wood[0]); g.strokeRect(...RAIL); g.fillStyle = wood[2]; g.beginPath(); g.arc(RAIL[0] + 4, RAIL[1], 5, 0, 7); g.fill(); g.stroke();
+  }
   // the trunk he packed for the sailor
   const [tx, ty, tw, th] = TRUNK; g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(tx + tw / 2, ty + th, tw * .56, 5, 0, 0, 7); g.fill();
+  if (!storm('trunk', spirit, tx, UP - 55.6, tw, 55.6)) {
   g.fillStyle = spirit ? '#5c7179' : '#5b3a24'; g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.roundRect(tx, ty, tw, th, 5); g.fill(); g.stroke();
   rect([tx + 1, ty + 18, tw - 2, 2.4], line); for (const x of [14, tw - 24]) { rect([tx + x, ty + 1, 10, th - 2], spirit ? '#879ba2' : '#8a5f35'); g.lineWidth = 1.2; g.strokeRect(tx + x, ty + 1, 10, th - 2); rect([tx + x + 1.5, ty + 21, 7, 7], spirit ? '#c3d0d2' : '#c09a4e'); }
   rect([tx + tw / 2 - 6, ty + 13, 12, 12], spirit ? '#c3d0d2' : '#c09a4e'); g.strokeRect(tx + tw / 2 - 6, ty + 13, 12, 12);
   for (const [x, y] of [[0, 0], [tw - 9, 0], [0, th - 9], [tw - 9, th - 9]]) { rect([tx + x, ty + y, 9, 9], spirit ? '#9db0b5' : '#a07c3f'); g.strokeRect(tx + x, ty + y, 9, 9); }
+  }
   // the umbrella stand
-  if (!S.n) parasol(STAND.x + 2, 326, 0, .1, spirit);
+  if (!S.n) parasol(STAND.x + 1, 302, 0, Math.PI + .1, spirit);
+  if (!storm('stand', spirit, STAND.x - 13, UP - 43, 26, 43)) {
   g.fillStyle = iron; g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(STAND.x - 13, 322); g.lineTo(STAND.x - 10, UP); g.lineTo(STAND.x + 10, UP); g.lineTo(STAND.x + 13, 322); g.closePath(); g.fill(); g.stroke();
   g.lineWidth = 1.2; for (const x of [-7, 0, 7]) path([[STAND.x + x, 326], [STAND.x + x * .8, UP - 3]]);
+  }
   drapes(spirit);
   const down = 12 + v.drop * 164 + (S.n < 4 && v.wind > .3 && v.drop > .02 ? Math.sin(t * 31) * 2 : 0);                                      // the shutter rolls down in front of it all, and bangs in the wind
   g.save(); g.beginPath(); g.rect(826, 60, 92, 8 + down); g.clip();
-  for (let y = 68 + down; y > 50; y -= 12) { rect([826, y - 12, 92, 12], wood[1]); rect([826, y - 12, 92, 8.6], wood[0]); rect([826, y - 12, 92, 1.8], wood[2]); }
+  if (!storm('shutter', spirit, 826, 68 + down - 181.2, 92, 181.2)) for (let y = 68 + down; y > 50; y -= 12) { rect([826, y - 12, 92, 12], wood[1]); rect([826, y - 12, 92, 8.6], wood[0]); rect([826, y - 12, 92, 1.8], wood[2]); }
   g.restore(); g.strokeStyle = line; g.lineWidth = 2.2; g.strokeRect(826, 60, 92, 8 + down); rect([866, 62 + down, 12, 3], iron);
   if (spirit) {
     if (S.n < 4 && act.ghost !== CURTAIN.id && !v.tired) { warmth(CURTAIN.x + 14, 176, 200, 260, .34 * breath()); dust(836, 100, 90, 130, 9, .8); }
@@ -2078,7 +2109,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'study-parts', 'study-parts-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'study-parts', 'study-parts-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = () => { i.ready = true; if (n.startsWith('girl')) showLooks(); };
   i.src = 'art/' + n + '.webp';
@@ -2093,7 +2124,7 @@ function thing(n, spirit, x, y, w, h) {    // draws an object, or says it couldn
   return !!i;
 }
 function backdrop(r, spirit) {
-  const i = pic(r.pic + (spirit ? '-spirit' : ''));
+  const i = pic(r.pic + (S.k === 4 && r.pic === 'landing' ? '-bare' : '') + (spirit ? '-spirit' : ''));     // the storm has a curtain of its own
   if (i) g.drawImage(i, r.x, r.y, 800, 300);
   return !!i;
 }
