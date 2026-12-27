@@ -61,7 +61,7 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #sideAlive{grid-column:1;background:linear-gradient(rgba(30,20,14,0) 74%,rgba(30,20,14,.42) 74%),repeating-linear-gradient(90deg,#6b4a3e 0 26px,#62432f 26px 40px)}
 #sideGhost{grid-column:3;background:linear-gradient(#26343a 74%,#1d2a30 74%)}
 .side svg{width:min(62%,27vh);max-height:32vh;margin-bottom:6px}
-.side img{height:min(40vh,72vw);max-width:86%;object-fit:contain;margin-bottom:10px;transform-origin:50% 100%}
+.side img{height:min(37vh,72vw);max-width:86%;object-fit:contain;margin-bottom:10px;transform-origin:50% 100%}
 .side img[hidden],.side img:not([hidden])+svg{display:none}
 @keyframes breathe{50%{transform:scale(.994,1.014)}}
 .side strong{font:400 clamp(25px,4vw,50px)/1 Fell,Georgia,serif}
@@ -81,9 +81,10 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #roomCode{font:400 clamp(28px,4.4vw,54px)/1.1 Georgia,serif;letter-spacing:.07em;margin:2px 0 10px;user-select:text;-webkit-user-select:text}
 .room button{padding:6px 13px;font-size:15px}
 #toks{grid-column:1/4;grid-row:1/3;position:relative;pointer-events:none}
-.tok{position:absolute;top:27%;left:50%;width:min(270px,calc(var(--mid) - 8px));transform:translateX(-50%);transition:left .22s ease-out;background:var(--card);color:var(--ink);border-radius:3px;padding:11px 40px;text-align:center;pointer-events:auto}
+.tok{position:absolute;top:27%;left:50%;width:min(270px,calc(var(--mid) - 8px));transform:translateX(-50%);transition:left .22s ease-out,top .22s ease-out;background:var(--card);color:var(--ink);border-radius:3px;padding:11px 40px;text-align:center;pointer-events:auto}
 .tok+.tok{top:calc(27% + 92px)}
-.tok.alive{left:var(--left)}.tok.ghost{left:calc(100% - var(--left))}
+.tok.alive{left:var(--left);top:22px}.tok.ghost{left:calc(100% - var(--left));top:22px}      /* on a side, up out of the way of the faces */
+.tok+.tok.alive,.tok+.tok.ghost{top:104px}
 .tok b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
 .tok span{font-size:14px;color:var(--soft)}
 .tok.ready{background:#d9b36a}.tok.ready span{color:var(--ink);font-weight:700}
