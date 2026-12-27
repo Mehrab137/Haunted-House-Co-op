@@ -63,19 +63,30 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #sideAlive{grid-column:1;background:linear-gradient(rgba(30,20,14,0) 74%,rgba(30,20,14,.42) 74%),repeating-linear-gradient(90deg,#6b4a3e 0 26px,#62432f 26px 40px)}
 #sideGhost{grid-column:3;background:linear-gradient(#26343a 74%,#1d2a30 74%)}
 .side svg{width:min(62%,27vh);max-height:32vh;margin-bottom:6px}
-.side img{height:min(40vh,72vw);max-width:86%;object-fit:contain;margin-bottom:10px;transform-origin:50% 100%}
+.side img{height:min(37vh,72vw);max-width:86%;object-fit:contain;margin-bottom:10px;transform-origin:50% 100%}
 .side img[hidden],.side img:not([hidden])+svg{display:none}
 @keyframes breathe{50%{transform:scale(.994,1.014)}}
 .side strong{font:400 clamp(25px,4vw,50px)/1 Fell,Georgia,serif}
 .side em{font:15px/1.4 Georgia,serif;max-width:30ch}
+/* boy or girl, for whoever plays the human */
+.looks{display:flex;gap:10px}
+.looks[hidden]{display:none}
+.looks button{display:flex;align-items:center;gap:9px;padding:4px 15px 4px 5px;font-size:16px;border-color:#8d8370;color:#efe6d0;background:rgba(23,21,18,.55)}
+.looks button:hover{background:rgba(23,21,18,.8)}
+.looks i{width:38px;height:38px;border-radius:2px;background:#6b4a3e 50% 3%/88% no-repeat}
+.looks button[aria-pressed=true]{background:#d9b36a;border-color:#d9b36a;color:#2b2420}
+#localBox .looks{margin:2px 0 16px}
+#lobbyLooks{grid-column:1;grid-row:1/3;align-self:end;justify-self:center;margin-bottom:18px;z-index:1}
+#lobby.choice .side{padding-bottom:78px}
 .room{grid-column:2;grid-row:1;padding:22px 8px 0;text-align:center}
 .room p{margin:0;font-size:15px;color:#a99f8a}
 #roomCode{font:400 clamp(28px,4.4vw,54px)/1.1 Georgia,serif;letter-spacing:.07em;margin:2px 0 10px;user-select:text;-webkit-user-select:text}
 .room button{padding:6px 13px;font-size:15px}
 #toks{grid-column:1/4;grid-row:1/3;position:relative;pointer-events:none}
-.tok{position:absolute;top:27%;left:50%;width:min(270px,calc(var(--mid) - 8px));transform:translateX(-50%);transition:left .22s ease-out;background:var(--card);color:var(--ink);border-radius:3px;padding:11px 40px;text-align:center;pointer-events:auto}
+.tok{position:absolute;top:27%;left:50%;width:min(270px,calc(var(--mid) - 8px));transform:translateX(-50%);transition:left .22s ease-out,top .22s ease-out;background:var(--card);color:var(--ink);border-radius:3px;padding:11px 40px;text-align:center;pointer-events:auto}
 .tok+.tok{top:calc(27% + 92px)}
-.tok.alive{left:var(--left)}.tok.ghost{left:calc(100% - var(--left))}
+.tok.alive{left:var(--left);top:22px}.tok.ghost{left:calc(100% - var(--left));top:22px}      /* on a side, up out of the way of the faces */
+.tok+.tok.alive,.tok+.tok.ghost{top:104px}
 .tok b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
 .tok span{font-size:14px;color:var(--soft)}
 .tok.ready{background:#d9b36a}.tok.ready span{color:var(--ink);font-weight:700}
@@ -91,6 +102,7 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @media (max-width:640px){
   #bg{overflow:hidden}#bg svg{width:calc(100% + 28vh)}#menu::before{background:rgba(18,17,15,.66)}
   #lobby{--mid:36vw}.side{padding:0 4px 14px}.side em{display:none}
+  #lobbyLooks{flex-direction:column;gap:6px;margin-bottom:12px}#lobbyLooks button{padding:3px 10px 3px 4px;font-size:14px}#lobbyLooks i{width:28px;height:28px}#lobby.choice .side{padding-bottom:104px}
   .tok{width:31.5vw;padding:9px 20px}.tok button{width:20px;font-size:13px}.tok b{font-size:15px}.tok span{font-size:12px}
   .foot{padding:10px;gap:10px}#say{order:-2;flex:1 1 100%}.foot .field{order:-1;flex:1 1 100%}.foot button{min-width:0;flex:1;padding:10px 6px;white-space:nowrap}
 }
@@ -191,9 +203,13 @@ form input::placeholder{text-transform:none;color:#86775f}
     <div class="panel" id="localBox" hidden>
       <h2>Share one keyboard</h2>
       <div class="names">
-        <label class="field">Alive player<input id="name1" maxlength="16" autocomplete="off" placeholder="Player 1"></label>
+        <label class="field">Human player<input id="name1" maxlength="16" autocomplete="off" placeholder="Player 1"></label>
         <label class="field">Ghost player<input id="name2" maxlength="16" autocomplete="off" placeholder="Player 2"></label>
       </div>
+      <div class="looks" role="group" aria-label="Human player's character" hidden>
+      <button type="button" data-look="boy"><i style="background-image:url(art/alive.webp)"></i>Boy</button>
+      <button type="button" data-look="girl"><i style="background-image:url(art/girl.webp)"></i>Girl</button>
+    </div>
       <div class="row"><button type="button" id="local" class="main">Start game</button><button type="button" class="back">Back</button></div>
     </div>
     <p id="err" role="alert" hidden></p>
@@ -203,15 +219,19 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div id="lobby" hidden>
   <button class="side" id="sideAlive" type="button" data-side="alive">
-    <img class="breathe" src="art/alive.webp" alt="" onerror="this.hidden=true">
+    <img class="breathe" id="humanArt" src="art/alive.webp" alt="" onerror="this.hidden=true">
     <svg viewBox="0 0 120 170" aria-hidden="true"><rect x="22" y="8" width="76" height="154" rx="18" fill="#d98a3d"/><path fill="#2b1c10" d="M62 44h11v22H62zM82 44h11v22H82z"/></svg>
-    <strong>Alive</strong><em>Jumps, climbs and turns heavy things</em>
+    <strong>Human</strong><em>Jumps, climbs and turns heavy things</em>
   </button>
   <button class="side" id="sideGhost" type="button" data-side="ghost">
     <img class="drift" src="art/ghost.webp" alt="" onerror="this.hidden=true">
     <svg class="drift" viewBox="0 0 120 170" aria-hidden="true"><path fill="#eef3ea" d="M18 158V56a42 42 0 0 1 84 0v102l-14-20-14 20-14-20-14 20-14-20z"/><g fill="#26343a"><ellipse cx="42" cy="58" rx="7" ry="12"/><ellipse cx="68" cy="58" rx="7" ry="12"/></g></svg>
-    <strong>Ghost</strong><em>Floats, slips through cracks and sees what the living can't</em>
+    <strong>Ghost</strong><em>Floats, slips through cracks and sees what humans can't</em>
   </button>
+  <div class="looks" id="lobbyLooks" role="group" aria-label="Human player's character" hidden>
+      <button type="button" data-look="boy"><i style="background-image:url(art/alive.webp)"></i>Boy</button>
+      <button type="button" data-look="girl"><i style="background-image:url(art/girl.webp)"></i>Girl</button>
+    </div>
   <div class="room">
     <p>Room code</p>
     <div id="roomCode"></div>
@@ -439,7 +459,7 @@ const anyKeys = () => { const o = {}; for (const k in noKeys) o[k] = held.wasd[k
    rooms/ABC123/
      hostId, createdAt             set once, when the room is made
      guestId                       the second player's seat
-     lobby/<uid>                   each player's name, side and ready mark
+     lobby/<uid>                   each player's name, side, ready mark and boy/girl pick
      state                         the puzzles (S above), written only by the host. No state means you're in the lobby
      pos/alive, pos/ghost          one small entry each, overwritten as you move
      presence/<uid>                who is connected right now                      */
@@ -630,8 +650,30 @@ const cleanName = v => v.replace(/\s+/g, ' ').trim().slice(0, 16);
 const store = { get(k) { try { return localStorage.getItem('hh-' + k) || ''; } catch { return ''; } }, set(k, v) { try { localStorage.setItem('hh-' + k, v); } catch {} } };
 const myName = isHost => cleanName($('myName').value) || (isHost ? 'Player 1' : 'Player 2');
 
+/* ---------- boy or girl ----------
+   Each player keeps their own pick, and the one playing the human is the one that shows.
+   There's no choice until the girl's pictures have loaded, so nobody can pick someone who isn't there. */
+const goodLook = v => v === 'girl' ? 'girl' : 'boy';
+let myLook = goodLook(store.get('look'));
+const canChoose = () => !!(pic('girl') && pic('girl-moves'));
+function humanLook() {
+  const n = net, f = n && friendCard(n), side = n && (mode === 'online' ? n.role : n.side);
+  const look = f && side !== 'alive' && (mode === 'online' || f.s === 'alive') ? goodLook(f.look) : myLook;
+  return canChoose() ? look : 'boy';
+}
+function showLooks() {
+  const can = canChoose(), look = humanLook(), art = look === 'girl' ? 'art/girl.webp' : 'art/alive.webp';
+  document.querySelectorAll('.looks').forEach(d => { d.hidden = !can || (d.id === 'lobbyLooks' && !(net && net.side === 'alive')); });
+  document.querySelectorAll('.looks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === myLook));
+  $('lobby').classList.toggle('choice', can);
+  if ($('humanArt').getAttribute('src') !== art) $('humanArt').src = art;
+}
+document.querySelectorAll('.looks button').forEach(b => {
+  b.onclick = () => { myLook = b.dataset.look; store.set('look', myLook); showLooks(); if (mode === 'lobby') sendCard(); };
+});
+
 /* ---------- the lobby ---------- */
-const myCard = n => ({ n: myName(n.isHost), s: n.side, r: n.ready });
+const myCard = n => ({ n: myName(n.isHost), s: n.side, r: n.ready, look: myLook });
 const friendCard = n => { const id = Object.keys(n.lobby).find(k => k !== uid); return id ? n.lobby[id] : null; };
 function setNames() {
   const n = net; if (!n) return;
@@ -669,11 +711,12 @@ function showLobby() {
   for (const b of document.querySelectorAll('.side')) {
     const s = b.dataset.side; b.classList.toggle('on', n.side === s || (here && f.s === s)); b.setAttribute('aria-pressed', n.side === s);
   }
+  showLooks();
   $('ready').textContent = n.ready ? 'Not ready' : 'Ready'; $('ready').disabled = !n.ready && !canReady;
   $('start').hidden = !n.isHost; $('start').disabled = !go;
   $('say').textContent = !n.up ? 'Connection lost, trying again…'
     : n.side === 'none' ? 'Pick your side.'
-    : clash ? 'You both picked the ' + (n.side === 'ghost' ? 'ghost' : 'living') + ' side. One of you has to switch.'
+    : clash ? 'You both picked the ' + (n.side === 'ghost' ? 'ghost' : 'human') + ' side. One of you has to switch.'
     : !here ? (f ? who + ' dropped out. Their seat is saved.' : 'Send your friend the room code.')
     : !n.ready ? 'Press Ready when you are set.'
     : !f.r ? 'Waiting for ' + who + ' to get ready.'
@@ -727,7 +770,7 @@ function tags() {                          // the name and next step, on each ha
   for (const r of ['alive', 'ghost']) {
     const t = $('tag' + r), on = playing(); if (t.hidden === on) t.hidden = !on;
     if (!on) continue;
-    const who = (r === 'alive' ? 'Alive player: ' : 'Ghost player: ') + (names[r] || 'not here yet'), g = goal(r);
+    const who = (r === 'alive' ? 'Human player: ' : 'Ghost player: ') + (names[r] || 'not here yet'), g = goal(r);
     if (t.firstChild.textContent !== who) t.firstChild.textContent = who;
     if (t.lastChild.textContent !== g) t.lastChild.textContent = g;
   }
@@ -849,9 +892,9 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'spook', 'things', 'things-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
-  i.onload = () => { i.ready = true; };
+  i.onload = () => { i.ready = true; if (n.startsWith('girl')) showLooks(); };
   i.src = 'art/' + n + '.webp';
 }
 const THINGS = {                           // where each object sits on the things sheet: x, y, width, height
@@ -1069,7 +1112,7 @@ function drawSpook(p, sheet, spirit, gone) {
   g.restore();
 }
 function drawAlive(p, spirit, gone) {
-  if (pic('kid')) return drawKid(p, pic('kid'), gone);
+  if (pic('kid')) return drawKid(p, humanLook() === 'girl' ? pic('girl-moves') : pic('kid'), gone);
   const [x, y, w, h] = box(p), t = performance.now() / 1000, bob = p.m === 1 ? Math.abs(Math.sin(t * 11)) * 3 : 0;
   g.save(); g.globalAlpha = gone ? .35 : 1;
   g.beginPath(); g.roundRect(x, y - bob, w, h, 7);
