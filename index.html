@@ -28,6 +28,17 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 /* the storyteller: one line at a time, in the strip under each room */
 .line1{position:fixed;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center;font:clamp(18px,1.75vw,25px)/1.12 FellItalic,Georgia,serif;color:#f0e6cf;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .45s}
 .line1.on{opacity:1}
+/* someone in a portrait speaks: their face, their name, their words */
+#speaker{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,30px);padding:58px 18px 16px;background:linear-gradient(transparent,rgba(14,11,9,.9) 38%,#0e0b09);color:#f3e9d2;pointer-events:none;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+#speaker.on{opacity:1;transform:none}
+#speaker canvas{position:static;flex:none;height:auto;width:clamp(74px,9vw,124px);aspect-ratio:5/6;border-radius:50%;border:3px solid #a8813f;outline:2px solid #2a1a0e;box-shadow:0 0 0 7px #5b3a22,0 0 0 9px #1c120b;margin:9px;background:#26343a}
+#speaker div{max-width:min(24em,64vw);font-size:clamp(20px,2.3vw,31px)}
+#speaker b{display:block;font:400 .74em/1.2 Fell,Georgia,serif;color:#d9b36a;letter-spacing:.02em}
+#speaker p{margin:3px 0 0;font:1em/1.2 FellItalic,Georgia,serif;text-wrap:balance}
+#speaker i{font-style:inherit;opacity:0;animation:word .3s forwards}
+@keyframes word{to{opacity:1}}
+@media (max-height:480px){#speaker{padding-top:34px;padding-bottom:8px}#speaker canvas{width:62px}}
+@media (prefers-reduced-motion:reduce){#speaker{transform:none}#speaker i{animation:none;opacity:1}}
 #tale{transition:opacity .4s}#tale.off{opacity:0}
 .names{display:flex;gap:10px}
 .field{display:block;flex:1;min-width:0;font-size:15px;color:var(--soft)}
@@ -216,6 +227,8 @@ form input::placeholder{text-transform:none;color:#86775f}
 <div class="tag" id="tagghost" hidden><b></b><span></span></div>
 <div class="line1" id="linealive" role="status"></div>
 <div class="line1" id="lineghost" role="status"></div>
+
+<div id="speaker" role="status"><canvas width="250" height="300" aria-hidden="true"></canvas><div><b></b><p></p></div></div>
 
 <div id="pads" hidden>
   <div><button type="button" data-k="left" aria-label="Left">&#9664;&#xFE0E;</button><button type="button" data-k="right" aria-label="Right">&#9654;&#xFE0E;</button></div>
@@ -505,7 +518,6 @@ function judgeKitchen(now) {
     else if (now - wind.alive > STEADY) { S.n++; S.c = 0; }
   } else if (S.n === 3 && act.alive === BELL.id) S.n = 4;
 }
-const COOK = [[3, 6.4, 'At last! Supper is served, and about time too.'], [6.9, 10, 'Tell the young sailor his sandwiches are packed,'], [10.3, 13, "if he's still leaving at twelve."]];
 const THREAD = 13.6;                       // when the warm thread sets off for the ghost's scarf
 
 /* ---------- the opening ----------
@@ -601,6 +613,31 @@ const FINALE = { 2: [
   [SNAP + .4, SNAP + 3.4, "But the house doesn't care for midnight. Not one bit."],
   [WISPS + 2, WISPS + 5.2, 'Five pale lights slip away into the dark.']
 ] };
+/* The people in the portraits. When one of them speaks, their face and name come up with the words,
+   so nobody mistakes them for the storyteller. Any chapter can use this: add who, when and what. */
+const FACES = {                            // which room's painting, and where their face is in it: middle, and how far it reaches
+  Grandmother: ['bedroom', 630, 72, 28], 'The Cook': ['kitchen', 261, 74, 32], 'The Sailor': ['study', 302, 66, 29]
+};
+const SAYS = { 1: [                        // from when, until when, who, what they say
+  [5.5, 9.9, 'Grandmother', 'Oh dear. Which of you did that?']
+], 2: [
+  [3, 7, 'The Cook', 'At last! Supper is served, and about time too.'],
+  [7.7, 13, 'The Cook', "Tell the young sailor his sandwiches are packed, if he's still leaving at twelve."]
+] };
+function showSpeaker() {
+  const el = $('speaker'), say = playing() && !opening() && ended() && !chapterOver() ? SAYS[S.k].find(([a, b]) => struck > a && struck < b) : null;
+  if (el.classList.contains('on') !== !!say) el.classList.toggle('on', !!say);
+  if (!say) { el.said = null; return; }                                                       // the words stay put while it fades out
+  if (el.said === say) return;
+  el.said = say;
+  const [, , who, words] = say, [room, x, y, r] = FACES[who], art = pic(room + '-spirit'), face = el.querySelector('canvas'), q = face.getContext('2d');
+  face.hidden = !art;
+  if (art) { const k = art.naturalWidth / 800; q.filter = 'sepia(.55)'; q.drawImage(art, (x - r) * k, (y - r * 1.2) * k, r * 2 * k, r * 2.4 * k, 0, 0, 250, 300); }
+  el.querySelector('b').textContent = who;
+  el.querySelector('p').replaceChildren(...`\u201c${words}\u201d`.split(' ').flatMap((w, i) => {      // word by word, as if spoken
+    const e = document.createElement('i'); e.textContent = w; e.style.animationDelay = .25 + i * .13 + 's'; return i ? [' ', e] : [e];
+  }));
+}
 /* Lines come in one by one and fade out. On one keyboard the two halves take turns, so there's only ever one to read.
    When a hint is finished it goes quiet for a while, then comes round again in case somebody missed it. */
 const QUIET = 16;                          // seconds
@@ -1140,6 +1177,7 @@ function size() {
   const d = Math.min(devicePixelRatio || 1, 2);
   vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
   lowGap = $('pads').hidden ? 0 : 84;
+  $('speaker').style.bottom = lowGap + 'px';
   halves().forEach(([r, x, y, w, h]) => {
     Object.assign($('tag' + r).style, { left: x + 8 + 'px', top: y + 8 + 'px', maxWidth: w - 16 + 'px' });
     Object.assign($('line' + r).style, { left: x + 'px', top: y + h - strip(w) + 'px', width: w + 'px', height: strip(w) + 'px' });
@@ -1212,7 +1250,6 @@ function finale(spirit, x, y, w, h) {
     g.fillStyle = '#8d9296'; g.strokeStyle = '#2b3135'; g.lineWidth = 1;
     for (const ex of [624.3, 636]) { g.beginPath(); g.ellipse(ex, 131.4, 3.6, 2.5, 0, 0, 7); g.fill(); path([[ex - 3.2, 132.6], [ex + 3.2, 132.6]]); }
   }
-  if (t > SPEAK && t < SNAP - .6) note('Oh dear. Which of you did that?', 630, 222);
   const dim = t > SNAP ? .5 * Math.max(0, 1 - (t - SNAP) / 2.4) : 0;                                                     // the lamps sink, then come back
   if (dim) rect([x - 10, y - 10, w + 20, h + 20], `rgba(10,8,8,${dim})`);
   LIGHTS.forEach(([tx, ty, bend], i) => {
@@ -1341,8 +1378,7 @@ function supper(spirit, x, y) {            // over everything: a boil-over, then
   }
   if (stove.clatter > .6) note('Ssssss!', 1786, 556);
   if (!ended()) return;
-  const say = COOK.find(([a, b]) => struck > a && struck < b), q = clamp((struck - THREAD) / 2.2, 0, 1);
-  if (say) note(say[2], 1860, 552);
+  const q = clamp((struck - THREAD) / 2.2, 0, 1);
   if (q > 0 && q < 1) {
     const to = P.ghost, at = k => { const e = k * k * (3 - 2 * k); return [1860 + (to.x - 1860) * e, 480 + (to.y - 30 - 480) * e - Math.sin(e * Math.PI) * 30 + Math.sin(k * 16) * 6]; }, line = [];
     for (let n = 0; n < 16; n++) line.push(at(Math.max(0, q - n * .012)));
@@ -1746,7 +1782,7 @@ let last = performance.now(), spare = 0;
 const TICK = 1 / 120;
 function frame(t) {
   const dt = Math.min(.1, (t - last) / 1000); last = t;
-  if (!playing()) { tags(); speak(dt); showOpening(); listen(dt); return requestAnimationFrame(frame); }
+  if (!playing()) { tags(); speak(dt); showSpeaker(); showOpening(); listen(dt); return requestAnimationFrame(frame); }
   if (opening()) {                         // nobody walks until the book is signed
     const on = k => k.use || tapped ? TURN : 0;
     if (mode === 'local') { act.alive = on(held.wasd); act.ghost = on(held.arrows); } else act[net.role] = on(anyKeys());
@@ -1763,7 +1799,7 @@ function frame(t) {
   }
   if (mode === 'online') { slide(net, Date.now(), dt); tell(net, Date.now(), false); }
   if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
-  animate(dt); walked(dt); tags(); speak(dt); showOpening(); listen(dt);
+  animate(dt); walked(dt); tags(); speak(dt); showSpeaker(); showOpening(); listen(dt);
   g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
   for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
   requestAnimationFrame(frame);
