@@ -1,0 +1,54 @@
+WHERE THE SOUNDS CAME FROM
+
+The small, game-ready copies are in the "game" folder. They were cut, made
+louder or quieter, and saved as mp3 from the originals listed here.
+Page links and licences checked on 27 December 2026.
+
+
+MUST BE CREDITED (Creative Commons Attribution 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Show these three credits in the game, and keep this file with the sounds.
+
+jump_stick.wav  ->  jump_land_1, jump_land_2
+  "jump_land_kick_stomp_wood_debris_impact_footstep_sole_m10.wav" by johanwestling
+  https://freesound.org/people/johanwestling/sounds/460179/
+  Changed: cut, volume changed, saved as mp3
+
+clock_ticking.wav  ->  clock_ticking_loop
+  "pendulum slow ticking.wav" by klankbeeld (freesound.org)
+  https://freesound.org/people/klankbeeld/sounds/253202/
+  Changed: cut to repeat, volume changed, saved as mp3
+
+wood_snap.mp3  ->  wood_snap
+  "Snapping pieces of wood" by Jagadamba
+  https://freesound.org/people/Jagadamba/sounds/258053/
+  Changed: volume changed, saved as mp3
+
+
+NO CREDIT NEEDED (Creative Commons 0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+footsteps.wav     ->  step_1, step_2, step_3
+  Nox_Sound        https://freesound.org/people/Nox_Sound/sounds/533044/
+ladder.wav        ->  ladder_1, ladder_2, ladder_3
+  MalMan35         https://freesound.org/people/MalMan35/sounds/344196/
+ghost_whoosh.mp3  ->  ghost_whoosh
+  Mikes-MultiMedia https://freesound.org/people/Mikes-MultiMedia/sounds/349698/
+chalk_write.wav   ->  chalk
+  stephanyoliveira https://freesound.org/people/stephanyoliveira/sounds/483299/
+bolt.wav          ->  bolt
+  RossBell         https://freesound.org/people/RossBell/sounds/389434/
+door.wav          ->  door
+  fuzzpapi         https://freesound.org/people/fuzzpapi/sounds/147339/
+crank.wav         ->  crank_loop
+  AslakHostaker    https://freesound.org/people/AslakHostaker/sounds/395042/
+clock_strike.wav  ->  clock_strike_once, clock_strike_12
+  ollyoldhoff      https://freesound.org/people/ollyoldhoff/sounds/69976/
+wind.wav          ->  wind_loop
+  swiftoid         https://freesound.org/people/swiftoid/sounds/117611/
+quiet_room.wav    ->  quiet_room_loop
+  franciscopcoutinho https://freesound.org/people/franciscopcoutinho/sounds/466123/
+
+
+NOT USED IN THE GAME
+main_menu.mp3 (its licence is unknown, so keep it out of the public repo)
