@@ -22,18 +22,33 @@ button:disabled{opacity:.5;cursor:default}
 kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;padding:3px 6px;margin-right:2px;background:#f6efdf}
 .ctl{display:flex;gap:4px 16px;flex-wrap:wrap;flex:1;min-width:0}
 .ctl span{white-space:nowrap}
-.tag{position:fixed;background:var(--card);padding:6px 11px 7px;border-radius:3px;font-size:14px;line-height:1.35;pointer-events:none}
-.tag b{display:block;font-size:15px;overflow-wrap:anywhere}
+.tag{position:fixed;background:var(--card);padding:4px 10px 5px;border-radius:3px;font-size:14px;line-height:1.3;pointer-events:none}
+.tag b{margin-right:7px;overflow-wrap:anywhere}
+.tag span{color:var(--soft)}
+/* the storyteller: one line at a time, in the strip under each room */
+.line1{position:fixed;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center;font:clamp(18px,1.75vw,25px)/1.12 FellItalic,Georgia,serif;color:#f0e6cf;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .45s}
+.line1.on{opacity:1}
+/* someone in a portrait speaks: their face, their name, their words */
+#speaker{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,30px);padding:58px 18px 16px;background:linear-gradient(transparent,rgba(14,11,9,.9) 38%,#0e0b09);color:#f3e9d2;pointer-events:none;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+#speaker.on{opacity:1;transform:none}
+#speaker canvas{position:static;flex:none;height:auto;width:clamp(74px,9vw,124px);aspect-ratio:5/6;border-radius:50%;border:3px solid #a8813f;outline:2px solid #2a1a0e;box-shadow:0 0 0 7px #5b3a22,0 0 0 9px #1c120b;margin:9px;background:#26343a}
+#speaker div{max-width:min(24em,64vw);font-size:clamp(20px,2.3vw,31px)}
+#speaker b{display:block;font:400 .74em/1.2 Fell,Georgia,serif;color:#d9b36a;letter-spacing:.02em}
+#speaker p{margin:3px 0 0;font:1em/1.2 FellItalic,Georgia,serif;text-wrap:balance}
+#speaker i{font-style:inherit;opacity:0;animation:word .3s forwards}
+@keyframes word{to{opacity:1}}
+@media (max-height:480px){#speaker{padding-top:34px;padding-bottom:8px}#speaker canvas{width:62px}}
+@media (prefers-reduced-motion:reduce){#speaker{transform:none}#speaker i{animation:none;opacity:1}}
 .names{display:flex;gap:10px}
 .field{display:block;flex:1;min-width:0;font-size:15px;color:var(--soft)}
 .field input{display:block;width:100%;margin-top:3px;font-size:17px;color:var(--ink);border:1px solid var(--ink);background:#f6efdf;border-radius:3px;padding:8px 11px;user-select:text;-webkit-user-select:text}
 #win{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(21,18,15,.55)}
 /* landing page */
-#menu{position:fixed;inset:0;overflow:auto;background:#1b1f1f;color:#efe6d0}
+#menu{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;background:#1b1f1f;color:#efe6d0}
 #bg,#bg svg{position:absolute;inset:0;width:100%;height:100%}
 #bg{position:fixed;background:no-repeat 72% 50%/cover}
 #menu::before{content:"";position:fixed;inset:0;z-index:1;background:linear-gradient(90deg,rgba(18,17,15,.86),rgba(18,17,15,.55) 38%,transparent 66%)}
-.front{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,5vh,46px);padding:32px clamp(22px,6.5vw,110px);max-width:820px}
+.front{position:relative;z-index:2;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,5vh,46px);padding:32px clamp(22px,6.5vw,110px);max-width:820px}
 .front h1{font:400 clamp(46px,8.2vw,112px)/.88 Fell,Georgia,serif;letter-spacing:.01em;margin:0;text-wrap:balance}
 .front h1 span{display:block;font:400 .33em/1.3 FellItalic,Georgia,serif;letter-spacing:0;color:#d9b36a}
 .items{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
@@ -51,9 +66,69 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .panel button.main,.foot button.main{background:var(--rust);border-color:var(--rust);color:#fff6e6}
 .panel button.main:hover,.foot button.main:hover{background:#a64a2c}
 .row{display:flex;gap:10px;margin-top:14px}
-.credits{margin:0;font-size:14px;color:#a99f8a}.credits a{color:#cfc5ae}
-.credits .quiet{border-color:#8d8370;color:#efe6d0;padding:5px 11px;margin-right:10px}.credits .quiet:hover{background:rgba(239,230,208,.14)}
+.end{position:relative;z-index:2;display:flex;align-items:center;gap:8px 18px;padding:12px clamp(22px,6.5vw,110px) calc(16px + env(safe-area-inset-bottom))}
+.end .quiet{flex:none;font-size:18px;padding:8px 16px;border-color:#8d8370;color:#efe6d0;background:rgba(23,21,18,.55)}.end .quiet:hover{background:rgba(239,230,208,.14)}
+.credits{margin:0;font-size:12px;line-height:1.4;color:#b3a994}.credits a{color:#cfc5ae}
+.foot .credits{order:9;flex:1 1 100%;text-align:center}
+@media (max-height:480px){.foot .credits{display:none}}
 #menu #err{color:#ffc9a8;margin:0;max-width:46ch}
+/* Each chapter opens with a conversation: framed faces and speech bubbles, over the room it happens in. Chapter 1 stops at the guest book to sign it */
+#opening{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:60px 18px 18px;background:#15120f;color:#efe6d0;text-align:center;opacity:0;visibility:hidden;overflow:hidden;transition:opacity .9s,visibility .9s;touch-action:none;cursor:pointer}
+#opening.on{opacity:1;visibility:visible;transition:none}
+#opening .view{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity 1s}
+#opening .far{background-image:url(art/menu.webp);background-position:72% 50%}
+#opening .near{background-image:linear-gradient(rgba(21,18,15,.55),rgba(21,18,15,.78)),url(art/hall.webp);background-position:0 0,58% 50%}
+#opening[data-ch="2"] .near{background-image:linear-gradient(rgba(21,18,15,.5),rgba(21,18,15,.78)),url(art/kitchen.webp);background-position:0 0,20% 50%}
+#opening[data-ch="3"] .near{background-image:linear-gradient(rgba(21,18,15,.5),rgba(21,18,15,.78)),url(art/study.webp);background-position:0 0,16% 50%}
+#opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"]) .near{opacity:1}
+#opening .rain{position:absolute;inset:-160px 0 0;opacity:0;background:repeating-linear-gradient(98deg,transparent 0 37px,rgba(222,232,222,.13) 37px 38px,transparent 38px 61px,rgba(222,232,222,.08) 61px 62px);-webkit-mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px);mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px)}
+#opening[data-page="0"] .rain{opacity:1}
+#book{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(780px,100%);background:var(--card);color:#5a4a3a;border-radius:4px;box-shadow:0 0 0 7px #4a2c1f,0 18px 40px rgba(0,0,0,.5);font:italic clamp(15px,2.1vw,21px)/1.25 FellItalic,Georgia,serif;text-align:left}
+#opening:not([data-page="2"]):not([data-page="3"]) #book{display:none}
+@keyframes appear{from{opacity:0}}#book{animation:appear .9s}
+#book>div{padding:clamp(12px,2.6vw,26px) clamp(11px,2.6vw,28px);min-width:0}
+#book>div:first-child{background:linear-gradient(90deg,transparent 82%,rgba(90,64,40,.28))}
+#book>div:last-child{background:linear-gradient(270deg,transparent 82%,rgba(90,64,40,.28))}
+#book p{margin:0;padding:0 0 8px;border-bottom:1px solid var(--line)}
+#book p+p{padding-top:clamp(8px,1.7vh,14px)}
+#book small{display:block;text-align:right;font-size:.88em;color:#857259}
+#book .line{height:2.5em;display:flex;align-items:flex-end;padding:0 0 3px;font-size:clamp(21px,3.3vw,34px);line-height:1.05;white-space:nowrap}
+#ink{color:#1d1712;transition:color 1.4s,text-shadow 1.4s}
+#opening[data-page="3"] #ink{color:#b07a1e;text-shadow:0 0 14px rgba(217,179,106,.9)}
+/* the conversation: older lines slide up and fade under the title */
+#talk{position:relative;flex:1 1 0;min-height:0;width:min(860px,100%);overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
+#talk>div{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:clamp(10px,2.4vh,22px);padding:10px 8px 14px}
+#opening[data-page="2"] #talk,#opening[data-page="3"] #talk{flex:0 0 clamp(104px,24vh,170px);-webkit-mask:none;mask:none}
+#opening[data-page="2"] #talk .past,#opening[data-page="3"] #talk .past{visibility:hidden}
+.say{display:flex;align-items:center;gap:clamp(20px,2.6vw,30px);max-width:88%;text-align:left;transition:opacity .5s;transform-origin:0 100%;animation:pop .38s cubic-bezier(.2,1.3,.4,1)}
+.say.right{align-self:flex-end;flex-direction:row-reverse;transform-origin:100% 100%}
+.say.past,.aside.past,.slip.past{opacity:.5}
+.say canvas{position:static;flex:none;height:auto;width:clamp(58px,8vw,96px);aspect-ratio:5/6;border-radius:50%;border:3px solid #a8813f;box-shadow:0 0 0 5px #5b3a22,0 0 0 7px #1c120b,0 8px 18px rgba(0,0,0,.5);margin:7px}
+.say.guest canvas{width:clamp(66px,9.4vw,116px);border-width:4px;border-color:#c79a4c}
+.bubble{position:relative;padding:10px 18px 13px;border-radius:15px;background:#efe5cd;color:#2b2420;box-shadow:0 8px 20px rgba(0,0,0,.4);min-width:0}
+.bubble::before{content:"";position:absolute;top:50%;left:-15px;width:17px;height:24px;margin-top:-10px;background:inherit;clip-path:polygon(100% 0,0 62%,100% 100%)}
+.right .bubble::before{left:auto;right:-15px;transform:scaleX(-1)}
+.guest .bubble{background:#dfe5df}
+.bubble b{display:block;font:400 clamp(14px,1.5vw,18px)/1.2 Fell,Georgia,serif;color:#8f3f24}
+.guest .bubble b{color:#3f5a63}
+.bubble p{margin:2px 0 0;font:clamp(18px,2.2vw,26px)/1.2 FellItalic,Georgia,serif;text-wrap:pretty}
+.aside{margin:0;align-self:center;max-width:26em;font:clamp(17px,2.1vw,24px)/1.25 FellItalic,Georgia,serif;color:#e8dcc0;text-shadow:0 1px 8px #000;text-wrap:balance;transition:opacity .5s;animation:appear .7s}
+.slip{align-self:center;min-width:min(330px,70vw);padding:10px 30px 8px;background:#e9dfc8;box-shadow:0 8px 20px rgba(0,0,0,.45);transform:rotate(-1.2deg);clip-path:polygon(0 5%,4% 0,97% 2%,100% 9%,99% 95%,95% 100%,3% 98%,1% 92%);transition:opacity .5s;animation:appear .7s}
+.slip span{display:block;border-bottom:1px solid #b9a988;font:clamp(26px,3.6vw,40px)/1.15 FellItalic,Georgia,serif;color:#1d1712;transition:opacity 2.2s 1s}
+.bubble i{font-style:inherit;opacity:0;animation:word .25s forwards}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(14px)}}
+@media (max-height:480px){.say canvas,.say.guest canvas{width:52px}#opening{padding-bottom:6px;gap:6px}#opening[data-page] #talk{flex-basis:84px}#book{width:min(560px,100%);font-size:14px}#book>div{padding:8px 14px}#book>div:first-child p:last-child,#book>div:last-child p:nth-child(2){display:none}#book .line{font-size:23px}.bubble{padding:7px 14px 9px}}
+@media (prefers-reduced-motion:reduce){.say,.aside,.slip{animation:none}.bubble i{animation:none;opacity:1}}
+#turn{position:relative;margin:0;font-size:16px;color:#d9b36a;min-height:1.5em}
+#chapter{position:relative;margin:0;font:400 clamp(17px,2vw,22px)/1.2 Fell,Georgia,serif;color:#d9b36a}
+#opening[data-ch="1"] #chapter{display:none}
+/* which chapter to play */
+.chapters{display:flex;flex-wrap:wrap;gap:8px}
+.chapters button{padding:6px 13px;font-size:15px;border-color:#8d8370;color:#efe6d0;background:rgba(23,21,18,.55)}
+.chapters button:hover{background:rgba(23,21,18,.8)}
+.chapters button[aria-pressed=true]{background:#d9b36a;border-color:#d9b36a;color:#2b2420}
+#localBox .chapters{margin:14px 0 16px}
+.room .chapters{justify-content:center;margin-top:16px}
 /* room lobby: a side each, and a gap in the middle until you choose */
 #lobby{--mid:clamp(150px,24vw,330px);--left:calc((100% - var(--mid))/4);position:fixed;inset:0;display:grid;grid-template-columns:1fr var(--mid) 1fr;grid-template-rows:auto 1fr auto;background:#171512;color:#efe6d0;overflow:hidden}
 .side{grid-row:1/3;border:0;border-radius:0;padding:0 14px 20px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#efe6d0;text-align:center;min-width:0;transition:filter .25s;filter:brightness(.62) saturate(.8)}
@@ -70,7 +145,7 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .side em{font:15px/1.4 Georgia,serif;max-width:30ch}
 /* boy or girl, for whoever plays the human */
 .looks{display:flex;gap:10px}
-.looks[hidden]{display:none}
+.looks[hidden],.chapters[hidden]{display:none}
 .looks button{display:flex;align-items:center;gap:9px;padding:4px 15px 4px 5px;font-size:16px;border-color:#8d8370;color:#efe6d0;background:rgba(23,21,18,.55)}
 .looks button:hover{background:rgba(23,21,18,.8)}
 .looks i{width:38px;height:38px;border-radius:2px;background:#6b4a3e 50% 3%/88% no-repeat}
@@ -83,8 +158,8 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #roomCode{font:400 clamp(28px,4.4vw,54px)/1.1 Georgia,serif;letter-spacing:.07em;margin:2px 0 10px;user-select:text;-webkit-user-select:text}
 .room button{padding:6px 13px;font-size:15px}
 #toks{grid-column:1/4;grid-row:1/3;position:relative;pointer-events:none}
-.tok{position:absolute;top:27%;left:50%;width:min(270px,calc(var(--mid) - 8px));transform:translateX(-50%);transition:left .22s ease-out,top .22s ease-out;background:var(--card);color:var(--ink);border-radius:3px;padding:11px 40px;text-align:center;pointer-events:auto}
-.tok+.tok{top:calc(27% + 92px)}
+.tok{position:absolute;top:max(27%,228px);left:50%;width:min(270px,calc(var(--mid) - 8px));transform:translateX(-50%);transition:left .22s ease-out,top .22s ease-out;background:var(--card);color:var(--ink);border-radius:3px;padding:11px 40px;text-align:center;pointer-events:auto}
+.tok+.tok{top:calc(max(27%,228px) + 92px)}
 .tok.alive{left:var(--left);top:22px}.tok.ghost{left:calc(100% - var(--left));top:22px}      /* on a side, up out of the way of the faces */
 .tok+.tok.alive,.tok+.tok.ghost{top:104px}
 .tok b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
@@ -106,7 +181,8 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
   .tok{width:31.5vw;padding:9px 20px}.tok button{width:20px;font-size:13px}.tok b{font-size:15px}.tok span{font-size:12px}
   .foot{padding:10px;gap:10px}#say{order:-2;flex:1 1 100%}.foot .field{order:-1;flex:1 1 100%}.foot button{min-width:0;flex:1;padding:10px 6px;white-space:nowrap}
 }
-@media (prefers-reduced-motion:no-preference){.lamp{animation:lamp 5s infinite}.drift{animation:drift 9s ease-in-out infinite alternate}.breathe{animation:breathe 3s ease-in-out infinite}}
+@media (prefers-reduced-motion:no-preference){#opening[data-page="0"] .rain{animation:rain .55s linear infinite}.lamp{animation:lamp 5s infinite}.drift{animation:drift 9s ease-in-out infinite alternate}.breathe{animation:breathe 3s ease-in-out infinite}}
+@keyframes rain{to{transform:translate(-22px,160px)}}
 @keyframes lamp{0%,100%,46%,54%{opacity:1}50%{opacity:.72}78%{opacity:.88}}
 @keyframes drift{from{transform:translate(-5px,5px)}to{transform:translate(6px,-7px)}}
 #win .card{text-align:center}
@@ -137,6 +213,25 @@ form input::placeholder{text-transform:none;color:#86775f}
 <body>
 <canvas id="c"></canvas>
 
+<div id="opening" data-page="0">
+  <div class="view far"></div><div class="view near"></div><div class="rain"></div>
+  <p id="chapter"></p>
+  <div id="book">
+    <div>
+      <p>Welcome. Stay as long as you like.<small>Grandmother</small></p>
+      <p>Supper at midnight, SHARP!<small>Cook</small></p>
+      <p>Kindly do not run on the landing.<small>The gentleman upstairs</small></p>
+    </div>
+    <div>
+      <p>I can't stay long. My coach is at midnight.<small>The sailor</small></p>
+      <p>Just one more dance!<small>The bride and groom</small></p>
+      <p class="line"><span id="ink"></span></p>
+    </div>
+  </div>
+  <div id="talk" role="log"><div></div></div>
+  <p id="turn"></p>
+</div>
+
 <div id="bar" hidden>
   <span id="status" role="status"></span>
   <span id="code"></span>
@@ -149,6 +244,10 @@ form input::placeholder{text-transform:none;color:#86775f}
 
 <div class="tag" id="tagalive" hidden><b></b><span></span></div>
 <div class="tag" id="tagghost" hidden><b></b><span></span></div>
+<div class="line1" id="linealive" role="status"></div>
+<div class="line1" id="lineghost" role="status"></div>
+
+<div id="speaker" role="status"><canvas width="250" height="300" aria-hidden="true"></canvas><div><b></b><p></p></div></div>
 
 <div id="pads" hidden>
   <div><button type="button" data-k="left" aria-label="Left">&#9664;&#xFE0E;</button><button type="button" data-k="right" aria-label="Right">&#9654;&#xFE0E;</button></div>
@@ -206,6 +305,7 @@ form input::placeholder{text-transform:none;color:#86775f}
         <label class="field">Human player<input id="name1" maxlength="16" autocomplete="off" placeholder="Player 1"></label>
         <label class="field">Ghost player<input id="name2" maxlength="16" autocomplete="off" placeholder="Player 2"></label>
       </div>
+      <div class="chapters" role="group" aria-label="Chapter"></div>
       <div class="looks" role="group" aria-label="Human player's character" hidden>
       <button type="button" data-look="boy"><i style="background-image:url(art/alive.webp)"></i>Boy</button>
       <button type="button" data-look="girl"><i style="background-image:url(art/girl.webp)"></i>Girl</button>
@@ -213,8 +313,8 @@ form input::placeholder{text-transform:none;color:#86775f}
       <div class="row"><button type="button" id="local" class="main">Start game</button><button type="button" class="back">Back</button></div>
     </div>
     <p id="err" role="alert" hidden></p>
-    <p class="credits"><button class="quiet" type="button"></button> Some sounds by <a href="https://freesound.org/people/johanwestling/sounds/460179/" target="_blank" rel="noopener">johanwestling</a>, <a href="https://freesound.org/people/klankbeeld/sounds/253202/" target="_blank" rel="noopener">klankbeeld</a> and <a href="https://freesound.org/people/Jagadamba/sounds/258053/" target="_blank" rel="noopener">Jagadamba</a> on Freesound, trimmed (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
   </div>
+  <div class="end"><button class="quiet" type="button"></button><p class="credits">Some sounds by <a href="https://freesound.org/people/johanwestling/sounds/460179/" target="_blank" rel="noopener">johanwestling</a>, <a href="https://freesound.org/people/klankbeeld/sounds/253202/" target="_blank" rel="noopener">klankbeeld</a> and <a href="https://freesound.org/people/Jagadamba/sounds/258053/" target="_blank" rel="noopener">Jagadamba</a> on Freesound, trimmed (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p></div>
 </div>
 
 <div id="lobby" hidden>
@@ -236,6 +336,7 @@ form input::placeholder{text-transform:none;color:#86775f}
     <p>Room code</p>
     <div id="roomCode"></div>
     <button id="copyRoom" type="button">Copy code</button>
+    <div class="chapters" id="roomChapters" role="group" aria-label="Chapter"></div>
   </div>
   <div id="toks">
     <div class="tok" id="tokMe"><button type="button" aria-label="Move left">&#9664;&#xFE0E;</button><b></b><span></span><button type="button" aria-label="Move right">&#9654;&#xFE0E;</button></div>
@@ -248,14 +349,16 @@ form input::placeholder{text-transform:none;color:#86775f}
     <span id="say" role="status"></span>
     <button id="ready" type="button">Ready</button>
     <button id="start" class="main" type="button" disabled>Start game</button>
+    <p class="credits"></p>
   </div>
 </div>
 
 <div id="win" hidden>
   <div class="card">
-    <h1>The clock strikes twelve</h1>
+    <h1 id="winTitle"></h1>
     <p id="winText"></p>
-    <button id="again" class="main" type="button">Play again</button>
+    <button id="next" class="main" type="button">Go on to Chapter 2</button>
+    <button id="again" type="button"></button>
     <button id="swap" type="button">Back to the room</button>
     <button id="winLeave" type="button">Leave</button>
   </div>
@@ -290,6 +393,7 @@ const solids = [                           // x, y, width, height
   [785, 60, 30, 145], [1585, 60, 30, 145], // walls above the upstairs doorways
   [1585, 400, 30, 145]                     // wall above the downstairs doorway
 ];
+const SHUT = { 1: [], 2: [[1585, 545, 30, 155], [2070, UP, 60, 40]], 3: [[1585, 205, 30, 155], [2070, UP, 60, 40]] };   // from Chapter 2 on, the room's door and the hatch are closed
 const crack = [785, 400, 30, 190];         // above the bolted door: solid for the alive player, open for the ghost
 const door = [785, 590, 30, 110];
 const BOARD = 70, BOARDS = 9, boardAt = i => [885 + i * BOARD, UP, BOARD, 40];
@@ -310,6 +414,12 @@ const rooms = [
         b which boards are rotten (one bit each)
      d door done       f floor done       s clock strikes, 0 to 3
      c clock: 0 waiting, 1 winding, 2 grabbed too far apart, 3 struck, so let go
+     i line of the opening. Once it reaches the last one it becomes DONE, and the game is on
+     k chapter. Chapter 2 uses its own facts:
+        b which three pans rattle, in order (each digit is a pan, counting from 1)
+        n pans matched, 0 to 3. 4 means the supper bell has rung
+        c 1 while the heat matches the pan
+     Chapter 3 only needs n: 1 once the letter is found
    Each player owns one mask of their own: the alive player's broken boards, the ghost's chalk marks. */
 const BOLT = { id: 1, x: 850, y: 645, r: 58 }, CRANK = { id: 2, x: 520, y: 318, r: 50 }, HAND = { id: 2, x: 330, y: 170, r: 64 };
 const TOGETHER = 1000, WIND = 1400;        // how close the two grabs must be, and how long to hold (ms)
@@ -321,23 +431,46 @@ function rottenBoards() {                  // random every time, but never a gap
     if (!/111|000/.test(t) && (t.match(/1/g) || []).length >= 5) return m;
   }
 }
-const newRound = h => ({ g: Date.now(), h, b: rottenBoards(), d: 0, f: 0, s: 0, c: 0 });
+const DONE = 99;
+const newRound = (h, seen, k = 1) => ({ g: Date.now(), h, k, b: k === 1 ? rottenBoards() : k === 2 ? pickPans() : 0, d: k > 1 ? 1 : 0, f: 0, s: 0, n: 0, c: 0, i: seen ? DONE : 0 });   // the opening only plays the first time
+const ended = () => S.k === 3 ? S.n === 1 : S.k === 2 ? S.n === 4 : S.s === 3;
 function resetRound(state) {
   S = state;
   mask = { alive: 0, ghost: 0 };           // broken boards, chalk marks
   act = { alive: 0, ghost: 0 };            // what each player is holding: 0 nothing, or a target's id
   wind = { alive: 0, ghost: 0, used: false };
   P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
-  falling = []; seenBroken = 0;
+  falling = []; seenBroken = 0; struck = 0;
+  heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0] };
+  study = { at: -1, hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
+  pen = { n: S.k > 1 ? 1 : 0, ready: false }; page = { i: -1 };
+  stuck = { alive: [0, 0, 0, 0], ghost: [0, 0, 0, 0] };
+  voice = { alive: newVoice(), ghost: newVoice() };
 }
 const doorOpen = () => S.d || act.ghost === BOLT.id;
 const target = role => {
-  const p = P[role], y = p.y - SIZE[role].h / 2, near = t => Math.hypot(p.x - t.x, y - t.y) < t.r;
+  const p = P[role], y = p.y - SIZE[role].h / 2, far = t => Math.hypot(p.x - t.x, y - t.y), near = t => far(t) < t.r;
+  if (S.k === 2) {
+    if (role === 'alive') return S.n < 3 ? (near(STOVE) ? STOVE : null) : S.n === 3 && near(BELL) ? BELL : null;
+    if (S.n > 2) return null;
+    const reach = t => far({ x: t.x, y: t.y + 20 });                                          // the ghost holds a pan from just below
+    if (p.holding && reach(PANS[p.holding - 10]) < 56) return PANS[p.holding - 10];           // keep hold of the one you have
+    const loud = rattling(), pan = loud && reach(loud) < loud.r ? loud : PANS.reduce((a, b) => reach(b) < reach(a) ? b : a);   // they hang close together, so the rattling one comes first
+    return reach(pan) < pan.r ? pan : null;
+  }
+  if (S.k === 3) {
+    if (S.n) return null;
+    if (role === 'alive') return p.y < 160 && near(LETTER) ? LETTER : null;
+    if (study.hush) return null;
+    const reach = i => far({ x: study.books[i].x, y: study.books[i].y + 34 }), mine = p.holding - BOOKS[0].id;   // a book is held from just below
+    if (p.holding && awake(mine) && reach(mine) < 60) return BOOKS[mine];
+    return [study.at + 1, study.at].map(i => BOOKS[i] && reach(i) < 44 ? BOOKS[i] : null).find(Boolean) || null;           // the next book comes first
+  }
   if (role === 'ghost' && !S.d && near(BOLT)) return BOLT;
   if (S.f && S.s < 3) { const t = role === 'alive' ? CRANK : HAND; if (near(t)) return t; }
   return null;
 };
-const markable = p => !S.f && p.y <= UP + 1 && p.y > 200 ? boardUnder(p.x) : -1;
+const markable = p => S.k === 1 && !S.f && p.y <= UP + 1 && p.y > 200 ? boardUnder(p.x) : -1;
 function use(role, k) {                    // the Use key: hold a target, or (ghost) mark the board below
   const p = P[role], t = target(role), pressed = k.use && !p.wasUse;
   p.wasUse = k.use;
@@ -348,6 +481,9 @@ function use(role, k) {                    // the Use key: hold a target, or (gh
 }
 function judge(now) {                      // only the host, or one-keyboard mode, runs this
   const was = JSON.stringify(S), a = P.alive;
+  if (opening()) { turnPage(now); return JSON.stringify(S) !== was; }
+  if (S.k === 2) { judgeKitchen(now); return JSON.stringify(S) !== was; }
+  if (S.k === 3) { if (act.alive === LETTER.id) S.n = 1; return JSON.stringify(S) !== was; }
   if (!S.d && a.x > 832) S.d = 1;
   if (S.d && !S.f && a.y <= UP + 1 && a.x < 868) S.f = 1;
   if (S.f && S.s < 3) {
@@ -362,16 +498,321 @@ function judge(now) {                      // only the host, or one-keyboard mod
   }
   return JSON.stringify(S) !== was;
 }
-const GOALS = {
-  alive: ['The door is bolted from the far side. Walk through while your friend holds it.', 'Climb the kitchen ladder.', 'Some of these boards are rotten. Trust the chalk marks.', 'Hold the crank just as your friend grabs the clock hand. Three times.'],
-  ghost: ['Float through the crack above the door, then hold up the bolt.', 'Float up through the hatch at the top of the kitchen ladder.', 'Good boards glow when you are close. Mark them for your friend.', 'Hold the clock hand just as your friend turns the crank. Three times.']
+
+/* ---------- Chapter 2: the kitchen ----------
+   One pan rattles. While the ghost holds it, it shines and shows how hot the stove should be: one, two or three flames.
+   The human brings the steam up to that mark and keeps it there. Three pans, then the supper bell.
+   The human's own device works out the heat and sends it along with their position. */
+const PANS = [                             // where they hang in the painting, how big, and the heat each one wants
+  { id: 10, x: 2190, y: 547, r: 42, size: 13, want: 3 }, { id: 11, x: 2212, y: 538, r: 42, size: 9, want: 2 }, { id: 12, x: 2230, y: 540, r: 42, size: 8, want: 1 },
+  { id: 13, x: 2338, y: 545, r: 42, size: 10, want: 2 }, { id: 14, x: 2354, y: 536, r: 42, size: 7, want: 1 }
+];
+const STOVE = { id: 5, x: 1786, y: 652, r: 46 }, BELL = { id: 6, x: 2116, y: 436, r: 44 };
+const MARKS = [0, .3, .55, .8], SLACK = .1, STEADY = 1500;     // where each heat sits on the gauge, how close counts, and how long to keep it there (ms)
+let heat, stove;                           // lock: seconds until a boiled-over stove works again. push: how fast the heat is changing
+                                           // Only for show: show the steam as drawn, spin the crank's speed, grip how long the human's hands stay on it, lit each mark's glow
+function pickPans() {                      // one of each heat, in any order
+  const any = a => a[Math.floor(Math.random() * a.length)], three = [[1], [2, 4], [3, 5]].map(any);
+  for (let i = 2; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [three[i], three[j]] = [three[j], three[i]]; }
+  return +three.join('');
+}
+const rattling = () => S.k === 2 && S.n < 3 ? PANS[String(S.b)[S.n] - 1] : null;
+const markNow = () => MARKS.findIndex((m, i) => i && Math.abs(heat - m) <= SLACK);              // which mark the steam is at, or -1
+const shining = () => { const p = rattling(); return p && act.ghost === p.id ? p : null; };
+function tendStove(dt) {
+  const v = stove;
+  v.lock = Math.max(0, v.lock - dt);
+  const push = v.lock ? -1.2 : act.alive === STOVE.id && S.n < 3 ? .3 : -.24;
+  v.push += (push - v.push) * (1 - Math.exp(-dt / .13));                                      // the steam eases from rising to falling, never in one jolt
+  heat = clamp(heat + v.push * dt, 0, 1);
+  if (!heat) v.push = Math.max(0, v.push);
+  const pan = shining(), at = markNow();
+  v.wrong = pan && at > 0 && at !== pan.want ? v.wrong + dt : Math.max(0, v.wrong - dt);
+  if (heat >= 1 || v.wrong > 2.6) { v.lock = 1.6; v.wrong = 0; v.boils++; }
+}
+function easeStove(dt) {                   // the look of it. The crank turns with the steam, and the steam pushes it back when you let go
+  const v = stove, mine = mode === 'local' || (net && net.role === 'alive'), was = v.show;
+  v.show += (heat - v.show) * (1 - Math.exp(-dt * (mine ? 26 : 9)));                          // online, the friend's stove arrives in small steps, so glide between them
+  if (dt > 0) v.spin += (clamp((v.show - was) / dt * 17, -9, 9) - v.spin) * (1 - Math.exp(-dt * 14));
+  turned += v.spin * dt;
+  v.grip = act.alive === STOVE.id ? .8 : Math.max(0, v.grip - dt);
+  const at = markNow();
+  v.lit = v.lit.map((l, i) => toward(l, i === at ? 1 : 0, dt * 5));
+}
+function judgeKitchen(now) {
+  const pan = shining();
+  if (S.n < 3) {
+    const ok = pan && markNow() === pan.want;
+    if (!ok) { S.c = 0; wind.alive = 0; }
+    else if (!S.c) { S.c = 1; wind.alive = now; }
+    else if (now - wind.alive > STEADY) { S.n++; S.c = 0; }
+  } else if (S.n === 3 && act.alive === BELL.id) S.n = 4;
+}
+const THREADS = { 2: 13.6, 3: 17.2 }, FACE = { 2: [1860, 480], 3: [1902, 128] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
+const THREAD = () => THREADS[S.k];
+
+/* ---------- Chapter 3: the study ----------
+   The sailor's letter is on top of the tall shelf. Five small books make a winding path to it from the desk.
+   They wake one at a time: only the next one along can be held, so nobody skips ahead.
+   A book only bears the human while the ghost holds it. Let go, and it sinks slowly under them, then gives way.
+   Falling hard on the floorboards wakes the room: it says shhh, and the books float out of reach for a moment.
+   The human's own device moves the books and sends them along with their position. */
+const BOOKS = [{ id: 20, x: 2128, y: 236 }, { id: 21, x: 2038, y: 260 }, { id: 22, x: 1954, y: 232 }, { id: 23, x: 2022, y: 200 }, { id: 24, x: 1924, y: 180 }];
+const BOOK = 44, LETTER = { id: 30, x: 1690, y: 124, r: 44 };
+const SINK = 15, GIVES = 64, HARD = 680;   // how fast a book sinks, how far before it gives way, and how fast a fall has to be to make a racket
+const studyLedges = [{ x: 2214, y: 256, w: 132 }, { x: 1740, y: 176, w: 100 }, { x: 1631, y: 140, w: 114 }];      // the desk and the two shelves, where they are in the painting
+let study;                                 // at: the last book the human stood on, or -1. hush: seconds until the books come back down. Each book: hold how long it still bears after being let go, rest how long it won't
+const onBook = i => { const a = P.alive, b = study.books[i]; return Math.abs(a.x - b.x) < BOOK / 2 + 15 && Math.abs(a.y - b.y) < 12 && a.m !== 2; };
+const holds = i => act.ghost === BOOKS[i].id, awake = i => i === study.at || i === study.at + 1;
+function bookLedges() {
+  return study.books.map((b, i) => ({ x: b.x - BOOK / 2, y: b.y, w: BOOK, book: i, bears: !study.hush && !b.rest && (b.hold > 0 || P.alive.on === i) })).filter(l => l.bears);
+}
+const aloft = i => 84 + i % 3 * 14;        // where they wait out a racket
+function adrift(b, i, dt) { b.drift += dt * (.6 + i % 3 * .12); return [BOOKS[i].x + Math.sin(b.drift) * 14, BOOKS[i].y + Math.cos(b.drift * 1.3) * 5]; }
+function racket() { study.hush = 3.4; study.rackets++; }
+function tendBooks(dt) {
+  study.hush = Math.max(0, study.hush - dt);
+  study.books.forEach((b, i) => {
+    const home = BOOKS[i], on = P.alive.on === i;
+    b.hold = holds(i) ? .3 : Math.max(0, b.hold - dt); b.rest = Math.max(0, b.rest - dt);
+    if (study.hush) b.y = toward(b.y, aloft(i), 190 * dt);
+    else if (holds(i)) b.y = toward(b.y, home.y, 70 * dt);
+    else if (on) { b.y += SINK * dt; if (b.y > home.y + GIVES) { b.rest = 1; P.alive.on = -1; } }
+    else {
+      const [x, y] = adrift(b, i, dt); b.x = toward(b.x, x, 60 * dt); b.y = toward(b.y, y, 60 * dt);
+    }
+    if (on && P.alive.on === i) P.alive.y = b.y;                                                // whoever stands on it goes with it
+  });
+}
+function easeStudy(dt) {                   // the look of it, and on the ghost's device, the books gliding to where the human's device says they are
+  const v = study, mine = mode === 'local' || (net && net.role === 'alive');
+  if (v.rackets !== v.seen) { v.seen = v.rackets; v.shiver = 2.2; if (!mine) v.hush = 3.4; }
+  v.shiver = Math.max(0, v.shiver - dt);
+  if (!mine) { v.hush = Math.max(0, v.hush - dt); v.books.forEach((b, i) => { if (!awake(i)) { [b.tx, b.ty] = adrift(b, i, dt); if (v.hush) b.ty = aloft(i); } const e = 1 - Math.exp(-dt * 9); b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; }); }
+  v.books.forEach((b, i) => { b.show = toward(b.show, holds(i) || onBook(i) ? 1 : 0, dt * 5); });
+  const a = P.alive;
+  if (a.m !== 2) v.mood = a.x < 1850 && a.y < 200 ? 3 : a.y < 330 ? 1 : 0;                       // which hint fits: on the floor, up among the books, or at the shelves
+}
+
+/* ---------- the opening ----------
+   A conversation, one line at a time. Each moves on by itself, or either player can skip ahead, but only the ghost player can sign the book.
+   Each entry is: the scene (0 the hill, 1 the hall, 2 signing the book, 3 signed, 5 this chapter's room), who speaks, what they say, and their expression.
+   Who: 'human', 'ghost', a name from FACES, 'page' for the ghost's name in the guest book (then how strong the ink is), or nothing for the storyteller.
+   Expressions are poses on the character sheets. Human: 0 plain, 3 startled, 5 worried. Ghost: 0 surprised, 2 straining, 3 happy. */
+const TALES = { 1: [
+  [0, '', "It's raining the way it only rains in stories."],
+  [0, 'human', 'There! A house on the hill. Run!', 3],
+  [0, 'ghost', 'It looks empty. Perfect.', 0],
+  [1, 'human', 'Hello? The door was open.', 0],
+  [1, 'ghost', 'Can you hear music? And look, somebody left a guest book.', 0],
+  [1, 'human', "It's covered in dust. I don't think we should touch it.", 5],
+  [2, 'ghost', "I'm signing it. Just for fun.", 0],
+  [3, '', 'The ink shines, and the music gets louder.'],
+  [3, 'human', "Um. Your feet aren't touching the floor.", 3],
+  [3, 'ghost', 'Oh.', 0]
+], 2: [
+  [5, 'page', 'The name in the guest book is as dark as ever.', 1],
+  [5, 'human', 'That little light slipped in here. Can you smell soup?', 0],
+  [5, 'ghost', 'Very old soup.', 0],
+  [5, 'human', 'The door just shut. By itself.', 5],
+  [5, 'The Cook', 'A hundred years I have waited for the supper bell! Who let my stove go cold?'],
+  [5, 'ghost', "We'll help! What do you need?", 3],
+  [5, 'The Cook', 'My pans, shining. My stove, just so. Then you may ring the bell.']
+], 3: [
+  [5, 'page', 'The name in the guest book is a little fainter.', .62],
+  [5, 'ghost', 'My scarf feels warm. Just one thread of it.', 0],
+  [5, 'human', 'Then it is working! The second light went up here, by the bookshelves.', 0],
+  [5, 'The Sailor', 'Visitors! Mind your boots, please. This room hates a racket.'],
+  [5, 'human', "Weren't you supposed to leave at midnight?", 0],
+  [5, 'The Sailor', 'I was. My bag is packed. But my goodbye letter is up on that shelf, and it never made it downstairs.'],
+  [5, 'ghost', "We'll get it for you. How hard can it be?", 3]
+] };
+const TITLES = { 1: 'Chapter One: The Guest Book', 2: 'Chapter Two: The Proud Cook', 3: 'Chapter Three: The Young Sailor' };
+const tale = () => TALES[S.k] || TALES[1];
+const scene = () => S.i < DONE ? tale()[S.i][0] : -1, signing = () => scene() === 2;
+const TURN = 8;                            // what act holds while someone presses Use during the opening
+let pen, page, tapped = false;             // pen: how much of the name is written, 0 to 1
+const opening = () => playing() && S.i < DONE;
+function turnPage(now) {
+  if (page.i !== S.i) page = { i: S.i, at: now, alive: true, ghost: true };             // a press left over from the last page doesn't count
+  let pressed = false;
+  for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
+  const waited = (now - page.at) / 1000;
+  if (signing() ? pen.n >= 1 : (pressed && waited > .6) || waited > 2.6 + tale()[S.i][2].length * .062) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
+}
+function write(dt) {                       // the name goes on while the ghost player holds the key, and stays if they let go
+  const on = act.ghost === TURN;
+  if (scene() > 2) pen.n = 1;
+  else if (signing()) { if (!on) pen.ready = true; else if (pen.ready) pen.n = Math.min(1, pen.n + dt / 1.8); }
+}
+/* Faces for the round frames. In Chapter 1 the friend is still a child until the book is signed: the one of the two the human isn't. */
+const FACES = {                            // the portraits: which room's painting, where the face is in it, and how far it reaches
+  Grandmother: ['bedroom', 630, 72, 28], 'The Cook': ['kitchen', 261, 74, 32], 'The Sailor': ['study', 302, 66, 29]
 };
-const goal = role => S.s === 3 ? '' : GOALS[role][S.f ? 3 : !S.d ? 0 : P[role].y <= UP + 1 ? 2 : 1];
+function paintFace(cv, who, mood = 0) {
+  const q = cv.getContext('2d'); cv.width = 250; cv.height = 300;
+  if (FACES[who]) {
+    const [room, x, y, r] = FACES[who], art = pic(room + '-spirit'), k = art && art.naturalWidth / 800;
+    if (art) { q.filter = 'sepia(.55)'; q.drawImage(art, (x - r) * k, (y - r * 1.2) * k, r * 2 * k, r * 2.4 * k, 0, 0, 250, 300); }
+    return !!art;
+  }
+  const spook = who === 'ghost' && !(S.k === 1 && scene() < 3), look = who === 'human' ? humanLook() : humanLook() === 'girl' ? 'boy' : 'girl';
+  const art = pic(spook ? 'spook' : look === 'girl' && canChoose() ? 'girl-moves' : 'kid'), cell = spook ? SPOOK.w : KID.w;
+  const [x, y, w] = spook ? [[143, 84, 170], , [135, 86, 170], [142, 84, 180]][mood] : [[120, 84, 136], , , [132, 82, 140], , [144, 100, 140]][mood];
+  const back = q.createLinearGradient(0, 0, 0, 300); back.addColorStop(0, spook ? '#3d525b' : '#7b5a43'); back.addColorStop(1, spook ? '#1b272d' : '#3a261b');
+  q.fillStyle = back; q.fillRect(0, 0, 250, 300);
+  if (art) q.drawImage(art, cell * mood + x - w / 2, Math.max(0, y - w * .6), w, w * 1.2, 0, 0, 250, 300);
+  return !!art;
+}
+const spoken = (words, wait, gap) => words.split(' ').flatMap((w, i) => {                      // word by word, as if spoken
+  const e = document.createElement('i'); e.textContent = w; e.style.animationDelay = wait + i * gap + 's'; return i ? [' ', e] : [e];
+});
+function addLine(at) {                     // the newest line comes in at the bottom and the others move up
+  const list = $('talk').firstElementChild, [, who, words, mood] = tale()[at], name = names.ghost || 'your friend', rows = [], make = (tag, c) => { const e = document.createElement(tag); e.className = c; rows.push(e); return e; };
+  if (at !== list.at + 1 || !at) list.replaceChildren();                                        // a new chapter, or back after a refresh
+  list.at = at;
+  for (const e of list.children) e.classList.add('past');
+  if (who === 'page') {
+    const slip = make('div', 'slip'), ink = document.createElement('span'); ink.textContent = name; slip.append(ink);
+    requestAnimationFrame(() => requestAnimationFrame(() => { ink.style.opacity = mood; }));
+  }
+  if (!who || who === 'page') make('p', 'aside').textContent = words;
+  else {
+    const guest = !!FACES[who], row = make('div', 'say' + (guest ? ' guest' : '') + (guest || (who === 'ghost' && S.k === 1) ? ' right' : ''));      // the two friends stand together, facing whoever is in the picture
+    const face = document.createElement('canvas'), bubble = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p');
+    face.hidden = !paintFace(face, who, mood); face.setAttribute('aria-hidden', 'true');
+    b.textContent = guest ? who : who === 'ghost' ? names.ghost || 'Ghost' : names.alive || 'Human'; p.append(...spoken(words, .2, .07));
+    bubble.className = 'bubble'; bubble.append(b, p); row.append(face, bubble);
+  }
+  const before = list.offsetHeight; list.append(...rows);
+  if (!calm.matches && before && list.animate) list.animate([{ transform: `translateY(${list.offsetHeight - before}px)` }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+}
+function showOpening() {
+  const el = $('opening'), on = opening(), list = $('talk').firstElementChild;
+  if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
+  if (!on) { list.at = -9; return; }                                                            // the words stay put while it fades out
+  const touch = matchMedia('(pointer: coarse)').matches, who = names.ghost || 'your friend', put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  const mine = mode === 'local' || net.role === 'ghost', key = mode === 'local' ? 'Enter' : 'E';
+  if (el.dataset.ch !== String(S.k)) { el.dataset.ch = S.k; put($('chapter'), TITLES[S.k]); }
+  el.dataset.page = scene(); put($('ink'), who);
+  if (list.at !== S.i) addLine(S.i);
+  $('ink').style.clipPath = `inset(-20% ${100 - pen.n * 103}% -30% -5%)`;
+  put($('turn'), !signing() ? (touch ? 'Tap to go on' : 'E to go on') : pen.n >= 1 ? '' : mine ? (touch ? 'Press and hold to sign' : `Hold ${key} to sign`) : `Waiting for ${who} to sign`);
+}
+$('opening').addEventListener('pointerdown', () => { tapped = true; });
+for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => { tapped = false; });
+$('opening').addEventListener('contextmenu', e => e.preventDefault());
+
+const BLINK = 3.6, SPEAK = 5.5, SNAP = 10.5, WISPS = 12.4, OVER = 18.6;                      // moments in the ending, in seconds after the last strike
+
+/* ---------- the hints ----------
+   The storyteller hints first. A pair stuck on the same thing for a while gets a clearer one. */
+const STUCK = 60;                          // seconds
+let stuck;
+const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rotten floor, 3 stopped clock
+  alive: [
+    ["There's music behind this door, and the bolt is on the other side. Someone in there would have to let you in.", 'Your friend can get behind this door. Wait right beside it, and walk through while they hold up the bolt.'],
+    ['The music is coming from upstairs. Something smells like supper, and every kitchen has a ladder for the high shelves.', 'Go right, through the dining room, and climb the ladder in the kitchen.'],
+    ["A hundred years of dancing wore this floor thin. You can't tell what will hold. Your friend can still see where they danced.", 'Let your friend go first. Step only on boards with a chalk mark, and jump over the rest.'],
+    ['The crank turns, but the clock only sighs. It feels like half of a job for two.', 'Count to three together. Hold the crank just as your friend takes the clock hand, then let go. Do it three times.']
+  ],
+  ghost: [
+    ["A draught whistles through the crack above the door. A thin sort of guest could slip in. The bolt is heavy, and it won't stay up by itself.", 'Float up and through the crack above the door. Then hold up the bolt until your friend has walked through.'],
+    ['The music is coming from upstairs. A little hatch above the kitchen ladder never did shut properly.', 'Go right to the kitchen, then float up through the hatch at the top of the ladder.'],
+    ['The dancers kept to the good boards, and those still glow as you pass. Your friend sees only dust. A little chalk would help.', 'Fly low over the boards. When one glows gold, stop above it and mark it for your friend.'],
+    ['The hand is stuck just before midnight. It might move if you pulled at the very moment the crank turned. Old clocks like to be asked three times.', 'Count to three together. Hold the clock hand just as your friend takes the crank, then let go. Do it three times.']
+  ]
+}, 2: {                                    // 0 the pans, 1 the bell
+  alive: [
+    ["The kitchen smells of cold soot and hundred-year-old soup. The crank groans and the pipes hiss. Without knowing how hot is too hot, you're only guessing.", "Count the flames on your friend's pan. Hold the crank until the steam reaches that many flames. Tap it to keep the steam there until the pan is happy."],
+    ['The stove sighs and settles. High on the ladder, something brass has swung loose.', 'Climb the ladder and ring the bell.']
+  ],
+  ghost: [
+    ["The cook polished every pan, but they've gone dull with waiting. Pick up the one that rattles, and see if it remembers its shine.", 'Find the pan that rattles and keep hold of it. It shows how many flames the stove needs. Let go when it stops shining, and find the next one.'],
+    ['Every pan is quiet. The cook has put down his ladle, and he is listening for something.', 'Your friend can ring the bell at the top of the ladder.']
+  ]
+}, 3: {                                    // 0 on the floor, 1 up among the books, 2 after a racket, 3 at the shelves
+  alive: [
+    ["Dusty books lean like tired old men. There's a letter on top of the tallest shelf, much too high to reach from down here.", 'Go right and jump up onto the desk. Your friend can hold a floating book still for you to jump to.'],
+    ["There's nothing out there but cobwebs and air. You'd have to be mad to jump.", 'Jump to the book your friend is holding. It sinks slowly once they let go, so jump again as soon as they have the next one. There are five.'],
+    ['Something hisses in the shadows, and the whole room shivers. It was your boots on the bare boards.', 'Falling from high up wakes the room. Wait a moment, and the books will come back down.'],
+    ['The shelf creaks, but it holds. The letter is one hop away.', 'Hop up onto the tall shelf and take the letter.']
+  ],
+  ghost: [
+    ["The young sailor's trunk is already packed. Only his goodbye letter never made it downstairs.", 'When your friend is up on the desk, float under the trembling book and hold it still.'],
+    ['Leather books drift across the room, and one of them is trembling. Hold it from below, and it will bear a pair of muddy boots.', 'Hold the trembling book until your friend is standing on it. Then hurry to the next one that trembles. There are five.'],
+    ['The study hates a racket. Keep your friend off the bare boards when they drop.', 'The books float away when your friend falls hard. Wait a moment, and they will come back down.'],
+    ['Dust falls from the top shelf. The sailor in the picture is holding his breath.', 'Your friend can take the letter now.']
+  ]
+} };
+const stage = role => S.k === 3 ? (study.hush ? 2 : study.mood) : S.k === 2 ? (S.n > 2 ? 1 : 0) : S.f ? 3 : !S.d ? 0 : P[role].y <= UP + 1 ? 2 : 1;
+function wonder(dt) { for (const r of ['alive', 'ghost']) stuck[r][stage(r)] += dt; }
+const FINALE = { 3: [
+  [.3, 3.6, 'The letter, at last. But its last page is missing.'], [THREADS[3] + .3, THREADS[3] + 4, who => `A second warm thread finds its way back into ${who}\u2019s scarf.`]
+], 2: [
+  [.3, 2.8, 'Supper time, at last.'], [THREADS[2] + .3, THREADS[2] + 4, who => `One warm thread finds its way back into ${who}\u2019s scarf.`]
+], 1: [                                    // from when, until when, the line
+  [.4, 2.4, 'Midnight, at last.'], [2.9, 5, 'Somewhere below, the band strikes up again.'],
+  [SNAP + .4, SNAP + 3.4, "But the house doesn't care for midnight. Not one bit."],
+  [WISPS + 2, WISPS + 5.2, 'Five pale lights slip away into the dark.']
+] };
+/* The people in the portraits. When one of them speaks, their face and name come up with the words,
+   so nobody mistakes them for the storyteller. Any chapter can use this: add who, when and what. */
+const SAYS = { 1: [                        // from when, until when, who, what they say
+  [5.5, 9.9, 'Grandmother', 'Oh dear. Which of you did that?']
+], 2: [
+  [3, 7, 'The Cook', 'At last! Supper is served, and about time too.'],
+  [7.7, 13, 'The Cook', "Tell the young sailor his sandwiches are packed, if he's still leaving at twelve."]
+], 3: [
+  [4, 7, 'The Sailor', 'Give that to Mother, would you?'],
+  [7.7, 12.8, 'The Sailor', "My ship sailed at midnight. Or it would have, if the clock hadn't stopped."],
+  [13.5, 16.8, 'The Sailor', 'She never was good at goodbyes.']
+] };
+function showSpeaker() {
+  const el = $('speaker'), say = playing() && !opening() && ended() && !chapterOver() ? SAYS[S.k].find(([a, b]) => struck > a && struck < b) : null;
+  if (el.classList.contains('on') !== !!say) el.classList.toggle('on', !!say);
+  if (!say) { el.said = null; return; }                                                       // the words stay put while it fades out
+  if (el.said === say) return;
+  el.said = say;
+  const [, , who, words] = say, face = el.querySelector('canvas');
+  face.hidden = !paintFace(face, who);
+  el.querySelector('b').textContent = who;
+  el.querySelector('p').replaceChildren(...spoken(`\u201c${words}\u201d`, .25, .13));
+}
+/* Lines come in one by one and fade out. On one keyboard the two halves take turns, so there's only ever one to read.
+   When a hint is finished it goes quiet for a while, then comes round again in case somebody missed it. */
+const QUIET = 16;                          // seconds
+let voice, turn = 'alive';
+const newVoice = () => ({ key: '', i: 0, on: false, t: .8 });
+const sentences = t => t.match(/[^.!?]+[.!?]+/g).map(x => x.trim());
+function speak(dt) {
+  for (const r of ['alive', 'ghost']) {
+    const el = $('line' + r), v = voice[r], other = voice[flip(r)];
+    let show = '';
+    if (playing() && !opening()) {
+      if (ended()) { const f = FINALE[S.k].find(([a, b]) => struck > a && struck < b); if (f) show = f[2].call ? f[2](names.ghost || 'your friend') : f[2]; v.on = false; }
+      else {
+        const i = stage(r), level = stuck[r][i] > STUCK ? 1 : 0, key = i + '/' + level, lines = sentences(HINTS[S.k][r][i][level]);
+        if (v.key !== key) Object.assign(v, { key, i: 0, on: false, t: .7 });
+        v.t -= dt;
+        if (v.on && v.t <= 0) {
+          v.on = false; v.i++; v.t = .6; turn = flip(r);
+          if (v.i >= lines.length) { v.i = 0; v.t = QUIET; }
+        } else if (!v.on && v.t <= 0 && (mode !== 'local' || (!other.on && (turn === r || other.t > .7)))) {
+          v.on = true; v.t = 1.9 + lines[v.i].length * .05;
+        }
+        if (v.on) show = lines[v.i];
+      }
+    } else v.on = false;
+    if (show && el.textContent !== show) el.textContent = show;
+    if (el.classList.contains('on') !== !!show) el.classList.toggle('on', !!show);
+  }
+}
 
 /* ---------- the two players ---------- */
 const SIZE = { alive: { w: 30, h: 58 }, ghost: { w: 34, h: 52 } };
 const START = { alive: 180, ghost: 290 };
-const newPlayer = role => ({ role, x: START[role], y: DOWN, vx: 0, vy: 0, f: 1, m: 0, ground: true, coyote: 0, buffer: 0, wasUp: false, climb: false, wasUse: false, holding: 0, creak: 0 });
+const newPlayer = role => ({ role, x: START[role] + (S.k > 1 ? 1690 : 0), y: S.k === 3 ? UP : DOWN, on: -1, vx: 0, vy: 0, f: 1, m: 0, ground: true, coyote: 0, buffer: 0, wasUp: false, climb: false, wasUse: false, holding: 0, creak: 0 });
 let P;
 const noKeys = { left: false, right: false, up: false, down: false, use: false };
 
@@ -390,7 +831,7 @@ function step(p, k, dt) {
     p.wasUp = k.up;
     p.buffer = pressed ? .1 : Math.max(0, p.buffer - dt);               // a jump pressed slightly early still counts
     p.coyote = p.ground ? .08 : Math.max(0, p.coyote - dt);             // so does one pressed slightly late
-    const lad = ladders.find(x => Math.abs(p.x - x) < 24);
+    const lad = S.k === 3 ? undefined : ladders.find(x => Math.abs(p.x - x) < 24);
     if (lad === undefined || p.y < UP - 1) p.climb = false;
     else if (!p.climb && ((k.up && p.y > UP + 1 && p.vy > -200) || (k.down && p.y < DOWN - 1))) p.climb = true;
     if (p.climb) {
@@ -404,7 +845,7 @@ function step(p, k, dt) {
       if (!k.up && p.vy < -260) p.vy = -260;                            // short tap, short hop
     }
   }
-  const walls = [...solids];
+  const walls = [...solids, ...SHUT[S.k]];
   if (p.role === 'alive') walls.push(crack);
   if (!doorOpen() && !hits(box(p), door)) walls.push(door);             // never shuts on someone standing in it
   for (let i = 0; i < BOARDS; i++) if (!bit(mask.alive, i)) walls.push(boardAt(i));
@@ -419,9 +860,15 @@ function step(p, k, dt) {
     p.vy = 0;
   }
   if (p.climb && p.vy < 0 && p.y <= UP) { p.y = UP; p.vy = 0; p.climb = false; p.ground = true; }
-  if (p.vy >= 0 && !k.down && !p.climb) for (const l of ledges)
-    if (p.x + s.w / 2 > l.x && p.x - s.w / 2 < l.x + l.w && before <= l.y + .5 && p.y >= l.y) { p.y = l.y; p.vy = 0; p.ground = true; }
+  const steps = S.k !== 3 ? ledges : p.role === 'alive' ? [...studyLedges, ...bookLedges()] : studyLedges;
+  p.on = -1;
+  if (p.vy >= 0 && !k.down && !p.climb) for (const l of steps)
+    if (p.x + s.w / 2 > l.x && p.x - s.w / 2 < l.x + l.w && before <= l.y + .5 && p.y >= l.y) { p.y = l.y; p.vy = 0; p.ground = true; if (l.book !== undefined) p.on = l.book; }
   if (p.climb && p.ground) p.climb = false;
+  if (S.k === 3 && p.role === 'alive' && p.ground) {
+    if (p.on >= 0) study.at = p.on; else if (p.x > 1855) study.at = -1;                          // back on the floor or the desk: start again from the first book
+    if (p.y === UP && fell > HARD) racket();
+  }
   if (p.role === 'alive') {                                             // rotten boards give way underfoot
     const i = p.ground && p.y === UP ? boardUnder(p.x) : -1;
     if (i >= 0 && bit(S.b, i) && !bit(mask.alive, i)) {
@@ -568,7 +1015,7 @@ function begin(n, d) {                     // a round starts: take your side and
   Object.assign(n, { buf: [], gaps: [], base: 0, lag: null, placed: false, heard: false, away: false, lastSent: 0, lastKey: '', act: 0, mask: 0 });
   resetRound(d);
   const w = n.saved; n.saved = null;                            // after a refresh, back to where you stood
-  if (w && w.g === S.g) { Object.assign(P[n.role], { x: w.x, y: w.y, f: w.f }); mask[n.role] = w.b || 0; }
+  if (w && w.g === S.g) { Object.assign(P[n.role], { x: w.x, y: w.y, f: w.f }); mask[n.role] = w.b || 0; stove.boils = stove.seen = w.v || 0; }
   setNames();
   play('online');
   n.posRef = n.room.child('pos/' + n.other);
@@ -578,12 +1025,14 @@ const unwatch = n => { n.over = true; n.refs.forEach(r => r.off()); if (n.posRef
 
 // My own position goes out as one small entry, about ten times a second while I move.
 function tell(n, now, away) {
-  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], key = [x, y, p.f, p.m, a, b, S.g, away].join();
+  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], cook = S.k === 2 && n.role === 'alive', shelf = S.k === 3 && n.role === 'alive', at = [study.at, study.at + 1].flatMap(i => study.books[i] ? [Math.round(study.books[i].x), Math.round(study.books[i].y)] : [0, 0]), q = cook ? Math.round(heat * 100) : shelf ? study.at + ',' + at : 0, key = [x, y, p.f, p.m, a, b, q, S.g, away].join();
   const since = now - n.lastSent;
   const news = a !== n.act || b !== n.mask;                     // grabbing or marking goes out at once
   if (!n.up || n.over || (!away && !news && since < (key === n.lastKey ? STILL_EVERY : SEND_EVERY - 6))) return;
   const d = { x, y, f: p.f, m: p.m, a, b, g: S.g, t: now };
   n.act = a; n.mask = b;
+  if (cook) { d.q = q; d.v = stove.boils; }
+  if (shelf) { [d.ax, d.ay, d.bx, d.by] = at; d.c = study.at; d.v = study.rackets; }
   if (away) d.w = 1;
   n.lastSent = now; n.lastKey = key;
   n.room.child('pos/' + n.role).set(d).catch(() => {});
@@ -596,6 +1045,12 @@ function hear(n, d) {
   n.away = !!d.w;
   act[n.other] = d.a; mask[n.other] = d.b;
   const first = !n.heard;
+  if (d.q !== undefined) { heat = d.q / 100; stove.boils = d.v; if (first) stove.seen = d.v; }
+  if (d.ax !== undefined) {
+    const now = study.books[study.at = d.c], next = study.books[d.c + 1]; study.rackets = d.v;                 // only the two that matter are sent
+    if (now) { now.tx = d.ax; now.ty = d.ay; } if (next) { next.tx = d.bx; next.ty = d.by; }
+    if (first) { study.seen = d.v; for (const b of study.books) { b.x = b.tx; b.y = b.ty; } }
+  }
   n.heard = true;
   n.buf.push(d); if (n.buf.length > 30) n.buf.shift();
   if (!first) { n.gaps.push(now - d.t); if (n.gaps.length > 40) n.gaps.shift(); }   // the first one may be old, so it says nothing about delay
@@ -672,6 +1127,17 @@ document.querySelectorAll('.looks button').forEach(b => {
   b.onclick = () => { myLook = b.dataset.look; store.set('look', myLook); showLooks(); if (mode === 'lobby') sendCard(); };
 });
 
+/* ---------- which chapter ---------- */
+let myChapter = +store.get('chapter') || 1;
+function pickChapter(k) {
+  myChapter = k; store.set('chapter', k);
+  document.querySelectorAll('.chapters button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k));
+}
+document.querySelectorAll('.chapters').forEach(d => {
+  for (const k of [1, 2, 3]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = 'Chapter ' + k; b.onclick = () => pickChapter(k); d.append(b); }
+});
+pickChapter(myChapter);
+
 /* ---------- the lobby ---------- */
 const myCard = n => ({ n: myName(n.isHost), s: n.side, r: n.ready, look: myLook });
 const friendCard = n => { const id = Object.keys(n.lobby).find(k => k !== uid); return id ? n.lobby[id] : null; };
@@ -713,7 +1179,7 @@ function showLobby() {
   }
   showLooks();
   $('ready').textContent = n.ready ? 'Not ready' : 'Ready'; $('ready').disabled = !n.ready && !canReady;
-  $('start').hidden = !n.isHost; $('start').disabled = !go;
+  $('start').hidden = $('roomChapters').hidden = !n.isHost; $('start').disabled = !go;
   $('say').textContent = !n.up ? 'Connection lost, trying again…'
     : n.side === 'none' ? 'Pick your side.'
     : clash ? 'You both picked the ' + (n.side === 'ghost' ? 'ghost' : 'human') + ' side. One of you has to switch.'
@@ -759,27 +1225,35 @@ function play(m) {
   controls('alive'); controls('ghost');
   if (m === 'online') { $('code').textContent = net.code; $('copy').textContent = canLink ? 'Copy link' : 'Copy code'; }
   else {
-    resetRound(newRound('alive'));
+    resetRound(newRound('alive', false, myChapter));
     names = { alive: cleanName($('name1').value), ghost: cleanName($('name2').value) };
     store.set('1', names.alive); store.set('2', names.ghost);
     names = { alive: names.alive || 'Player 1', ghost: names.ghost || 'Player 2' };
   }
   showStatus();
 }
-function tags() {                          // the name and next step, on each half
+function tags() {                          // each half says who it belongs to and which room they're in
   for (const r of ['alive', 'ghost']) {
-    const t = $('tag' + r), on = playing(); if (t.hidden === on) t.hidden = !on;
+    const t = $('tag' + r), on = playing() && !opening(); if (t.hidden === on) t.hidden = !on;
     if (!on) continue;
-    const who = (r === 'alive' ? 'Human player: ' : 'Ghost player: ') + (names[r] || 'not here yet'), g = goal(r);
+    const who = names[r] || (r === 'alive' ? 'Human' : 'Ghost'), where = roomOf(r).n;
     if (t.firstChild.textContent !== who) t.firstChild.textContent = who;
-    if (t.lastChild.textContent !== g) t.lastChild.textContent = g;
+    if (t.lastChild.textContent !== where) t.lastChild.textContent = where;
   }
-  const won = playing() && S.s === 3 && chimeOver();
+  $('pads').style.visibility = opening() ? 'hidden' : '';
+  const won = playing() && ended() && chapterOver();
   if ($('win').hidden === won) {
     $('win').hidden = !won;
     const mine = mode === 'local' || (net && net.isHost);
     $('again').hidden = !mine; $('swap').hidden = !mine || mode === 'local';
-    $('winText').textContent = 'You got through all three puzzles.' + (mine ? '' : ' Waiting for ' + (names[net.other] || 'your friend') + ' to start again.');
+    const who = names.ghost || 'your friend', last = S.k === 3;
+    $('next').hidden = !mine || last; $('next').textContent = `Go on to Chapter ${S.k + 1}`; $('again').className = last ? 'main' : '';
+    $('again').textContent = `Play Chapter ${S.k} again`;
+    $('winTitle').textContent = ['One minute to midnight', 'Supper is served', 'A letter for Mother'][S.k - 1];
+    $('winText').textContent = [`Five portraits in this house still have something to finish, and the clock won't move on without them. In the guest book, the ink on ${who}'s name is as dark as ever.`,
+      `The cook can rest. In the guest book, the ink on ${who}'s name is a little fainter than it was.`,
+      `The sailor can rest. You keep the letter safe, though its last page is still somewhere in the house. ${who}'s name is fainter again. Next comes Chapter 4: The Stern Gentleman, which isn't built yet.`][S.k - 1]
+      + (mine ? '' : ' Waiting for ' + (names[net.other] || 'your friend') + ' to carry on.');
   }
 }
 function toMenu(msg) {
@@ -825,7 +1299,7 @@ $('tokMe').querySelectorAll('button').forEach((b, i) => { b.onclick = () => nudg
 $('ready').onclick = () => { if (net.ready || lobbyFacts(net).canReady) { net.ready = !net.ready; sendCard(); } };
 $('start').onclick = () => {
   const n = net; if (!lobbyFacts(n).go) return;
-  n.room.child('state').set(newRound(n.side)).catch(() => { $('say').textContent = 'The game could not start. The database rules may need updating.'; });
+  n.room.child('state').set(newRound(n.side, false, myChapter)).catch(() => { $('say').textContent = 'The game could not start. The database rules may need updating.'; });
 };
 let typing = 0;
 $('myName').oninput = () => { store.set('me', cleanName($('myName').value)); showLobby(); clearTimeout(typing); typing = setTimeout(sendCard, 350); };
@@ -837,10 +1311,9 @@ $('joinForm').onsubmit = e => {
   else { $('err').textContent = 'A room code is 6 letters and numbers, like K7PQ2M.'; $('err').hidden = false; }
 };
 $('leave').onclick = $('winLeave').onclick = leave;
-$('again').onclick = () => {
-  $('again').blur();
-  if (net) net.room.child('state').set(newRound(net.role)).catch(() => {}); else resetRound(newRound('alive'));
-};
+const startRound = (seen, k) => { if (net) net.room.child('state').set(newRound(net.role, seen, k)).catch(() => {}); else resetRound(newRound('alive', seen, k)); };
+$('again').onclick = () => { $('again').blur(); startRound(true, S.k); };
+$('next').onclick = () => { $('next').blur(); pickChapter(S.k + 1); startRound(false, S.k + 1); };
 const copyFrom = b => async () => {
   try { await navigator.clipboard.writeText(canLink ? location.href : net.code); b.textContent = 'Copied'; }
   catch { b.textContent = 'Copy it by hand'; }
@@ -858,7 +1331,11 @@ function size() {
   const d = Math.min(devicePixelRatio || 1, 2);
   vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
   lowGap = $('pads').hidden ? 0 : 84;
-  halves().forEach(([r, x, y, w]) => Object.assign($('tag' + r).style, { left: x + 10 + 'px', top: y + 10 + 'px', maxWidth: Math.min(430, w - 20) + 'px' }));
+  $('speaker').style.bottom = lowGap + 'px'; $('opening').style.paddingTop = topGap + 14 + 'px';
+  halves().forEach(([r, x, y, w, h]) => {
+    Object.assign($('tag' + r).style, { left: x + 8 + 'px', top: y + 8 + 'px', maxWidth: w - 16 + 'px' });
+    Object.assign($('line' + r).style, { left: x + 'px', top: y + h - strip(w) + 'px', width: w + 'px', height: strip(w) + 'px' });
+  });
   cv.width = Math.round(vw * d); cv.height = Math.round(vh * d); g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingQuality = 'high';
 }
 addEventListener('resize', size);
@@ -867,21 +1344,262 @@ function halves() {
   if (vw >= h) { const w = (vw - gap) / 2; return [['alive', 0, topGap, w, h], ['ghost', w + gap, topGap, w, h]]; }
   const k = (h - gap) / 2; return [['alive', 0, topGap, vw, k], ['ghost', 0, topGap + k + gap, vw, k]];
 }
+const strip = w => w < 560 ? 48 : 46;      // the dark strip under each room, where the story lines appear
+
+/* ---------- the view ----------
+   Each half shows one room: the one its player is in. The view is a window as big as a room,
+   and it slides across the house when they go through a door, up a ladder or through the floor. */
+const ROOM = { w: 830, h: 330 };           // a room with the edges of its walls, ceiling and floor
 const cams = {};
+let zoom = 1, seen = { x: 0, y: 0, w: 0, h: 0 };
+function roomOf(role) {                    // a little stickiness at each edge, so standing in a doorway doesn't flicker
+  const p = P[role], c = cams[role] || (cams[role] = {});
+  if (S.k === 1 && ended() && playing()) { c.up = true; c.col = 0; return rooms[0]; }                    // the chapter ends at the clock
+  c.up = c.up ? p.y < 450 : p.y <= 405;
+  const col = clamp(Math.floor(p.x / 800), 0, 2);
+  if (c.col === undefined || (col !== c.col && Math.abs(p.x - 800 * Math.max(col, c.col)) > 14) || Math.abs(col - c.col) > 1) c.col = col;
+  return rooms[(c.up ? 0 : 3) + c.col];
+}
 function half(role, x, y, w, h, dt) {
-  const p = P[role], spirit = role === 'ghost';
-  const z = clamp(Math.max(h / 800, w / 1000), h / 800, h / 400), sw = w / z, sh = h / z;   // never wider than 1000 units across
-  const tx = clamp(p.x - sw / 2, -40, Math.max(-40, W + 40 - sw)), ty = clamp(p.y - 30 - sh * .55, -10, Math.max(-10, 780 - sh));
-  const c = cams[role] || (cams[role] = { x: tx, y: ty }), e = 1 - Math.exp(-dt * 7);
+  const p = P[role], spirit = role === 'ghost', room = roomOf(role), c = cams[role], tall = h - strip(w);
+  const wide = S.k === 3 ? .72 : room.pic === 'landing' && !S.f ? .7 : 1;                                        // step back for the rotten floor, to see more boards and the drop below
+  c.wide = c.wide === undefined ? wide : c.wide + (wide - c.wide) * (1 - Math.exp(-dt * 3.5));
+  const near = clamp(w / ROOM.w, tall / ROOM.h, tall / 230), z = Math.max(near * c.wide, Math.min(near, w / ROOM.w)), sw = w / z, sh = tall / z;   // as big as it goes with the room filling the height
+  const deep = S.k === 3 ? ROOM.h : Math.max(ROOM.h, Math.min(sh, 780 - c.y || ROOM.h));
+  const tx = room.x - 15, ty = room.y - 10, first = c.x === undefined || Math.hypot(tx - c.x, ty - c.y) > 900;
+  const e = first ? 1 : 1 - Math.exp(-dt * 7);
+  if (first) { c.x = tx; c.y = ty; c.look = 0; }
   c.x += (tx - c.x) * e; c.y += (ty - c.y) * e;
-  if (Math.abs(tx - c.x) > 900) c.x = tx;
-  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-  g.translate(x, y); g.scale(z, z); g.translate(-c.x, -c.y);
-  (spirit ? spiritHouse : aliveHouse)(c.x, c.y, sw, sh);
+  c.look += ((sw < 600 ? p.f * sw * .16 : 0) - c.look) * (1 - Math.exp(-dt * 2.5));            // see a bit further the way you're facing
+  const at = S.k > 1 ? (ended() && struck > 2 ? (struck < THREAD() - .3 ? FACE[S.k][0] : P.ghost.x) : p.x + (S.k === 3 && !ended() ? -45 : c.look)) : ended() && playing() ? (struck > 2.6 && struck < SNAP - 1 ? 630 : HAND.x + 30) : p.x + c.look;
+  const ox = sw >= ROOM.w ? (ROOM.w - sw) / 2 : clamp(at - sw / 2 - tx, 0, ROOM.w - sw), oy = sh >= ROOM.h ? (S.k === 3 ? (ROOM.h - sh) / 2 : 0) : clamp(p.y - 30 - sh * .6 - ty, 0, ROOM.h - sh);
+  const ease = first || c.ox === undefined ? 1 : 1 - Math.exp(-dt * (ended() ? 3 : 7));
+  c.ox = c.ox === undefined ? ox : c.ox + (ox - c.ox) * ease; c.oy = c.oy === undefined ? oy : c.oy + (oy - c.oy) * ease;
+  zoom = z; seen = { x: c.x + c.ox, y: c.y + c.oy, w: sw, h: sh };
+  rect([x, y, w, h], spirit ? '#11191d' : '#17120e');
+  g.save(); g.beginPath(); g.rect(x, y, w, tall); g.clip();
+  g.translate(x, y); g.scale(z, z); g.translate(-seen.x + shudder(), -seen.y + shudder(1));
+  g.beginPath(); g.rect(c.x, c.y, ROOM.w, deep); g.clip();                                   // nothing outside the window shows
+  (spirit ? spiritHouse : aliveHouse)(c.x, c.y, ROOM.w, deep);
   const gone = r => mode === 'online' && net && r === net.other && !net.friend;
   drawGhost(P.ghost, spirit, gone('ghost')); drawAlive(P.alive, spirit, gone('alive'));
-  if (playing() && (mode === 'local' || net.role === role)) prompt(role);
+  if (playing() && !ended() && (mode === 'local' || net.role === role)) prompt(role);
+  if (S.k === 2) supper(spirit, c.x, c.y);
+  if (S.k === 3) hushed(spirit, c.x, c.y);
+  if (S.k > 1) thread();
+  else if (ended()) finale(spirit, c.x, c.y, ROOM.w, ROOM.h);
   g.restore();
+}
+
+/* ---------- the end of the chapter ----------
+   Worked out here from how long ago the clock struck, so nothing extra is sent. Times in seconds. */
+const chapterOver = () => struck > (S.k > 1 ? THREAD() + 5 : OVER);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function shudder(way) {
+  const t = struck - SNAP;
+  return S.k > 1 || t < 0 || t > 1.5 || calm.matches ? 0 : Math.sin(t * (way ? 47 : 39)) * (way ? 4 : 6) * (1 - t / 1.5);
+}
+const LIGHTS = [[1200, 560, -70], [1990, 560, 60], [1990, 190, -50], [1190, 190, 40], [630, 128, -90]];                  // dining room, kitchen, study, landing, and Grandmother herself
+function finale(spirit, x, y, w, h) {
+  const t = struck;
+  if (spirit && pic('bedroom-spirit') && [BLINK, BLINK + .45, SPEAK + 2.6, WISPS + 3].some(b => t > b && t < b + .17)) {   // Grandmother blinks
+    g.fillStyle = '#8d9296'; g.strokeStyle = '#2b3135'; g.lineWidth = 1;
+    for (const ex of [624.3, 636]) { g.beginPath(); g.ellipse(ex, 131.4, 3.6, 2.5, 0, 0, 7); g.fill(); path([[ex - 3.2, 132.6], [ex + 3.2, 132.6]]); }
+  }
+  const dim = t > SNAP ? .5 * Math.max(0, 1 - (t - SNAP) / 2.4) : 0;                                                     // the lamps sink, then come back
+  if (dim) rect([x - 10, y - 10, w + 20, h + 20], `rgba(10,8,8,${dim})`);
+  LIGHTS.forEach(([tx, ty, bend], i) => {
+    const q = clamp((t - WISPS - i * .35) / 4, 0, 1);
+    if (q <= 0) return;
+    const at = k => { const e = k * k * (3 - 2 * k), side = Math.sin(e * Math.PI); return [HAND.x + (tx - HAND.x) * e + Math.sin(k * 9 + i) * 9, HAND.y + (ty - HAND.y) * e + side * bend]; };
+    for (let n = 7; n >= 0; n--) {
+      const [wx, wy] = at(Math.max(0, q - n * .018)), r = 17 - n * 1.6, a = (spirit ? .95 : .7) * (1 - n / 8) * Math.min(1, q * 9);
+      const glow = g.createRadialGradient(wx, wy, 0, wx, wy, r);
+      glow.addColorStop(0, `rgba(255,244,208,${a})`); glow.addColorStop(.3, `rgba(240,214,150,${a * .55})`); glow.addColorStop(1, 'rgba(240,214,150,0)');
+      g.fillStyle = glow; g.fillRect(wx - r, wy - r, r * 2, r * 2);
+    }
+  });
+}
+
+/* Chapter 2: the closed door, the crank and its gauge, the pans and the bell. Plain shapes stand in for any picture that hasn't loaded. */
+const PARTS = { bell: [0, 0, 207, 393], gauge: [217, 0, 146, 612], flame: [373, 0, 158, 236] };        // on the kitchen-parts sheet: x, y, width, height
+const parts = spirit => pic(spirit ? 'kitchen-parts-spirit' : 'kitchen-parts');
+const dyed = {};                           // the flame is painted white, so it can be dyed any colour
+function dye(c) {
+  const i = parts(false); if (!i) return null;
+  if (!dyed[c]) {
+    const [x, y, w, h] = PARTS.flame, d = dyed[c] = document.createElement('canvas'), q = d.getContext('2d');
+    d.width = w / 2; d.height = h / 2; q.drawImage(i, x, y, w, h, 0, 0, d.width, d.height);
+    q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, d.width, d.height);
+  }
+  return dyed[c];
+}
+const flame = (x, y, c) => { const i = dye(c); if (i) return g.drawImage(i, x - 5.2, y - 10.5, 10.4, 15.5); g.fillStyle = c; g.beginPath(); g.moveTo(x, y - 8); g.quadraticCurveTo(x + 6, y - 1, x + 3.4, y + 2.6); g.quadraticCurveTo(x, y + 5, x - 3.4, y + 2.6); g.quadraticCurveTo(x - 6, y - 1, x, y - 8); g.fill(); };
+// a worn brass tag, riveted at both ends, with its flames stamped in. They warm to ember red as the heat reaches them.
+function tag(x, y, n, spirit, lit = 0) {
+  const w = n * 10 + 13, h = 17, face = g.createLinearGradient(0, y, 0, y + h);
+  face.addColorStop(0, spirit ? '#7d9095' : '#957542'); face.addColorStop(.5, spirit ? '#64777e' : '#785b31'); face.addColorStop(1, spirit ? '#46575e' : '#533c20');
+  g.fillStyle = face; g.strokeStyle = spirit ? '#141c20' : '#1c120b'; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(x + 2, y); g.lineTo(x + w - 2, y); g.lineTo(x + w, y + 2); g.lineTo(x + w, y + h - 2); g.lineTo(x + w - 2, y + h); g.lineTo(x + 2, y + h); g.lineTo(x, y + h - 2); g.lineTo(x, y + 2); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(15,10,6,.6)'; for (const rx of [x + 3.4, x + w - 3.4]) { g.beginPath(); g.arc(rx, y + h / 2, 1.1, 0, 7); g.fill(); }
+  for (let f = 0; f < n; f++) {
+    const fx = x + w / 2 + (f - (n - 1) / 2) * 10, fy = y + 11.2;
+    flame(fx + .5, fy + .7, spirit ? '#a9bbbd' : '#b8955a'); flame(fx, fy, spirit ? '#1d282d' : '#2a1a0e');
+    if (lit) { g.save(); g.globalAlpha = lit; flame(fx, fy, '#e0702c'); g.restore(); }
+  }
+}
+// a little pan on a hook under the gauge: black until its big one is done, then polished copper
+function smallPan(x, y, done, spirit) {
+  const line = spirit ? '#141c20' : '#1c120b', c = g.createLinearGradient(x - 4, y - 4, x + 4, y + 5), tone = done ? ['#d99a62', '#a65c30', '#6b341a'] : spirit ? ['#72848a', '#526167', '#36444a'] : ['#7a6f64', '#544a42', '#352d28'];
+  tone.forEach((v, i) => c.addColorStop(i / 2, v));
+  g.strokeStyle = line; g.lineWidth = 3.4; path([[x, y - 11], [x, y - 3]]); g.strokeStyle = tone[1]; g.lineWidth = 1.6; path([[x, y - 11], [x, y - 3]]);
+  g.fillStyle = c; g.strokeStyle = line; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke();
+  g.strokeStyle = tone[2]; g.lineWidth = .8; g.beginPath(); g.arc(x, y, 3.3, 0, 7); g.stroke();
+}
+function kitchen(spirit) {
+  const line = spirit ? '#dee8de' : '#2d1c11', t = performance.now() / 1000, gold = '#d9b36a';
+  const [dx, dy, dw, dh] = SHUT[2][0];
+  if (!thing('door', spirit, dx + 1, dy, dw - 2, dh)) rect([dx + 3, dy, dw - 6, dh], spirit ? '#26343a' : '#99704a');
+  rect([SHUT[2][1][0], UP, 60, 40], spirit ? '#172126' : '#2d241e');
+  // the crank on the stove
+  g.lineWidth = 5; g.strokeStyle = spirit ? '#8fa3a3' : '#3a3a3c'; path([[1766, STOVE.y], [STOVE.x, STOVE.y]]);
+  g.save(); g.translate(STOVE.x, STOVE.y); g.rotate(turned); if (!thing('crank', spirit, -13, -13, 50, 27)) { g.lineWidth = 6; path([[0, 0], [24, 0]]); } g.restore();
+  // the gauge: steam climbs it, and one, two or three flames mark the heats
+  const sheet = parts(spirit), gx = 1832, top = sheet ? 547 : 538, tall = sheet ? 86 : 98, half = sheet ? 7.8 : 5, yAt = h => top + tall * (1 - h);
+  if (!sheet) rect([gx - 8, top - 5, 16, tall + 10], spirit ? '#4d5f67' : '#4a3526');
+  rect([gx - half, top, half * 2, tall], spirit ? '#172126' : '#1c140f');
+  const shake = stove.show > .9 ? Math.sin(t * 34) * (stove.show - .9) * 8 : 0, full = tall * stove.show, sy = yAt(stove.show), bottom = top + tall;
+  if (full > .5) {                         // the steam: a rocking surface, with paler puffs drifting up through it
+    g.save(); g.beginPath(); g.moveTo(gx - half + 1, bottom);
+    for (let i = 0; i <= 8; i++) { const x = gx - half + 1 + (half * 2 - 2) * i / 8; g.lineTo(x + shake, Math.max(top, sy + Math.sin(t * 5 + i * .9) * Math.min(1.3, full * .2))); }
+    g.lineTo(gx + half - 1, bottom); g.closePath(); g.clip();
+    rect([gx - half - 2, top, half * 2 + 4, tall], stove.lock ? '#a63a22' : '#d9d4c4');
+    for (let i = 0; i < 5; i++) {
+      const up = (t * (.22 + i * .035) + i * .37) % 1; g.globalAlpha = .55 * Math.sin(up * Math.PI);
+      g.fillStyle = stove.lock ? '#e0795c' : '#fffdf4'; g.beginPath(); g.arc(gx + Math.sin(t * 1.4 + i * 2.1) * (half - 4), bottom - up * full, 2.2 + i % 3, 0, 7); g.fill();
+    }
+    g.restore();
+  }
+  for (let i = 1; i < 4; i++) {
+    const lit = stove.lit[i];
+    rect([gx - half, yAt(MARKS[i] + SLACK), half * 2, tall * SLACK * 2], `rgba(217,179,106,${.3 + lit * .3})`);
+    tag(gx + (sheet ? 16 : 11), yAt(MARKS[i]) - 8.5, i, spirit, lit);
+  }
+  rect([gx - half, top, half * 2, 3], '#a63a22');
+  if (sheet) { const k = tall / 412; g.drawImage(sheet, ...PARTS.gauge, gx - 73 * k, top - 100 * k, 146 * k, 612 * k); }
+  // the pans
+  const pan = rattling(), shine = shining(), all = stove.clatter > 0;
+  const art = pic(spirit ? 'kitchen-spirit' : 'kitchen');
+  PANS.forEach((p, i) => {
+    const moving = all || (pan === p && !shine && t % 1.5 < .85), wob = moving ? Math.sin(t * 46 + i) * (all ? 2.4 : 1.8) : 0, w = p.size * 2 + 5, h = p.size + 26 + p.size;
+    if (moving && art) { const k = art.naturalWidth / 800; g.drawImage(art, (p.x - w / 2 - 1600) * k, (p.y - h + p.size + 3 - 400) * k, w * k, h * k, p.x - w / 2 + wob, p.y - h + p.size + 3 + Math.abs(wob) * .5, w, h); }
+    else if (!art) { g.strokeStyle = line; g.lineWidth = 3; g.beginPath(); g.arc(p.x + wob, p.y, p.size, 0, 7); g.stroke(); path([[p.x + wob, p.y - p.size], [p.x, p.y - p.size - 16]]); }
+    if (pan === p && !shine) { g.strokeStyle = spirit ? 'rgba(222,232,222,.75)' : 'rgba(255,240,210,.7)'; g.lineWidth = 1.8; for (const d of moving ? [-1, 1] : []) { g.beginPath(); g.arc(p.x, p.y, p.size + 6, d < 0 ? 2.6 : -.5, d < 0 ? 3.7 : .6); g.stroke(); } }
+  });
+  const rail = 625, rx = 1870;             // how many are done
+  g.strokeStyle = spirit ? '#141c20' : '#1c120b'; g.lineWidth = 5.4; path([[rx - 21, rail], [rx + 21, rail]]); g.strokeStyle = spirit ? '#5d7078' : '#8a623c'; g.lineWidth = 2.8; path([[rx - 20, rail], [rx + 20, rail]]);
+  for (let i = 0; i < 3; i++) smallPan(rx - 14 + i * 14, rail + 12, i < S.n, spirit);
+  // the supper bell, tied up under the ceiling until the pans are done
+  const free = S.n > 2, bx = BELL.x + 22, by = free ? 432 : 418, swing = S.n === 4 ? Math.sin(struck * 9) * .6 * Math.max(0, 1 - struck / 3) : free ? Math.sin(t * 2.2) * .12 : 0;
+  if (sheet) {
+    if (free && S.n < 4) { const glow = g.createRadialGradient(bx, 436, 4, bx, 436, 34); glow.addColorStop(0, 'rgba(240,200,110,.5)'); glow.addColorStop(1, 'rgba(240,200,110,0)'); g.fillStyle = glow; g.fillRect(bx - 34, 402, 68, 68); }
+    g.save(); g.beginPath(); g.rect(bx - 60, 400, 120, 90); g.clip();
+    g.translate(bx, 400); g.rotate(swing); if (!free) g.translate(0, -16);
+    g.drawImage(sheet, ...PARTS.bell, -14, 0, 28, 53.2); g.restore();
+    return;
+  }
+  g.save(); g.translate(bx, 400); g.rotate(swing); g.translate(0, by - 400);
+  g.strokeStyle = spirit ? '#8fa3a3' : '#8a6b4b'; g.lineWidth = 2; path([[0, 400 - by], [0, 0]]);
+  g.fillStyle = free ? gold : spirit ? '#5d7078' : '#7d6238'; g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(-8, 14, -14, 20); g.lineTo(14, 20); g.quadraticCurveTo(8, 14, 4, 0); g.fill();
+  g.beginPath(); g.arc(0, 22, 3.4, 0, 7); g.fill(); g.restore();
+}
+function supper(spirit, x, y) {            // over everything: a boil-over, then the end of the chapter
+  if (stove.clatter > 0) rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${.55 * Math.min(1, stove.clatter)})`);
+  const p = shining();
+  if (p) {
+    // the old copper comes back: a faint warmth at first, then polished bright around the pan as the heat holds
+    const r = p.size - 1, t = performance.now() / 1000, copper = g.createLinearGradient(p.x - r, p.y - r, p.x + r, p.y + r);
+    copper.addColorStop(0, '#eab183'); copper.addColorStop(.35, '#b9693a'); copper.addColorStop(.6, '#8c4823'); copper.addColorStop(1, '#c98150');
+    g.save(); g.fillStyle = copper;
+    g.lineCap = 'round';                   // held up like a hand mirror, so the handle never hides the ghost's face
+    const hx = p.x + 5, hy = p.y + r + 14; g.strokeStyle = '#2a160c'; g.lineWidth = 5.6; path([[p.x + 1, p.y + r], [hx, hy]]); g.strokeStyle = '#a95e34'; g.lineWidth = 3; path([[p.x + 1, p.y + r - 1], [hx, hy]]);
+    g.globalAlpha = .5; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill();
+    g.globalAlpha = 1; g.beginPath(); g.moveTo(p.x, p.y); g.arc(p.x, p.y, r, -Math.PI / 2, -Math.PI / 2 + stove.fill * Math.PI * 2); g.closePath(); g.fill();
+    g.strokeStyle = '#2a160c'; g.lineWidth = 1.6; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke();
+    g.globalAlpha = .5; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, r * .74, 0, 7); g.stroke();
+    g.globalAlpha = .35 + .35 * Math.sin(t * 2.4) ** 2; g.strokeStyle = '#ffe6cb'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.arc(p.x, p.y, r * .86, 3.5, 4.5); g.stroke();
+    g.restore();
+    const w = p.want * 10 + 13, ty = p.y - p.size - 46;
+    tag(p.x - w / 2, ty, p.want, false, 1);
+  }
+  if (stove.clatter > 0) cry('Ssssss!', 1786, 556, stove.clatter * 1.4);
+}
+function thread() {                        // a warm thread floats from the picture to the ghost's scarf
+  const q = ended() ? clamp((struck - THREAD()) / 2.2, 0, 1) : 0;
+  if (!q || q === 1) return;
+  const [fx, fy] = FACE[S.k], to = P.ghost, line = [];
+  const at = k => { const e = k * k * (3 - 2 * k); return [fx + (to.x - fx) * e, fy + (to.y - 30 - fy) * e - Math.sin(e * Math.PI) * 30 + Math.sin(k * 16) * 6]; };
+  for (let n = 0; n < 16; n++) line.push(at(Math.max(0, q - n * .012)));
+  g.lineCap = 'round'; g.strokeStyle = '#f1e2c0'; g.lineWidth = 4.5; path(line); g.strokeStyle = '#a8713c'; g.lineWidth = 2; path(line); g.lineCap = 'butt';
+}
+// a sound that has no speaker: pale handwriting in the air
+function cry(t, x, y, a) {
+  x = clamp(x, seen.x + 60, seen.x + seen.w - 60);                                           // always in view, even when the sound comes from across the room
+  g.save(); g.globalAlpha = clamp(a, 0, 1); g.font = '34px FellItalic,Georgia,serif'; g.textAlign = 'center'; g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(14,11,9,.8)'; g.lineWidth = 5; g.strokeText(t, x, y); g.fillStyle = '#efe6d0'; g.fillText(t, x, y); g.restore();
+}
+
+/* Chapter 3: the closed door and hatch, the letter and the floating books. Plain shapes stand in for any picture that hasn't loaded. */
+const STUDY = {                            // on the study-parts sheet: x, y, width, height. 9 of its pixels make one unit of the house
+  books: [[0, 0, 396, 112], [408, 0, 396, 112], [0, 124, 396, 111], [408, 124, 396, 111]], letter: [0, 248, 252, 176], hatch: [264, 248, 540, 82]
+};
+function studyRoom(spirit) {
+  const t = performance.now() / 1000, line = spirit ? '#141c20' : '#1c120b', [dx, dy, dw, dh] = SHUT[3][0], art = pic(spirit ? 'study-spirit' : 'study');
+  const sheet = pic(spirit ? 'study-parts-spirit' : 'study-parts'), put = ([x, y, w, h], tx, ty) => g.drawImage(sheet, x, y, w, h, tx, ty, w / 9, h / 9);
+  if (!thing('door', spirit, dx + 1, dy, dw - 2, dh)) rect([dx + 3, dy, dw - 6, dh], spirit ? '#26343a' : '#99704a');
+  rect([2070, UP, 60, 40], spirit ? '#172126' : '#2d241e'); 
+  if (sheet) put(STUDY.hatch, 2070, UP - 2.4); else { rect([2072, UP + 1, 56, 7], spirit ? '#4d5f67' : '#6b4c30'); rect([2095, UP + 3, 10, 3], line); }
+  if (art) {
+    const k = art.naturalWidth / 800, copy = (x, y, w, h, tx, ty) => g.drawImage(art, x * k, y * k, w * k, h * k, 1600 + tx, 60 + ty, w, h);
+    if (study.shiver > .6) copy(26, 72, 216, 194, 26 + Math.sin(t * 52) * 1.6, 72 + Math.abs(Math.sin(t * 41)) * -1.2);     // the shelves rattle
+  }
+  if (!S.n) {                              // the letter, leaning on the wall on top of the tall shelf
+    g.save(); g.translate(LETTER.x, 131); g.rotate(-.1 + Math.sin(t * 1.7) * .03);
+    if (sheet) put(STUDY.letter, -14, -11);
+    else {
+      g.fillStyle = spirit ? '#e6ece4' : '#eadfc4'; g.strokeStyle = line; g.lineWidth = 1.5; g.beginPath(); g.rect(-14, -11, 28, 19); g.fill(); g.stroke();
+      path([[-14, -11], [0, 1], [14, -11]]); g.fillStyle = spirit ? '#7d9095' : '#9a3324'; g.beginPath(); g.arc(0, 1, 3.4, 0, 7); g.fill(); g.stroke();
+    }
+    g.restore();
+  }
+  study.books.forEach((b, i) => {
+    const w = BOOK, cover = (spirit ? ['#8fa9ae', '#a9b9a8', '#8795ab', '#b3b09c'] : ['#7a3526', '#3f5a4a', '#34425c', '#9a7530'])[i % 4], loose = 1 - b.show, next = i === study.at + 1 && !study.hush && !S.n;
+    b.wake = toward(b.wake || 0, next ? 1 : 0, .04);
+    g.save(); g.globalAlpha = Math.max(b.show, spirit ? .32 + b.wake * .68 : .1 + b.wake * .25);          // sleeping books are faint, and the human can barely make any out until it's held
+    const stir = b.wake * loose * (t % 1.4 < .7 ? 1 : 0);                                       // the next one trembles, asking to be held
+    g.translate(b.x + Math.sin(t * 44) * 1.1 * stir, b.y); g.rotate(Math.sin(t * 1.6 + i * 2) * .05 * loose + Math.sin(t * 37) * .035 * stir);
+    if (stir) { g.strokeStyle = spirit ? 'rgba(222,232,222,.8)' : 'rgba(255,240,210,.8)'; g.lineWidth = 1.8; for (const d of [-1, 1]) { g.beginPath(); g.arc(d * 14, 5.5, 14, d < 0 ? 2.6 : -.5, d < 0 ? 3.7 : .6); g.stroke(); } }
+    if (sheet) { if (i > 3) g.scale(-1, 1); put(STUDY.books[i % 4], -w / 2, -1.5); }              // the fifth is the first one turned round
+    else {
+      g.strokeStyle = line; g.lineJoin = 'round'; g.lineWidth = 1.6; g.fillStyle = spirit ? '#e6ece4' : '#e2d5b6'; g.beginPath(); g.rect(-w / 2 + 2, 2, w - 4, 7); g.fill(); g.stroke();
+      g.lineWidth = 1.4; g.fillStyle = cover; for (const y of [0, 8]) { g.beginPath(); g.roundRect(-w / 2, y, w, 3, 1.2); g.fill(); g.stroke(); }
+      g.beginPath(); g.roundRect(-w / 2 - 1, 0, 5, 11, 2); g.fill(); g.stroke();
+    }
+    g.restore();
+  });
+}
+function hushed(spirit, x, y) {            // after a hard landing
+  const v = study.shiver;
+  if (!v) return;
+  rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${.45 * Math.min(1, v)})`);
+  cry('Shhh!', 1738 + Math.sin(performance.now() / 23) * Math.min(1.5, v), 120, v * 1.4);
+}
+// The guest book, on the little table in the hall.
+function guestBook(spirit) {
+  const x = 497, y = 594;
+  g.fillStyle = spirit ? '#1d2a30' : '#4a2c1f'; g.fillRect(x - 15, y - 3, 30, 4);
+  g.fillStyle = spirit ? '#dee8de' : '#e9dfc8'; g.strokeStyle = spirit ? '#26343a' : '#6d5f50'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x, y - 4); g.quadraticCurveTo(x - 7, y - 10, x - 14, y - 6); g.lineTo(x - 14, y - 3); g.lineTo(x + 14, y - 3); g.lineTo(x + 14, y - 6); g.quadraticCurveTo(x + 7, y - 10, x, y - 4); g.fill(); g.stroke();
 }
 const rect = (a, c) => { g.fillStyle = c; g.fillRect(a[0], a[1], a[2], a[3]); };
 const crackLine = [[800, 400], [792, 432], [809, 465], [795, 505], [806, 545], [798, 590]];
@@ -892,7 +1610,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'study-parts', 'study-parts-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = () => { i.ready = true; if (n.startsWith('girl')) showLooks(); };
   i.src = 'art/' + n + '.webp';
@@ -928,7 +1646,6 @@ function aliveHouse(cx, cy, cw, ch) {
   }
   for (const [x, y] of portraits) if (!painted(x, y, false)) rect([x, y, 66, 84], 'rgba(255,240,210,.09)');  // pale patch where a picture hung
   openings(false);
-  label('rgba(255,240,215,.4)');
   for (const x of ladders) {
     if (thing('ladder', false, x - 22, UP, 44, DOWN - UP)) continue;
     g.fillStyle = '#a5825a';
@@ -946,7 +1663,9 @@ function aliveHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(3, 7)) rect([s[0], s[1], s[2], 7], '#8a6b4b');                                // floorboards
   rect(crack, '#3d3028');
   g.strokeStyle = '#120d0a'; g.lineWidth = 4; path(crackLine);
-  boards(false); doorway(false); clock(false);
+  boards(false); doorway(false); clock(false); guestBook(false);
+  if (S.k === 2) kitchen(false);
+  if (S.k === 3) studyRoom(false);
 }
 function spiritHouse(cx, cy, cw, ch) {
   rect([cx, cy, cw, ch], '#26343a');
@@ -959,7 +1678,6 @@ function spiritHouse(cx, cy, cw, ch) {
     g.strokeRect(x, y, 66, 84); g.strokeRect(x + 7, y + 7, 52, 70);
     g.beginPath(); g.arc(x + 33, y + 33, 11, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 33, y + 72, 21, Math.PI, 0); g.stroke();
   }
-  label('rgba(222,232,222,.42)');
   g.strokeStyle = 'rgba(222,232,222,.45)';
   for (const x of ladders) { if (thing('ladder', true, x - 22, UP, 44, DOWN - UP)) continue; path([[x - 18, UP], [x - 18, DOWN]]); path([[x + 18, UP], [x + 18, DOWN]]); for (let y = UP + 24; y < DOWN; y += 28) path([[x - 18, y], [x + 18, y]]); }
   for (const l of ledges) {
@@ -973,7 +1691,9 @@ function spiritHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
   g.strokeRect(0, 60, W, 640);
   g.setLineDash([10, 12]); g.strokeStyle = '#d9b36a'; g.strokeRect(...crack); g.setLineDash([]);              // the way through
-  boards(true); doorway(true); clock(true);
+  boards(true); doorway(true); clock(true); guestBook(true);
+  if (S.k === 2) kitchen(true);
+  if (S.k === 3) studyRoom(true);
 }
 const INK = { true: '#dee8de', false: '#8a6b4b' };
 let falling = [], seenBroken = 0;
@@ -1004,15 +1724,19 @@ function boards(spirit) {
 let lift = 0, handAt = 9, struck = 0, turned = 0;
 function animate(dt) {                     // small movements, worked out here from the shared facts
   lift = toward(lift, doorOpen() ? 1 : 0, dt * 7);
-  const to = 9 + S.s + (S.c === 1 ? .9 : 0);
+  const to = S.s === 3 && struck > SNAP ? 11.8 : 9 + S.s + (S.c === 1 ? .9 : 0);     // the minute hand: a quarter to twelve, midnight, then back to 11:59
   handAt = S.s === 0 && handAt > 10.5 ? 9 : toward(handAt, to, dt * (to > handAt ? .75 : 1.6));
+  if (S.k === 2) easeStove(dt);
+  if (S.k === 3) easeStudy(dt);
+  if (stove.boils !== stove.seen) { stove.seen = stove.boils; stove.clatter = 2; }
+  stove.clatter = Math.max(0, stove.clatter - dt);
+  stove.fill = S.k === 2 && S.c === 1 ? Math.min(1, stove.fill + dt * 1000 / STEADY) : S.k === 2 && !shining() ? 0 : Math.max(0, stove.fill - dt * 3);
   if (act.alive === 2) turned += dt * (S.c === 1 ? 7 : 1.2);
-  struck = S.s === 3 ? struck + dt : 0;
+  struck = ended() ? struck + dt : 0;
   const fresh = mask.alive & ~seenBroken; seenBroken = mask.alive;
   for (let i = 0; i < BOARDS; i++) if (bit(fresh, i)) falling.push({ i, at: performance.now() });
   falling = falling.filter(f => performance.now() - f.at < 800);
 }
-const chimeOver = () => struck > 1.6;
 function doorway(spirit) {
   const [x, y, w, h] = door, up = lift * 92, by = 645 - lift * 34;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -1029,13 +1753,14 @@ function doorway(spirit) {
 }
 function clock(spirit) {
   const { x, y } = HAND, line = spirit ? INK.true : '#2d1c11';
-  const swing = S.s === 3 ? Math.sin(performance.now() / 300) : 0, a = handAt * Math.PI / 6;
+  const swing = S.k === 1 && S.s === 3 && struck < SNAP ? Math.sin(performance.now() / 300) : 0, hour = (11 + handAt / 12) * Math.PI / 6, a = handAt * Math.PI / 6;
   for (const [w, c] of spirit ? [[3, line]] : [[6, '#1c130c'], [3, '#8f8d86']]) { g.lineWidth = w; g.strokeStyle = c; path([[x + 40, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]); }   // rod to the crank
   if (thing('clock', spirit, x - 56, y - 75, 112, 265)) {
     const bx = x + Math.sin(swing * .2) * 72, by = y + 62 + Math.cos(swing * .2) * 72;
     g.strokeStyle = g.fillStyle = spirit ? '#dee8de' : '#b8924e'; g.lineWidth = 2.5; path([[x, y + 62], [bx, by]]);
     g.beginPath(); g.arc(bx, by, 7, 0, 7); g.fill();
-    g.lineWidth = 5; g.strokeStyle = spirit ? '#d9b36a' : '#2d1c11'; path([[x, y - 4], [x + Math.sin(a) * 25, y - 4 - Math.cos(a) * 25]]);
+    g.lineWidth = 5; g.strokeStyle = spirit ? '#7d918f' : '#5b4331'; path([[x, y - 4], [x + Math.sin(hour) * 14, y - 4 - Math.cos(hour) * 14]]);
+    g.lineWidth = 4; g.strokeStyle = spirit ? '#d9b36a' : '#2d1c11'; path([[x, y - 4], [x + Math.sin(a) * 25, y - 4 - Math.cos(a) * 25]]);
     if (spirit && S.f && S.s < 3) { g.lineWidth = 2.5; g.beginPath(); g.arc(x, y - 4, 36, 0, 7); g.stroke(); }
   } else plainClock(x, y, spirit, line, swing * .3, a);
   g.save(); g.translate(CRANK.x, CRANK.y); g.rotate(turned);
@@ -1044,8 +1769,8 @@ function clock(spirit) {
     g.lineWidth = 6; g.strokeStyle = spirit ? INK.true : '#c9c9c4'; path([[0, 0], [24, 0]]);
   }
   g.restore();
-  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
-  const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'Too far apart. Both let go, then grab together.' : S.c === 3 ? 'It struck! Both let go, then go again.' : S.c === 1 ? 'Keep holding' : '';
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s && struck < SNAP ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
+  const say = !S.f || S.s === 3 ? '' : S.c === 2 ? 'It heard one of you, then the other. Let go, then together.' : S.c === 3 ? 'It struck! Let go, and ask it again.' : S.c === 1 ? 'It’s moving. Hold on!' : '';
   if (say) note(say, x + 78, y + 92, 'left');
 }
 function plainClock(x, y, spirit, line, swing, a) {
@@ -1059,20 +1784,21 @@ function plainClock(x, y, spirit, line, swing, a) {
   g.lineWidth = 6; g.strokeStyle = spirit ? '#d9b36a' : 'rgba(45,28,17,.75)'; path([[x, y - 4], [x + Math.sin(a) * 38, y - 4 - Math.cos(a) * 38]]);
 }
 function note(t, x, y, align) {
-  g.font = '17px Georgia,serif'; const w = g.measureText(t).width + 18;
+  const u = 1 / zoom;                       // the same size on screen however close the view is
+  g.font = `${17 * u}px Georgia,serif`; const w = g.measureText(t).width + 18 * u;
   if (align !== 'left') x -= w / 2;
-  g.fillStyle = '#e9dfc8'; g.beginPath(); g.roundRect(x, y - 19, w, 28, 3); g.fill();
-  g.fillStyle = '#2b2420'; g.textAlign = 'left'; g.fillText(t, x + 9, y);
+  x = clamp(x, seen.x + 5 * u, Math.max(seen.x + 5 * u, seen.x + seen.w - w - 5 * u));
+  g.fillStyle = '#e9dfc8'; g.beginPath(); g.roundRect(x, y - 19 * u, w, 28 * u, 3 * u); g.fill();
+  g.fillStyle = '#2b2420'; g.textAlign = 'left'; g.fillText(t, x + 9 * u, y);
 }
 function prompt(role) {
   const p = P[role], t = target(role), key = !$('pads').hidden ? 'Use' : mode === 'local' && role === 'ghost' ? 'Enter' : 'E';
   let say = '';
-  if (t && !p.holding) say = 'Hold ' + key;
+  if (t && !p.holding && !(t === STOVE && stove.grip > 0)) say = 'Hold ' + key;
   else if (!t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) say = key + (bit(mask.ghost, i) ? ' to rub out' : ' to mark'); }
   if (say) note(say, p.x, p.y - SIZE[role].h - 22);
 }
 function path(a) { g.beginPath(); a.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
-function label(c) { g.fillStyle = c; g.font = 'italic 19px Georgia,serif'; g.textAlign = 'left'; for (const r of rooms) g.fillText(r.n, r.x + (r.pic === 'landing' ? 150 : 32), r.y + 34); }   // the landing has a window in that corner
 
 /* Each sheet is a row of poses in equal cells, all facing right, with the feet on the same line.
    SPRITE is how many of the sheet's pixels make one unit of the house. */
@@ -1095,7 +1821,8 @@ function pose(sheet, c, i, p, o) {         // o: up, tilt, wide, tall
 function drawKid(p, sheet, gone) {
   const t = performance.now() / 1000, n = gait.alive.n, breath = Math.sin(t * 2.1);
   g.save(); g.globalAlpha = gone ? .35 : 1;
-  if (act.alive === CRANK.id) { pose(sheet, KID, 5, { ...p, f: CRANK.x >= p.x ? 1 : -1 }, { tall: 1 + Math.sin(turned) * .02 }); }
+  const tending = S.k === 2 && stove.grip > 0 && p.m === 0 && Math.abs(p.x - STOVE.x) < STOVE.r;                       // hands stay on the crank between one pull and the next
+  if (act.alive === CRANK.id || tending) { pose(sheet, KID, 5, { ...p, f: (tending ? STOVE.x : CRANK.x) >= p.x ? 1 : -1 }, { tall: 1 + Math.sin(turned) * .02, tilt: tending ? stove.spin * .008 : 0 }); }
   else if (p.m === 3) pose(sheet, KID, 4, p, { flip: p.f * (Math.floor(n / CLIMB) % 2 ? -1 : 1) });
   else if (p.m === 2) pose(sheet, KID, 3, p, {});
   else if (p.m === 1) pose(sheet, KID, STEPS[Math.floor(n / STRIDE) % 4], p, { up: Math.abs(Math.sin(n / STRIDE * Math.PI / 2)) * 1.5 });
@@ -1103,13 +1830,18 @@ function drawKid(p, sheet, gone) {
   g.restore();
 }
 function drawSpook(p, sheet, spirit, gone) {
-  const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = S.s === 3 && struck > 0;
+  const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = ended() && struck > 0 && struck < (S.k > 1 ? 3 : SNAP);
   g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
-  if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : (HAND.x >= p.x ? 1 : -1) }, { up });
+  if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : ((S.k === 3 ? (study.books[act.ghost - 20] || p).x + p.f : S.k === 2 ? (PANS[act.ghost - 10] || p).x : HAND.x) >= p.x ? 1 : -1) }, { up });
   else if (won) pose(sheet, SPOOK, 3, p, { up: up + Math.abs(Math.sin(t * 5)) * 6 });
   else if (gait.ghost.gliding) pose(sheet, SPOOK, 1, p, { up });
   else pose(sheet, SPOOK, 0, p, { up, tilt: Math.sin(t * 1.3) * .025 });
   g.restore();
+  const warm = S.k < 2 ? 0 : S.k - 2 + (struck > THREAD() + 2.2);                              // one warm thread for each picture that can rest
+  for (let i = 0; i < warm; i++) {
+    g.save(); g.translate(p.x, p.y - up + i * 3.2); g.scale(p.f, 1); g.lineWidth = 1.8; g.strokeStyle = i % 2 ? '#8a5a34' : '#c98a4a';
+    g.beginPath(); g.moveTo(-9, -31); g.quadraticCurveTo(1, -23, 11, -30); g.stroke(); g.restore();
+  }
 }
 function drawAlive(p, spirit, gone) {
   if (pic('kid')) return drawKid(p, humanLook() === 'girl' ? pic('girl-moves') : pic('kid'), gone);
@@ -1196,10 +1928,23 @@ function hit(name, at, loud = 1) {         // at: where it happened. Online, thi
   const far = me && at ? clamp(1.15 - Math.hypot(at.x - me.x, at.y - me.y) / 1100, .12, 1) : 1;
   return clip ? start(clip, v * loud * far, files.length > 1 ? .94 + Math.random() * .12 : 1) : null;
 }
+function shush() {                         // the room's own "shhh": a breath of noise that swells and dies away
+  if (!air) return;
+  const long = 1.1, b = air.createBuffer(1, air.sampleRate * long, air.sampleRate), d = b.getChannelData(0), s = air.createBufferSource(), f = air.createBiquadFilter(), v = air.createGain(), t = air.currentTime + .18;
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  f.type = 'bandpass'; f.frequency.value = 3600; f.Q.value = .8; s.buffer = b;
+  v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.32, t + .12); v.gain.setValueAtTime(.32, t + .55); v.gain.linearRampToValueAtTime(0, t + long);
+  s.connect(f); f.connect(v); v.connect(master); s.start(t);
+}
 function wanted() {                        // how loud each loop should be right now. This is what makes the music follow the game
   if (!playing()) return { piano: .5, wind: .2 };
-  const won = S.s === 3;
-  if (won) return { piano: chimeOver() ? .5 : 0, ticking: .15, wind: .1, room: .3 };
+  if (S.i < DONE) return scene() < 3 ? { piano: scene() ? .3 : .12, wind: scene() ? .25 : .6 } : { piano: .55, wind: .2 };              // the party gets closer as you sign
+  if (S.k === 2) {
+    const near = ended() ? 0 : clamp((heat - .6) / .4, 0, 1);
+    return { base: ended() ? 0 : .5 * Math.sqrt(1 - near), piano: ended() ? .6 : 0, tense: .4 * Math.sqrt(near), wind: .2, room: .5, crank: .3 * clamp(Math.abs(stove.spin) / 5, 0, 1) };
+  }
+  if (S.k === 3) return { base: ended() ? 0 : .5, piano: ended() ? .6 : 0, tense: study.books.some(b => b.show && P.alive.y < 330) && P.alive.x < 2200 && P.alive.x > 1850 ? .25 : 0, wind: .2, room: .5 };
+  if (S.s === 3) return struck < SNAP ? { piano: struck > 1.6 ? .7 : 0, wind: .1, room: .3 } : struck < WISPS ? { wind: .6, room: .3 } : { base: .4, wind: .25, room: .4 };
   const danger = S.f ? [.3, .55, .8][S.s] : S.d && P.alive.y <= UP + 1 ? .7 : 0;      // the clock builds step by step; the rotten floor is tense throughout
   return {
     base: .5 * Math.sqrt(1 - danger), tense: .4 * Math.sqrt(danger), wind: .22, room: .5,
@@ -1221,7 +1966,8 @@ function listen(dt) {                      // spots what has just changed, and p
   const a = P.alive, gh = P.ghost, now = {
     round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
     broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
-    air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt
+    air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt,
+    pans: S.n, boils: stove.boils, rackets: study.rackets, bell: S.k === 2 && S.n === 4 ? Math.min(3, 1 + Math.floor(struck / 1.1)) : 0, page: scene(), ink: Math.ceil(pen.n * 2), snapped: S.k === 1 && S.s === 3 && struck > SNAP, freed: S.k === 1 && S.s === 3 && struck > WISPS
   };
   const was = ear; ear = now;
   if (was.round !== now.round) { if (ringing) ringing.stop(); ringing = null; return; }  // a new round, or back to the menu: nothing has happened yet
@@ -1233,8 +1979,18 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.broken & ~was.broken) hit('snap', a);
   if (now.marks !== was.marks) hit('chalk', gh);
   if (now.open !== was.open) { hit('bolt', BOLT); if (now.open) hit('door', BOLT); }
+  if (now.page === 1 && was.page === 0) hit('door');
+  if (now.page === 3 && was.page === 2) hit('whoosh');
+  if (now.page === 2 && now.ink > was.ink) hit('chalk');                                                              // the pen scratching
+  if (now.snapped && !was.snapped) { if (ringing) ringing.stop(); ringing = null; hit('snap'); hit('bolt'); hit('land'); }     // the chimes are cut short
+  if (now.freed && !was.freed) hit('whoosh');
+  if (now.boils > was.boils) { hit('whoosh', STOVE, 2.5); hit('snap', STOVE); hit('bolt', PANS[1]); }
+  if (now.pans > was.pans && now.pans < 4) hit('strike', S.k === 2 ? PANS[1] : LETTER, .3);
+  if (now.rackets > was.rackets) { hit('land', a, 2); hit('snap', a, .5); shush(); }
+  if (now.bell > was.bell) hit('strike');
   if (now.struck > was.struck) ringing = hit(now.struck === 3 ? 'twelve' : 'strike');
 }
+document.querySelector('.foot .credits').innerHTML = document.querySelector('.end .credits').innerHTML;   // the same credits on both screens
 const quietButtons = document.querySelectorAll('.quiet');
 function setQuiet(q) {
   muted = q; store.set('quiet', q ? 'yes' : '');
@@ -1249,8 +2005,17 @@ let last = performance.now(), spare = 0;
 const TICK = 1 / 120;
 function frame(t) {
   const dt = Math.min(.1, (t - last) / 1000); last = t;
-  if (!playing()) { tags(); listen(dt); return requestAnimationFrame(frame); }
-  spare += dt;
+  if (!playing()) { tags(); speak(dt); showSpeaker(); showOpening(); listen(dt); return requestAnimationFrame(frame); }
+  if (opening()) {                         // nobody walks until the book is signed
+    const on = k => k.use || tapped ? TURN : 0;
+    if (mode === 'local') { act.alive = on(held.wasd); act.ghost = on(held.arrows); } else act[net.role] = on(anyKeys());
+    P.alive.wasUse = P.ghost.wasUse = true;
+    write(dt);
+  } else {
+    spare += dt; wonder(dt);
+    if (S.k === 2 && (mode === 'local' || net.role === 'alive')) tendStove(dt);
+    if (S.k === 3 && (mode === 'local' || net.role === 'alive')) tendBooks(dt);
+  }
   while (spare >= TICK) {
     spare -= TICK;
     if (mode === 'local') { use('alive', held.wasd); use('ghost', held.arrows); step(P.alive, held.wasd, TICK); step(P.ghost, held.arrows, TICK); }
@@ -1258,7 +2023,7 @@ function frame(t) {
   }
   if (mode === 'online') { slide(net, Date.now(), dt); tell(net, Date.now(), false); }
   if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
-  animate(dt); walked(dt); tags(); listen(dt);
+  animate(dt); walked(dt); tags(); speak(dt); showSpeaker(); showOpening(); listen(dt);
   g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
   for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
   requestAnimationFrame(frame);
