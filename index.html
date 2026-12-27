@@ -51,6 +51,8 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .panel button.main,.foot button.main{background:var(--rust);border-color:var(--rust);color:#fff6e6}
 .panel button.main:hover,.foot button.main:hover{background:#a64a2c}
 .row{display:flex;gap:10px;margin-top:14px}
+.credits{margin:0;font-size:14px;color:#a99f8a}.credits a{color:#cfc5ae}
+.credits .quiet{border-color:#8d8370;color:#efe6d0;padding:5px 11px;margin-right:10px}.credits .quiet:hover{background:rgba(239,230,208,.14)}
 #menu #err{color:#ffc9a8;margin:0;max-width:46ch}
 /* room lobby: a side each, and a gap in the middle until you choose */
 #lobby{--mid:clamp(150px,24vw,330px);--left:calc((100% - var(--mid))/4);position:fixed;inset:0;display:grid;grid-template-columns:1fr var(--mid) 1fr;grid-template-rows:auto 1fr auto;background:#171512;color:#efe6d0;overflow:hidden}
@@ -112,7 +114,7 @@ form input::placeholder{text-transform:none;color:#86775f}
 #bar button{padding:4px 11px}
 #status{flex:1;min-width:150px}
 #bar.two #ctlalive{flex:0 0 calc(50% - 21px)}
-#leave{margin-left:auto}
+#bar .quiet{margin-left:auto}
 #code{font-weight:700;letter-spacing:.09em;user-select:text;-webkit-user-select:text}
 #pads{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
 #pads div{display:flex;gap:8px}
@@ -129,6 +131,7 @@ form input::placeholder{text-transform:none;color:#86775f}
   <button id="copy" type="button">Copy link</button>
   <div class="ctl" id="ctlalive"></div>
   <div class="ctl" id="ctlghost"></div>
+  <button class="quiet" type="button"></button>
   <button id="leave" type="button">Leave</button>
 </div>
 
@@ -194,6 +197,7 @@ form input::placeholder{text-transform:none;color:#86775f}
       <div class="row"><button type="button" id="local" class="main">Start game</button><button type="button" class="back">Back</button></div>
     </div>
     <p id="err" role="alert" hidden></p>
+    <p class="credits"><button class="quiet" type="button"></button> Some sounds by <a href="https://freesound.org/people/johanwestling/sounds/460179/" target="_blank" rel="noopener">johanwestling</a>, <a href="https://freesound.org/people/klankbeeld/sounds/253202/" target="_blank" rel="noopener">klankbeeld</a> and <a href="https://freesound.org/people/Jagadamba/sounds/258053/" target="_blank" rel="noopener">Jagadamba</a> on Freesound, trimmed (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
   </div>
 </div>
 
@@ -219,6 +223,7 @@ form input::placeholder{text-transform:none;color:#86775f}
   </div>
   <div class="foot">
     <button id="lobbyLeave" type="button">Leave</button>
+    <button class="quiet" type="button"></button>
     <label class="field">Your name<input id="myName" maxlength="16" autocomplete="off"></label>
     <span id="say" role="status"></span>
     <button id="ready" type="button">Ready</button>
@@ -1085,12 +1090,123 @@ function drawGhost(p, spirit, gone) {
   g.restore();
 }
 
+/* ---------- sound and music ----------
+   Nothing is sent online for this: each device listens to the same facts it draws from.
+   Everything still works without the files, just quietly. */
+const LOOPS = {                            // file, exact length in seconds, how long a full fade takes
+  base: ['music/game/always_playing_loop', 77.35, 3], tense: ['music/game/tense_loop', 35.1, 3], piano: ['music/game/menu_loop', 115.751, 2.5],
+  wind: ['sounds/game/wind_loop', 33.1, 2], room: ['sounds/game/quiet_room_loop', 31, 2],
+  ticking: ['sounds/game/clock_ticking_loop', 20.73, 1], crank: ['sounds/game/crank_loop', 6.72, .15]
+};
+const HITS = {                             // how loud each one is; a list means pick a different one each time
+  step: [.3, 'step_1', 'step_2', 'step_3'], land: [.4, 'jump_land_1', 'jump_land_2'], rung: [.3, 'ladder_1', 'ladder_2', 'ladder_3'],
+  whoosh: [.16, 'ghost_whoosh'], chalk: [.35, 'chalk'], bolt: [.6, 'bolt'], door: [.4, 'door'], snap: [.7, 'wood_snap'],
+  strike: [.6, 'clock_strike_once'], twelve: [.45, 'clock_strike_12']
+};
+let air = null, master = null, muted = store.get('quiet') === 'yes';
+const clips = {}, loops = {}, lastHit = {};
+for (const n in LOOPS) loops[n] = { level: 0, on: null };
+async function fetchClip(file) {           // opened straight from a folder, browsers refuse to fetch, so use a plain player instead
+  try {
+    if (location.protocol === 'file:') throw 0;
+    clips[file] = { buffer: await air.decodeAudioData(await (await fetch(file + '.mp3')).arrayBuffer()) };
+  } catch { const el = new Audio(file + '.mp3'); el.preload = 'auto'; clips[file] = { el }; }
+}
+async function wakeSound() {               // browsers only allow sound after a click or a key
+  if (air) { if (air.state !== 'running' && !document.hidden) air.resume().catch(() => {}); return; }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  air = new Ctx(); master = air.createGain(); master.gain.value = muted ? 0 : 1; master.connect(air.destination);
+  air.resume().catch(() => {});
+  await fetchClip(LOOPS.piano[0]);         // the menu's music first
+  for (const n in HITS) HITS[n].slice(1).forEach(f => fetchClip('sounds/game/' + f));
+  for (const n in LOOPS) if (n !== 'piano') fetchClip(LOOPS[n][0]);
+}
+for (const e of ['pointerup', 'keydown']) addEventListener(e, wakeSound, true);
+document.addEventListener('visibilitychange', () => {
+  if (!air) return;
+  if (document.hidden) { air.suspend().catch(() => {}); for (const n in loops) if (loops[n].on && loops[n].on.el) { loops[n].on.stop(); loops[n].on = null; } }
+  else air.resume().catch(() => {});
+});
+function start(clip, loud, speed, length) { // plays a clip once, or round and round when given its length
+  if (clip.el) {
+    const el = clip.el.cloneNode(); el.loop = !!length; el.playbackRate = speed;
+    const set = v => { el.volume = muted ? 0 : clamp(v, 0, 1); };
+    set(loud); el.play().catch(() => {});
+    return { el, set, stop: () => el.pause() };
+  }
+  const s = air.createBufferSource(), v = air.createGain();
+  s.buffer = clip.buffer; s.playbackRate.value = speed; v.gain.value = loud; s.connect(v); v.connect(master);
+  if (length) {                            // some browsers leave a sliver of silence at each end of an mp3, so step over it
+    const pad = clip.buffer.duration > length + .02 ? 1105 / 44100 : 0;
+    s.loop = true; s.loopStart = pad; s.loopEnd = Math.min(pad + length, clip.buffer.duration); s.start(0, pad);
+  } else s.start();
+  return { set: x => { v.gain.value = x; }, stop: () => { v.gain.setTargetAtTime(0, air.currentTime, .15); s.stop(air.currentTime + 1); } };
+}
+function hit(name, at, loud = 1) {         // at: where it happened. Online, things further from you are quieter
+  if (!air) return null;
+  const [v, ...files] = HITS[name];
+  let i = Math.floor(Math.random() * files.length);
+  if (files.length > 1 && i === lastHit[name]) i = (i + 1) % files.length;
+  lastHit[name] = i;
+  const clip = clips['sounds/game/' + files[i]], me = mode === 'online' && net && P[net.role];
+  const far = me && at ? clamp(1.15 - Math.hypot(at.x - me.x, at.y - me.y) / 1100, .12, 1) : 1;
+  return clip ? start(clip, v * loud * far, files.length > 1 ? .94 + Math.random() * .12 : 1) : null;
+}
+function wanted() {                        // how loud each loop should be right now. This is what makes the music follow the game
+  if (!playing()) return { piano: .5, wind: .2 };
+  const won = S.s === 3;
+  if (won) return { piano: chimeOver() ? .5 : 0, ticking: .15, wind: .1, room: .3 };
+  const danger = S.f ? [.3, .55, .8][S.s] : S.d && P.alive.y <= UP + 1 ? .7 : 0;      // the clock builds step by step; the rotten floor is tense throughout
+  return {
+    base: .5 * Math.sqrt(1 - danger), tense: .4 * Math.sqrt(danger), wind: .22, room: .5,
+    ticking: S.f ? S.c === 1 ? .7 : [0, .3, .5][S.s] : 0, crank: act.alive === CRANK.id ? S.c === 1 ? .4 : .15 : 0
+  };
+}
+let ear = {}, ringing = null;
+function listen(dt) {                      // spots what has just changed, and plays it
+  if (!air) return;
+  const want = wanted();
+  for (const n in loops) {
+    const l = loops[n], [file, length, fade] = LOOPS[n], to = want[n] || 0, clip = clips[file];
+    if (!clip || document.hidden) continue;
+    l.level = toward(l.level, to, dt / fade);
+    if (l.level > 0 && !l.on) l.on = start(clip, l.level, 1, length);
+    else if (l.on && !l.level) { l.on.stop(); l.on = null; }
+    else if (l.on) l.on.set(l.level);
+  }
+  const a = P.alive, gh = P.ghost, now = {
+    round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
+    broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
+    air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt
+  };
+  const was = ear; ear = now;
+  if (was.round !== now.round) { if (ringing) ringing.stop(); ringing = null; return; }  // a new round, or back to the menu: nothing has happened yet
+  if (!playing()) return;
+  if (a.m === 1 && was.m === 1 && now.step > was.step) hit('step', a);
+  if (a.m === 3 && was.m === 3 && now.rung > was.rung) hit('rung', a);
+  if (was.m === 2 && a.m < 2 && was.air > .2) hit('land', a, Math.min(1, .5 + was.air));
+  if (now.gliding && !was.gliding && was.still > .8) hit('whoosh', gh);
+  if (now.broken & ~was.broken) hit('snap', a);
+  if (now.marks !== was.marks) hit('chalk', gh);
+  if (now.open !== was.open) { hit('bolt', BOLT); if (now.open) hit('door', BOLT); }
+  if (now.struck > was.struck) ringing = hit(now.struck === 3 ? 'twelve' : 'strike');
+}
+const quietButtons = document.querySelectorAll('.quiet');
+function setQuiet(q) {
+  muted = q; store.set('quiet', q ? 'yes' : '');
+  if (master) master.gain.value = q ? 0 : 1;
+  quietButtons.forEach(b => { b.textContent = q ? 'Sound is off' : 'Sound is on'; });
+}
+quietButtons.forEach(b => { b.onclick = () => { setQuiet(!muted); b.blur(); }; });
+setQuiet(muted);
+
 /* ---------- the loop ---------- */
 let last = performance.now(), spare = 0;
 const TICK = 1 / 120;
 function frame(t) {
   const dt = Math.min(.1, (t - last) / 1000); last = t;
-  if (!playing()) { tags(); return requestAnimationFrame(frame); }
+  if (!playing()) { tags(); listen(dt); return requestAnimationFrame(frame); }
   spare += dt;
   while (spare >= TICK) {
     spare -= TICK;
@@ -1099,7 +1215,7 @@ function frame(t) {
   }
   if (mode === 'online') { slide(net, Date.now(), dt); tell(net, Date.now(), false); }
   if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
-  animate(dt); walked(dt); tags();
+  animate(dt); walked(dt); tags(); listen(dt);
   g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
   for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
   requestAnimationFrame(frame);
