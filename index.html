@@ -423,7 +423,7 @@ function resetRound(state) {
   P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
   falling = []; seenBroken = 0; struck = 0;
   heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0] };
-  study = { hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
+  study = { at: -1, hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
   pen = { n: S.k > 1 ? 1 : 0, ready: false }; page = { i: -1 };
   stuck = { alive: [0, 0, 0, 0], ghost: [0, 0, 0, 0] };
   voice = { alive: newVoice(), ghost: newVoice() };
@@ -444,9 +444,8 @@ const target = role => {
     if (role === 'alive') return p.y < 160 && near(LETTER) ? LETTER : null;
     if (study.hush) return null;
     const reach = i => far({ x: study.books[i].x, y: study.books[i].y + 34 }), mine = p.holding - BOOKS[0].id;   // a book is held from just below
-    if (p.holding && reach(mine) < 60) return BOOKS[mine];
-    const i = reach(0) < reach(1) ? 0 : 1;
-    return reach(i) < 46 ? BOOKS[i] : null;
+    if (p.holding && awake(mine) && reach(mine) < 60) return BOOKS[mine];
+    return [study.at + 1, study.at].map(i => BOOKS[i] && reach(i) < 44 ? BOOKS[i] : null).find(Boolean) || null;           // the next book comes first
   }
   if (role === 'ghost' && !S.d && near(BOLT)) return BOLT;
   if (S.f && S.s < 3) { const t = role === 'alive' ? CRANK : HAND; if (near(t)) return t; }
@@ -534,31 +533,34 @@ const THREADS = { 2: 13.6, 3: 17.2 }, FACE = { 2: [1860, 480], 3: [1902, 128] };
 const THREAD = () => THREADS[S.k];
 
 /* ---------- Chapter 3: the study ----------
-   The sailor's letter is on top of the tall shelf. Two books drift between the desk and the shelves.
+   The sailor's letter is on top of the tall shelf. Five small books make a winding path to it from the desk.
+   They wake one at a time: only the next one along can be held, so nobody skips ahead.
    A book only bears the human while the ghost holds it. Let go, and it sinks slowly under them, then gives way.
    Falling hard on the floorboards wakes the room: it says shhh, and the books float out of reach for a moment.
    The human's own device moves the books and sends them along with their position. */
-const BOOKS = [{ id: 20, x: 2084, y: 236 }, { id: 21, x: 1946, y: 208 }], BOOK = 66, LETTER = { id: 22, x: 1690, y: 124, r: 44 };
-const SINK = 17, GIVES = 78, HARD = 680;   // how fast a book sinks, how far before it gives way, and how fast a fall has to be to make a racket
+const BOOKS = [{ id: 20, x: 2128, y: 236 }, { id: 21, x: 2038, y: 260 }, { id: 22, x: 1954, y: 232 }, { id: 23, x: 2022, y: 200 }, { id: 24, x: 1924, y: 180 }];
+const BOOK = 44, LETTER = { id: 30, x: 1690, y: 124, r: 44 };
+const SINK = 15, GIVES = 64, HARD = 680;   // how fast a book sinks, how far before it gives way, and how fast a fall has to be to make a racket
 const studyLedges = [{ x: 2214, y: 256, w: 132 }, { x: 1740, y: 176, w: 100 }, { x: 1631, y: 140, w: 114 }];      // the desk and the two shelves, where they are in the painting
-let study;                                 // hush: seconds until the books come back down. Each book: hold how long it still bears after being let go, rest how long it won't
+let study;                                 // at: the last book the human stood on, or -1. hush: seconds until the books come back down. Each book: hold how long it still bears after being let go, rest how long it won't
 const onBook = i => { const a = P.alive, b = study.books[i]; return Math.abs(a.x - b.x) < BOOK / 2 + 15 && Math.abs(a.y - b.y) < 12 && a.m !== 2; };
-const holds = i => act.ghost === BOOKS[i].id;
+const holds = i => act.ghost === BOOKS[i].id, awake = i => i === study.at || i === study.at + 1;
 function bookLedges() {
   return study.books.map((b, i) => ({ x: b.x - BOOK / 2, y: b.y, w: BOOK, book: i, bears: !study.hush && !b.rest && (b.hold > 0 || P.alive.on === i) })).filter(l => l.bears);
 }
+const aloft = i => 84 + i % 3 * 14;        // where they wait out a racket
+function adrift(b, i, dt) { b.drift += dt * (.6 + i % 3 * .12); return [BOOKS[i].x + Math.sin(b.drift) * 14, BOOKS[i].y + Math.cos(b.drift * 1.3) * 5]; }
 function racket() { study.hush = 3.4; study.rackets++; }
 function tendBooks(dt) {
   study.hush = Math.max(0, study.hush - dt);
   study.books.forEach((b, i) => {
     const home = BOOKS[i], on = P.alive.on === i;
     b.hold = holds(i) ? .3 : Math.max(0, b.hold - dt); b.rest = Math.max(0, b.rest - dt);
-    if (study.hush) b.y = toward(b.y, 96 + i * 12, 190 * dt);
+    if (study.hush) b.y = toward(b.y, aloft(i), 190 * dt);
     else if (holds(i)) b.y = toward(b.y, home.y, 70 * dt);
     else if (on) { b.y += SINK * dt; if (b.y > home.y + GIVES) { b.rest = 1; P.alive.on = -1; } }
     else {
-      b.drift += dt * (.8 - i * .15);
-      b.x = toward(b.x, home.x + Math.sin(b.drift) * 26, 60 * dt); b.y = toward(b.y, home.y + Math.cos(b.drift * 1.3) * 6, 60 * dt);
+      const [x, y] = adrift(b, i, dt); b.x = toward(b.x, x, 60 * dt); b.y = toward(b.y, y, 60 * dt);
     }
     if (on && P.alive.on === i) P.alive.y = b.y;                                                // whoever stands on it goes with it
   });
@@ -567,7 +569,7 @@ function easeStudy(dt) {                   // the look of it, and on the ghost's
   const v = study, mine = mode === 'local' || (net && net.role === 'alive');
   if (v.rackets !== v.seen) { v.seen = v.rackets; v.shiver = 2.2; if (!mine) v.hush = 3.4; }
   v.shiver = Math.max(0, v.shiver - dt);
-  if (!mine) { v.hush = Math.max(0, v.hush - dt); for (const b of v.books) { const e = 1 - Math.exp(-dt * 9); b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; } }
+  if (!mine) { v.hush = Math.max(0, v.hush - dt); v.books.forEach((b, i) => { if (!awake(i)) { [b.tx, b.ty] = adrift(b, i, dt); if (v.hush) b.ty = aloft(i); } const e = 1 - Math.exp(-dt * 9); b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; }); }
   v.books.forEach((b, i) => { b.show = toward(b.show, holds(i) || onBook(i) ? 1 : 0, dt * 5); });
   const a = P.alive;
   if (a.m !== 2) v.mood = a.x < 1850 && a.y < 200 ? 3 : a.y < 330 ? 1 : 0;                       // which hint fits: on the floor, up among the books, or at the shelves
@@ -663,13 +665,13 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
 }, 3: {                                    // 0 on the floor, 1 up among the books, 2 after a racket, 3 at the shelves
   alive: [
     ["Dusty books lean like tired old men. There's a letter on top of the tallest shelf, much too high to reach from down here.", 'Go right and jump up onto the desk. Your friend can hold a floating book still for you to jump to.'],
-    ["There's nothing out there but cobwebs and air. You'd have to be mad to jump.", 'Jump to the first book while your friend holds it. It sinks slowly once they let go, so jump again as soon as they have the next one.'],
+    ["There's nothing out there but cobwebs and air. You'd have to be mad to jump.", 'Jump to the book your friend is holding. It sinks slowly once they let go, so jump again as soon as they have the next one. There are five.'],
     ['Something hisses in the shadows, and the whole room shivers. It was your boots on the bare boards.', 'Falling from high up wakes the room. Wait a moment, and the books will come back down.'],
     ['The shelf creaks, but it holds. The letter is one hop away.', 'Hop up onto the tall shelf and take the letter.']
   ],
   ghost: [
-    ["The young sailor's trunk is already packed. Only his goodbye letter never made it downstairs.", 'When your friend is up on the desk, float under the nearest book and hold it still.'],
-    ['Two leather books drift across the room. Hold one from below, and it will bear a pair of muddy boots.', 'Hold the first book until your friend is standing on it. Then hurry to the second one and hold that.'],
+    ["The young sailor's trunk is already packed. Only his goodbye letter never made it downstairs.", 'When your friend is up on the desk, float under the fluttering book and hold it still.'],
+    ['Leather books drift across the room, and one of them is fluttering. Hold it from below, and it will bear a pair of muddy boots.', 'Hold the fluttering book until your friend is standing on it. Then hurry to the next one that flutters. There are five.'],
     ['The study hates a racket. Keep your friend off the bare boards when they drop.', 'The books float away when your friend falls hard. Wait a moment, and they will come back down.'],
     ['Dust falls from the top shelf. The sailor in the picture is holding his breath.', 'Your friend can take the letter now.']
   ]
@@ -800,7 +802,10 @@ function step(p, k, dt) {
   if (p.vy >= 0 && !k.down && !p.climb) for (const l of steps)
     if (p.x + s.w / 2 > l.x && p.x - s.w / 2 < l.x + l.w && before <= l.y + .5 && p.y >= l.y) { p.y = l.y; p.vy = 0; p.ground = true; if (l.book !== undefined) p.on = l.book; }
   if (p.climb && p.ground) p.climb = false;
-  if (S.k === 3 && p.role === 'alive' && p.ground && p.y === UP && fell > HARD) racket();
+  if (S.k === 3 && p.role === 'alive' && p.ground) {
+    if (p.on >= 0) study.at = p.on; else if (p.x > 1855) study.at = -1;                          // back on the floor or the desk: start again from the first book
+    if (p.y === UP && fell > HARD) racket();
+  }
   if (p.role === 'alive') {                                             // rotten boards give way underfoot
     const i = p.ground && p.y === UP ? boardUnder(p.x) : -1;
     if (i >= 0 && bit(S.b, i) && !bit(mask.alive, i)) {
@@ -957,14 +962,14 @@ const unwatch = n => { n.over = true; n.refs.forEach(r => r.off()); if (n.posRef
 
 // My own position goes out as one small entry, about ten times a second while I move.
 function tell(n, now, away) {
-  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], cook = S.k === 2 && n.role === 'alive', shelf = S.k === 3 && n.role === 'alive', at = study.books.flatMap(b => [Math.round(b.x), Math.round(b.y)]), q = cook ? Math.round(heat * 100) : shelf ? at.join() : 0, key = [x, y, p.f, p.m, a, b, q, S.g, away].join();
+  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], cook = S.k === 2 && n.role === 'alive', shelf = S.k === 3 && n.role === 'alive', at = [study.at, study.at + 1].flatMap(i => study.books[i] ? [Math.round(study.books[i].x), Math.round(study.books[i].y)] : [0, 0]), q = cook ? Math.round(heat * 100) : shelf ? study.at + ',' + at : 0, key = [x, y, p.f, p.m, a, b, q, S.g, away].join();
   const since = now - n.lastSent;
   const news = a !== n.act || b !== n.mask;                     // grabbing or marking goes out at once
   if (!n.up || n.over || (!away && !news && since < (key === n.lastKey ? STILL_EVERY : SEND_EVERY - 6))) return;
   const d = { x, y, f: p.f, m: p.m, a, b, g: S.g, t: now };
   n.act = a; n.mask = b;
   if (cook) { d.q = q; d.v = stove.boils; }
-  if (shelf) { [d.ax, d.ay, d.bx, d.by] = at; d.v = study.rackets; }
+  if (shelf) { [d.ax, d.ay, d.bx, d.by] = at; d.c = study.at; d.v = study.rackets; }
   if (away) d.w = 1;
   n.lastSent = now; n.lastKey = key;
   n.room.child('pos/' + n.role).set(d).catch(() => {});
@@ -979,7 +984,8 @@ function hear(n, d) {
   const first = !n.heard;
   if (d.q !== undefined) { heat = d.q / 100; stove.boils = d.v; if (first) stove.seen = d.v; }
   if (d.ax !== undefined) {
-    const [one, two] = study.books; one.tx = d.ax; one.ty = d.ay; two.tx = d.bx; two.ty = d.by; study.rackets = d.v;
+    const now = study.books[study.at = d.c], next = study.books[d.c + 1]; study.rackets = d.v;                 // only the two that matter are sent
+    if (now) { now.tx = d.ax; now.ty = d.ay; } if (next) { next.tx = d.bx; next.ty = d.by; }
     if (first) { study.seen = d.v; for (const b of study.books) { b.x = b.tx; b.y = b.ty; } }
   }
   n.heard = true;
@@ -1495,14 +1501,17 @@ function studyRoom(spirit) {
     path([[-14, -11], [0, 1], [14, -11]]); g.fillStyle = spirit ? '#7d9095' : '#9a3324'; g.beginPath(); g.arc(0, 1, 3.4, 0, 7); g.fill(); g.stroke(); g.restore();
   }
   study.books.forEach((b, i) => {
-    const w = BOOK, cover = spirit ? ['#8fa9ae', '#a9b9a8'][i] : ['#7a3526', '#3f5a4a'][i], loose = 1 - b.show;
-    g.save(); g.globalAlpha = spirit ? 1 : .2 + b.show * .8;                                   // the human can barely make them out until one is held
+    const w = BOOK, cover = (spirit ? ['#8fa9ae', '#a9b9a8', '#8795ab', '#b3b09c'] : ['#7a3526', '#3f5a4a', '#34425c', '#9a7530'])[i % 4], loose = 1 - b.show, next = i === study.at + 1 && !study.hush && !S.n;
+    b.wake = toward(b.wake || 0, next ? 1 : 0, .04);
+    g.save(); g.globalAlpha = Math.max(b.show, spirit ? .32 + b.wake * .68 : .1 + b.wake * .25);          // sleeping books are faint, and the human can barely make any out until it's held
     g.translate(b.x, b.y); g.rotate(Math.sin(t * 1.6 + i * 2) * .05 * loose);
+    const lift = b.wake * loose * (.12 + Math.abs(Math.sin(t * 5)) * .2);                        // the next one flutters its cover, asking to be held
     g.lineWidth = 1.6; g.strokeStyle = line; g.lineJoin = 'round';
-    g.fillStyle = spirit ? '#e6ece4' : '#e2d5b6'; g.beginPath(); g.rect(-w / 2 + 3, 3, w - 6, 9); g.fill(); g.stroke();
-    g.lineWidth = .7; path([[-w / 2 + 5, 6], [w / 2 - 5, 6]]); path([[-w / 2 + 5, 9], [w / 2 - 5, 9]]); g.lineWidth = 1.6;
-    g.fillStyle = cover; for (const y of [0, 11]) { g.beginPath(); g.roundRect(-w / 2, y, w, 4, 1.5); g.fill(); g.stroke(); }
-    g.beginPath(); g.roundRect(-w / 2 - 2, 0, 7, 15, 2.5); g.fill(); g.stroke(); g.restore();
+    g.fillStyle = spirit ? '#e6ece4' : '#e2d5b6'; g.beginPath(); g.rect(-w / 2 + 2, 2, w - 4, 7); g.fill(); g.stroke();
+    g.lineWidth = .6; path([[-w / 2 + 4, 5.5], [w / 2 - 4, 5.5]]); g.lineWidth = 1.4;
+    g.fillStyle = cover; g.beginPath(); g.roundRect(-w / 2, 8, w, 3, 1.2); g.fill(); g.stroke();
+    g.save(); g.translate(-w / 2, 1.5); g.rotate(-lift); g.beginPath(); g.roundRect(0, -1.5, w, 3, 1.2); g.fill(); g.stroke(); g.restore();
+    g.beginPath(); g.roundRect(-w / 2 - 1, 0, 5, 11, 2); g.fill(); g.stroke(); g.restore();
   });
 }
 function hushed(spirit, x, y) {            // after a hard landing
