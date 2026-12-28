@@ -1873,6 +1873,15 @@ function tag(x, y, n, spirit, lit = 0) {
     if (lit) { g.save(); g.globalAlpha = lit; flame(fx, fy, '#e0702c'); g.restore(); }
   }
 }
+// a boil-over, stamped on a round brass plate: a jagged burst with steam flying out of it. It heats up to red as the steam gets close
+function burst(x, y, size, hot, spirit) {
+  const line = spirit ? '#141c20' : '#1c120b', star = (r, q, n, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n - Math.PI / 2, d = i % 2 ? q : r * (i % 4 ? .84 : 1); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.closePath(); g.fill(); };
+  g.save(); g.translate(x, y); g.scale(size, size); g.lineJoin = 'round';
+  const face = g.createLinearGradient(0, -17, 0, 17); face.addColorStop(0, spirit ? '#7d9095' : '#957542'); face.addColorStop(1, spirit ? '#46575e' : '#533c20');
+  g.fillStyle = face; g.strokeStyle = line; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill(); g.stroke();
+  star(14.5, 7.4, 9, spirit ? '#1d282d' : '#2a1a0e'); g.globalAlpha = .55 + hot * .45; star(12.6, 6.4, 9, '#d8542a'); star(7.4, 3.8, 9, '#ffc26a'); g.globalAlpha = 1;
+  g.restore();
+}
 // a little pan on a hook under the gauge: black until its big one is done, then polished copper
 function smallPan(x, y, done, spirit) {
   const line = spirit ? '#141c20' : '#1c120b', c = g.createLinearGradient(x - 4, y - 4, x + 4, y + 5), tone = done ? ['#d99a62', '#a65c30', '#6b341a'] : spirit ? ['#72848a', '#526167', '#36444a'] : ['#7a6f64', '#544a42', '#352d28'];
@@ -1891,6 +1900,8 @@ function kitchen(spirit) {
   g.save(); g.translate(STOVE.x, STOVE.y); g.rotate(turned); if (!thing('crank', spirit, -13, -13, 50, 27)) { g.lineWidth = 6; path([[0, 0], [24, 0]]); } g.restore();
   // the gauge: steam climbs it, and one, two or three flames mark the heats
   const sheet = parts(spirit), gx = 1832, top = sheet ? 547 : 538, tall = sheet ? 86 : 98, half = sheet ? 7.8 : 5, yAt = h => top + tall * (1 - h);
+  const goal = S.n === 3 ? clamp((stove.since - .4) * 1.5, 0, 1) : 0, near = goal * clamp((stove.show - .35) / .6, 0, 1);      // once the pans are done, the top of the gauge is what counts
+  g.save(); g.translate(Math.sin(t * 47) * near * near * 2.6, Math.sin(t * 61) * near * near * 1.2);
   if (!sheet) rect([gx - 8, top - 5, 16, tall + 10], spirit ? '#4d5f67' : '#4a3526');
   rect([gx - half, top, half * 2, tall], spirit ? '#172126' : '#1c140f');
   const shake = stove.show > .9 ? Math.sin(t * 34) * (stove.show - .9) * 8 : 0, full = tall * stove.show, sy = yAt(stove.show), bottom = top + tall;
@@ -1907,11 +1918,18 @@ function kitchen(spirit) {
   }
   for (let i = 1; i < 4; i++) {
     const lit = stove.lit[i];
-    rect([gx - half, yAt(MARKS[i] + SLACK), half * 2, tall * SLACK * 2], `rgba(217,179,106,${.3 + lit * .3})`);
-    tag(gx + (sheet ? 16 : 11), yAt(MARKS[i]) - 8.5, i, spirit, lit);
+    rect([gx - half, yAt(MARKS[i] + SLACK), half * 2, tall * SLACK * 2], `rgba(217,179,106,${(.3 + lit * .3) * (1 - goal)})`);
+    g.save(); g.globalAlpha = 1 - goal * .6; tag(gx + (sheet ? 16 : 11), yAt(MARKS[i]) - 8.5, i, spirit, lit * (1 - goal)); g.restore();
   }
-  rect([gx - half, top, half * 2, 3], '#a63a22');
+  if (goal) warmth(gx, top + 8, 96, 84, goal * .7 * breath());
+  rect([gx - half, top, half * 2, 3 + goal * tall * .17], '#a63a22');
+  if (goal) {
+    const beat = .5 + .5 * Math.sin(t * (4 + near * 9));
+    rect([gx - half, top, half * 2, 3 + goal * tall * .17], `rgba(255,96,40,${goal * (.15 + .5 * beat)})`);
+  }
   if (sheet) { const k = tall / 412; g.drawImage(sheet, ...PARTS.gauge, gx - 73 * k, top - 100 * k, 146 * k, 612 * k); }
+  if (goal) burst(gx, top - 34, goal * (1 + near * .22 + Math.sin(t * 4) * .04), near, spirit);
+  g.restore();
   if (spirit && pic('kitchen-spirit')) {   // the cook watches whatever matters next: the pan that rattles, then the bell and the spout
     const p = rattling();
     gaze([[1858.8, 477.9], [1869.3, 476.8]], p ? [p.x, p.y] : S.n === 3 ? (t % 6 < 3 ? [2138, 424] : [NOZZLE.x, NOZZLE.y]) : [P.alive.x, P.alive.y - 40], t);
