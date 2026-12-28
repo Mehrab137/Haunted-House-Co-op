@@ -1955,12 +1955,12 @@ function strap(x, spirit, gone, tug) {     // a rusty band under the bell, bolte
     g.fillStyle = rust[1]; g.strokeStyle = line; g.lineWidth = 1.2; for (const y of [2, 32]) { g.beginPath(); g.arc(0, y, 2.6, 0, 7); g.fill(); g.stroke(); } g.restore();
   }
 }
-const PIPE = [[1722, 498], [1722, 416], [1729, 409], [1977, 409], [1984, 416], [1984, 430]];
+const PIPE = [[1722, 504], [1722, 416], [1729, 409], [1977, 409], [1984, 416], [1984, 430]];
 function steamPipe(spirit, t) {            // from the stove, along the ceiling, to a spout that turns
   const line = spirit ? '#10181c' : '#17110d', iron = spirit ? ['#46575e', '#7d9197'] : ['#3b3632', '#756a5f'], hot = clamp((stove.show - .75) * 4, 0, 1), shake = hot * Math.sin(t * 51) * .9;
   g.save(); g.translate(shake * .4, shake); g.lineJoin = 'round'; g.lineCap = 'butt';
   for (const [w, c, dy] of [[13, line, 0], [10, iron[0], 0], [2.2, iron[1], -2.4]]) { g.strokeStyle = c; g.lineWidth = w; g.save(); g.translate(dy, dy); path(PIPE); g.restore(); }
-  for (const [x, y, up] of [[1722, 494, 1], [1722, 452, 1], [1790, 409, 0], [1880, 409, 0], [1950, 409, 0]]) { const b = up ? [x - 7.5, y - 3, 15, 6] : [x - 3, y - 7.5, 6, 15]; rect(b, iron[1]); g.strokeStyle = line; g.lineWidth = 1.4; g.strokeRect(...b); }
+  for (const [x, y, up] of [[1722, 501, 1], [1722, 452, 1], [1790, 409, 0], [1880, 409, 0], [1950, 409, 0]]) { const b = up ? [x - 7.5, y - 3, 15, 6] : [x - 3, y - 7.5, 6, 15]; rect(b, iron[1]); g.strokeStyle = line; g.lineWidth = 1.4; g.strokeRect(...b); }
   g.translate(NOZZLE.x, NOZZLE.y); g.rotate(stove.aim);
   g.fillStyle = iron[0]; g.strokeStyle = line; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, -5.5); g.lineTo(15, -5); g.lineTo(26, -9); g.lineTo(26, 9); g.lineTo(15, 5); g.lineTo(0, 5.5); g.closePath(); g.fill(); g.stroke();
   g.strokeStyle = iron[1]; g.lineWidth = 1.6; path([[4, -2.6], [15, -2.4], [24, -5.4]]);
