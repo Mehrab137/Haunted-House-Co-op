@@ -645,7 +645,7 @@ function rottenBoards() {                  // random every time, but never a gap
 }
 const DONE = 99;
 const newRound = (h, seen, k = 1) => ({ g: Date.now(), h, k, b: k === 1 ? rottenBoards() : k === 2 ? pickPans() : 0, d: k > 1 ? 1 : 0, f: 0, s: 0, n: 0, c: 0, i: seen ? DONE : 0 });   // the opening only plays the first time
-const ended = () => S.k === 3 ? S.n === 1 : S.k === 2 ? S.n === 5 : S.k === 4 ? S.n === 4 : S.s === 3;
+const ended = () => S.k === 3 ? S.n === 4 : S.k === 2 ? S.n === 5 : S.k === 4 ? S.n === 4 : S.s === 3;
 function resetRound(state) {
   S = state;
   mask = { alive: 0, ghost: 0 };           // broken boards, chalk marks
@@ -655,10 +655,10 @@ function resetRound(state) {
   hauled = newHaul(); table.x = hauled.to;
   falling = []; seenBroken = 0; struck = 0; loose = S.k === 1 && S.n ? 99 : 0;
   heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0], aim: DROOP, aimTo: DROOP, aimed: false, n: S.n, since: 99 };
-  study = { at: -1, hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
+  study = { n: S.n, since: S.n ? 99 : 0, fill: 0, at: -1, hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
   gale = newGale();
   pen = { n: S.k > 1 ? 1 : 0, ready: false }; page = { i: -1 };
-  stuck = { alive: [0, 0, 0, 0, 0, 0], ghost: [0, 0, 0, 0, 0, 0] };
+  stuck = { alive: [0, 0, 0, 0, 0, 0, 0], ghost: [0, 0, 0, 0, 0, 0, 0] };
   voice = { alive: newVoice(), ghost: newVoice() };
 }
 const doorOpen = () => S.d || act.ghost === BOLT.id;
@@ -674,9 +674,14 @@ const target = role => {
     return reach(pan) < pan.r ? pan : null;
   }
   if (S.k === 3) {
-    if (S.n) return null;
-    if (role === 'alive') return p.y < 160 && near(LETTER) ? LETTER : null;
-    if (study.hush) return null;
+    if (role === 'alive') {
+      if (!S.n) return p.on === LOWEST && Math.abs(p.x - TAG.x) < 62 && p.y > TAG.feet ? TAG : null;       // only from the last book, once it has sunk far enough
+      if (S.n === 1) return null;
+      if (S.n === 2) return Math.abs(p.x - CORD.x) < CORD.r && p.y > 170 ? CORD : null;                      // from the floor, or leaning out from the short shelf
+      return S.n === 3 && study.since > LANDED && p.y < 160 && near(LETTER) ? LETTER : null;
+    }
+    if (S.n === 2 || S.n === 1 && near(INSIDE)) return INSIDE;
+    if (study.hush || S.n > 2) return null;
     const reach = i => far({ x: study.books[i].x, y: study.books[i].y + 34 }), mine = p.holding - BOOKS[0].id;   // a book is held from just below
     if (p.holding && awake(mine) && reach(mine) < 60) return BOOKS[mine];
     return [study.at + 1, study.at].map(i => BOOKS[i] && reach(i) < 44 ? BOOKS[i] : null).find(Boolean) || null;           // the next book comes first
@@ -707,7 +712,7 @@ function judge(now) {                      // only the host, or one-keyboard mod
   const was = JSON.stringify(S), a = P.alive;
   if (opening()) { turnPage(now); return JSON.stringify(S) !== was; }
   if (S.k === 2) { judgeKitchen(now); return JSON.stringify(S) !== was; }
-  if (S.k === 3) { if (act.alive === LETTER.id) S.n = 1; return JSON.stringify(S) !== was; }
+  if (S.k === 3) { judgeStudy(now); return JSON.stringify(S) !== was; }
   if (S.k === 4) { judgeGale(now); return JSON.stringify(S) !== was; }
   if (!S.d && a.x > 832) S.d = 1;
   if (S.d && !S.f && a.y <= UP + 1 && a.x < 868) S.f = 1;
@@ -802,13 +807,20 @@ const THREADS = { 2: 13.6, 3: 17.2, 4: 16.6 }, FACE = { 2: [1860, 480], 3: [1902
 const THREAD = () => THREADS[S.k];
 
 /* ---------- Chapter 3: the study ----------
-   The sailor's letter is on top of the tall shelf. Five small books make a winding path to it from the desk.
+   The sailor's letter is in a hidden passage behind the tall bookcase. His luggage tag is what opens it.
+   0. Five small books make a winding path from the desk. The tag hangs in a hole in the wall, below the last one:
+      the ghost has to let go on purpose, so the book sinks and the human can grab it.
+   1. The tag was tied to a cord. The bookcase opens a crack, and the ghost can slip inside.
+   2. It slams shut on the ghost. The ghost pushes while the human pulls the cord.
+   3. The ghost bursts out, the letter lands on top, and the books hold still by themselves for the way up.
    They wake one at a time: only the next one along can be held, so nobody skips ahead.
    A book only bears the human while the ghost holds it. Let go, and it sinks slowly under them, then gives way.
    Falling hard on the floorboards wakes the room: it says shhh, and the books float out of reach for a moment.
    The human's own device moves the books and sends them along with their position. */
 const BOOKS = [{ id: 20, x: 2128, y: 236 }, { id: 21, x: 2038, y: 260 }, { id: 22, x: 1954, y: 232 }, { id: 23, x: 2022, y: 200 }, { id: 24, x: 1924, y: 180 }];
 const BOOK = 44, LETTER = { id: 30, x: 1690, y: 124, r: 44 };
+const LOWEST = 4, TAG = { id: 31, x: 1888, y: 204, feet: 210 }, CORD = { id: 32, x: 1888, r: 48 }, INSIDE = { id: 33, x: 1688, y: 216, r: 50 };
+const PRISED = 1200, LANDED = 1.1;         // how long they push and pull together (ms), and how long the letter flies (s)
 const SINK = 15, GIVES = 64, HARD = 680;   // how fast a book sinks, how far before it gives way, and how fast a fall has to be to make a racket
 const studyLedges = [{ x: 2214, y: 256, w: 132 }, { x: 1740, y: 176, w: 100 }, { x: 1631, y: 140, w: 114 }];      // the desk and the two shelves, where they are in the painting
 let study;                                 // at: the last book the human stood on, or -1. hush: seconds until the books come back down. Each book: hold how long it still bears after being let go, rest how long it won't
@@ -819,13 +831,25 @@ function bookLedges() {
 }
 const aloft = i => 84 + i % 3 * 14;        // where they wait out a racket
 function adrift(b, i, dt) { b.drift += dt * (.6 + i % 3 * .12); return [BOOKS[i].x + Math.sin(b.drift) * 14, BOOKS[i].y + Math.cos(b.drift * 1.3) * 5]; }
+const steady = () => S.k === 3 && S.n === 3 && study.since > .5;                                  // once the ghost is out, the books behave
+const prising = () => S.k === 3 && S.n === 2 && act.alive === CORD.id && act.ghost === INSIDE.id;
+function judgeStudy(now) {
+  if (!S.n) { if (act.alive === TAG.id) S.n = 1; }
+  else if (S.n === 1) { if (act.ghost === INSIDE.id) { S.n = 2; wind.alive = 0; } }
+  else if (S.n === 2) {
+    if (!prising()) wind.alive = 0;
+    else if (!wind.alive) wind.alive = now;
+    else if (now - wind.alive > PRISED) { S.n = 3; wind.alive = 0; }
+  } else if (S.n === 3 && act.alive === LETTER.id) S.n = 4;
+}
 function racket() { study.hush = 3.4; study.rackets++; }
 function tendBooks(dt) {
   study.hush = Math.max(0, study.hush - dt);
   study.books.forEach((b, i) => {
     const home = BOOKS[i], on = P.alive.on === i;
-    b.hold = holds(i) ? .3 : Math.max(0, b.hold - dt); b.rest = Math.max(0, b.rest - dt);
+    b.hold = holds(i) || steady() ? .3 : Math.max(0, b.hold - dt); b.rest = Math.max(0, b.rest - dt);
     if (study.hush) b.y = toward(b.y, aloft(i), 190 * dt);
+    else if (steady()) { if (!on) b.x = toward(b.x, home.x, 60 * dt); b.y = toward(b.y, home.y, 70 * dt); }
     else if (holds(i)) b.y = toward(b.y, home.y, 70 * dt);
     else if (on) { b.y += SINK * dt; if (b.y > home.y + GIVES) { b.rest = 1; P.alive.on = -1; } }
     else {
@@ -836,12 +860,17 @@ function tendBooks(dt) {
 }
 function easeStudy(dt) {                   // the look of it, and on the ghost's device, the books gliding to where the human's device says they are
   const v = study, mine = mode === 'local' || (net && net.role === 'alive');
+  if (v.n !== S.n) {
+    v.n = S.n; v.since = 0;
+    if (S.n === 3 && (mode === 'local' || net.role === 'ghost')) { P.ghost.vx = 620; P.ghost.vy = -210; P.ghost.holding = act.ghost = 0; }      // out it flies
+  } else if (!opening()) v.since += dt;
+  v.fill = prising() ? Math.min(1, v.fill + dt * 1000 / PRISED) : Math.max(0, v.fill - dt * 3);
   if (v.rackets !== v.seen) { v.seen = v.rackets; v.shiver = 2.2; if (!mine) v.hush = 3.4; }
   v.shiver = Math.max(0, v.shiver - dt);
-  if (!mine) { v.hush = Math.max(0, v.hush - dt); v.books.forEach((b, i) => { if (!awake(i)) { [b.tx, b.ty] = adrift(b, i, dt); if (v.hush) b.ty = aloft(i); } const e = 1 - Math.exp(-dt * 9); b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; }); }
-  v.books.forEach((b, i) => { b.show = toward(b.show, holds(i) || onBook(i) ? 1 : 0, dt * 5); });
+  if (!mine) { v.hush = Math.max(0, v.hush - dt); v.books.forEach((b, i) => { if (!awake(i)) { [b.tx, b.ty] = steady() ? [BOOKS[i].x, BOOKS[i].y] : adrift(b, i, dt); if (v.hush) b.ty = aloft(i); } const e = 1 - Math.exp(-dt * 9); b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; }); }
+  v.books.forEach((b, i) => { b.show = toward(b.show, holds(i) || onBook(i) || steady() ? 1 : 0, dt * 5); });
   const a = P.alive;
-  if (a.m !== 2) v.mood = a.x < 1850 && a.y < 200 ? 3 : a.y < 330 ? 1 : 0;                       // which hint fits: on the floor, up among the books, or at the shelves
+  if (a.m !== 2) v.mood = a.x < 1850 && a.y < 200 || v.at === LOWEST && a.y < 330 ? 3 : a.y < 330 ? 1 : 0;                       // which hint fits: on the floor, up among the books, or by the last one and the shelves
 }
 
 /* ---------- Chapter 4: the landing ----------
@@ -1075,18 +1104,24 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
     ["A long pipe runs from the stove along the ceiling, and ends in a droopy little spout. It's a pity to waste good steam.", 'Take hold of the spout by the ceiling and point it up at the bell. Ask your friend to boil the stove over, and keep it on the bell while it blows.'],
     ['Every pan is quiet. The cook has put down his ladle, and he is listening for something.', 'Your friend can ring the bell at the top of the ladder.']
   ]
-}, 3: {                                    // 0 on the floor, 1 up among the books, 2 after a racket, 3 at the shelves
+}, 3: {                                    // 0 on the floor, 1 up among the books, 2 after a racket, 3 at the last book, 4 the tag is out, 5 the ghost is shut in, 6 the letter is out
   alive: [
-    ["Dusty books lean like tired old men. There's a letter on top of the tallest shelf, much too high to reach from down here.", 'Go right and jump up onto the desk. Your friend can hold a floating book still for you to jump to.'],
+    ["Dusty books lean like tired old men. Something small is tucked into the wall below the pale patch, much too high to reach from down here.", 'Go right and jump up onto the desk. Your friend can hold a floating book still for you to jump to.'],
     ["There's nothing out there but cobwebs and air. You'd have to be mad to jump.", 'Jump to the book your friend is holding. It sinks slowly once they let go, so jump again as soon as they have the next one. There are five.'],
     ['Something hisses in the shadows, and the whole room shivers. It was your boots on the bare boards.', 'Falling from high up wakes the room. Wait a moment, and the books will come back down.'],
-    ['The shelf creaks, but it holds. The letter is one hop away.', 'Hop up onto the tall shelf and take the letter.']
+    ['The luggage tag hangs in a hole in the wall, just below your boots. If only the book were a little lower.', 'Stand on the last book and ask your friend to let go of it. Grab the tag as you sink past.'],
+    ['The tag came away, and a cord came with it. Something clicked inside the tall bookcase.', 'Your friend can slip into the gap in the tall bookcase.'],
+    ['Somebody is knocking on the wrong side of the books.', 'Hold the cord in the wall while your friend pushes from inside. You can reach it from the floor.'],
+    ['The books hang still, like stepping stones. The letter is on top of the tallest shelf.', 'Jump up from the desk, over the books, and take the letter from the tall shelf.']
   ],
   ghost: [
-    ["The young sailor's trunk is already packed. Only his goodbye letter never made it downstairs.", 'When your friend is up on the desk, float under the trembling book and hold it still.'],
+    ["The young sailor's trunk is already packed. Only his goodbye letter never made it downstairs. It glows somewhere behind the books.", 'When your friend is up on the desk, float under the trembling book and hold it still.'],
     ['Leather books drift across the room, and one of them is trembling. Hold it from below, and it will bear a pair of muddy boots.', 'Hold the trembling book until your friend is standing on it. Then hurry to the next one that trembles. There are five.'],
     ['The study hates a racket. Keep your friend off the bare boards when they drop.', 'The books float away when your friend falls hard. Wait a moment, and they will come back down.'],
-    ['Dust falls from the top shelf. The sailor in the picture is holding his breath.', 'Your friend can take the letter now.']
+    ['Not every fall is a bad one. Some are only a slow way down.', 'Let go of the last book while your friend stands on it, so they sink down to the tag.'],
+    ['A gap has opened in the tall bookcase. It is far too thin for anybody with bones.', 'Float to the glowing gap in the tall bookcase and hold.'],
+    ['It is very dark in here, and the books are staring.', 'Keep pushing while your friend pulls the cord.'],
+    ['The sailor in the picture is holding his breath.', 'The books stay up by themselves now. Your friend can climb up and take the letter.']
   ]
 }, 4: {                                    // 0 the wind, 1 the umbrella, 2 the shutter
   alive: [
@@ -1100,7 +1135,7 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
     ['One more breath, then let go and breathe again.', 'Hold the curtain while your friend turns the winch. Rest, and do it again, three times in all.']
   ]
 } };
-const stage = role => S.k === 4 ? (!S.n ? 0 : onRack(P.alive) ? 2 : 1) : S.k === 3 ? (study.hush ? 2 : study.mood) : S.k === 2 ? Math.max(0, S.n - 2) : S.f ? (handleOff() ? 3 + S.n : 3) : !S.d ? 0 : P[role].y <= UP + 1 || ladderDown() ? 2 : 1;
+const stage = role => S.k === 4 ? (!S.n ? 0 : onRack(P.alive) ? 2 : 1) : S.k === 3 ? (S.n ? 3 + S.n : study.hush ? 2 : study.mood) : S.k === 2 ? Math.max(0, S.n - 2) : S.f ? (handleOff() ? 3 + S.n : 3) : !S.d ? 0 : P[role].y <= UP + 1 || ladderDown() ? 2 : 1;
 let going = {};
 function wonder(dt) {                      // anything that moves the chapter on starts the wait again
   const best = S.k === 3 ? Math.max(study.at, going.k === S.g ? going.best : -1) : 0, now = [S.g, S.d, S.f, S.s, S.n, best].join();
@@ -1110,7 +1145,7 @@ function wonder(dt) {                      // anything that moves the chapter on
 const FINALE = { 4: [
   [.3, 3, 'The shutter drops, and the whole house lets out its breath.'], [THREADS[4] + .3, THREADS[4] + 4, who => `A third warm thread finds its way back into ${who}\u2019s scarf.`]
 ], 3: [
-  [.3, 3.6, 'The letter, at last. But its last page is missing.'], [THREADS[3] + .3, THREADS[3] + 4, who => `A second warm thread finds its way back into ${who}\u2019s scarf.`]
+  [.3, 3.6, 'The letter, at last. But the last page has been torn off, very neatly.'], [THREADS[3] + .3, THREADS[3] + 4, who => `A second warm thread finds its way back into ${who}\u2019s scarf.`]
 ], 2: [
   [.3, 2.8, 'Supper time, at last.'], [THREADS[2] + .3, THREADS[2] + 4, who => `One warm thread finds its way back into ${who}\u2019s scarf.`]
 ], 1: [                                    // from when, until when, the line
@@ -1134,8 +1169,11 @@ const SAYS = { 1: [                        // from when, until when, who, what t
   [7.1, 11.4, 'The Gentleman', 'That coach has been waiting in the lane for a hundred years. How very late of us.'],
   [12.1, 16.2, 'The Gentleman', 'Tell the bride and groom the music may resume.']
 ] };
-const ASIDES = { 2: { 3: [.6, 5.2, 'The Cook', 'Splendid! Now the bell. Oh. Who strapped it to my ceiling?'], 4: [.9, 4.6, 'The Cook', 'My stove! Well. That is one way to do it.'] } };     // said in the middle of a chapter, when n gets there
-function aside() { const a = !ended() && (ASIDES[S.k] || {})[S.n]; return a && stove.since > a[0] && stove.since < a[1] ? a : null; }
+const ASIDES = { 2: { 3: [.6, 5.2, 'The Cook', 'Splendid! Now the bell. Oh. Who strapped it to my ceiling?'], 4: [.9, 4.6, 'The Cook', 'My stove! Well. That is one way to do it.'] }, 3: {
+  0: [1, 6.6, 'The Sailor', 'My letter is behind the tall bookcase. My luggage tag opens it.'], 1: [2.4, 6.8, 'The Sailor', 'Home by spring. I promised her that.'],
+  2: [1.2, 5.4, 'The Sailor', 'Ah. Yes. It does that. Somebody has to pull the cord.'], 3: [.8, 4, 'The Sailor', 'There you are! And my letter!']
+} };     // said in the middle of a chapter, when n gets there
+function aside() { const a = !ended() && (ASIDES[S.k] || {})[S.n]; const t = S.k === 3 ? study.since : stove.since; return a && t > a[0] && t < a[1] ? a : null; }
 function showSpeaker() {
   const el = $('speaker'), say = playing() && !opening() && ended() && !chapterOver() ? SAYS[S.k].find(([a, b]) => struck > a && struck < b) : playing() && !opening() ? aside() : null;
   if (el.classList.contains('on') !== !!say) el.classList.toggle('on', !!say);
@@ -1194,8 +1232,10 @@ function step(p, k, dt) {
   if (dir) p.f = dir;
   if (p.role === 'ghost') {
     if (S.k === 2) aimSpout(p, k, dt);
+    if (S.k === 3 && S.n === 2) { p.vx = (INSIDE.x - p.x) * 9; p.vy = (INSIDE.y + 26 - p.y) * 9; } else {
     if (S.k !== 2 || p.holding !== NOZZLE.id) p.vx = toward(p.vx, dir * 250, 900 * dt);
     if (S.k !== 2 || p.holding !== NOZZLE.id) p.vy = toward(p.vy, k.up ? -190 : k.down ? 260 : p.holding ? 0 : 45, 700 * dt);     // sinks gently when left alone
+    }
   } else {
     const pressed = k.up && !p.wasUp;
     p.wasUp = k.up;
@@ -1805,11 +1845,12 @@ function half(role, x, y, w, h, dt) {
   g.beginPath(); g.rect(c.x, c.y, ROOM.w, deep); g.clip();                                   // nothing outside the window shows
   (spirit ? spiritHouse : aliveHouse)(c.x, c.y, ROOM.w, deep);
   const gone = r => mode === 'online' && net && r === net.other && !net.friend;
-  drawGhost(P.ghost, spirit, gone('ghost')); drawAlive(P.alive, spirit, gone('alive'));
+  if (!(S.k === 3 && S.n === 2 && (!spirit || study.since > .35))) drawGhost(P.ghost, spirit, gone('ghost'));      // not while it's shut in behind the books
+  drawAlive(P.alive, spirit, gone('alive'));
   if (playing() && !ended() && (mode === 'local' || net.role === role)) prompt(role);
   if (S.k === 1 && S.n === 2) crankHandle(P.alive.x + P.alive.f * 12, P.alive.y - 24, P.alive.f > 0 ? -.9 : -2.2, spirit);
   if (S.k === 2) supper(spirit, c.x, c.y);
-  if (S.k === 3) hushed(spirit, c.x, c.y);
+  if (S.k === 3) { shutIn(spirit, c.x, c.y, () => drawGhost(P.ghost, spirit, gone('ghost'))); hushed(spirit, c.x, c.y); }
   if (S.k === 4) stormAir(spirit, c.x, c.y);
   if (S.k > 1) thread();
   else if (ended()) finale(spirit, c.x, c.y, ROOM.w, ROOM.h);
@@ -2061,10 +2102,12 @@ function studyRoom(spirit) {
   if (sheet) put(STUDY.hatch, 2070, UP - 2.4); else { rect([2072, UP + 1, 56, 7], spirit ? '#4d5f67' : '#6b4c30'); rect([2095, UP + 3, 10, 3], line); }
   if (art) {
     const k = art.naturalWidth / 800, copy = (x, y, w, h, tx, ty) => g.drawImage(art, x * k, y * k, w * k, h * k, 1600 + tx, 60 + ty, w, h);
-    if (study.shiver > .6) copy(26, 72, 216, 194, 26 + Math.sin(t * 52) * 1.6, 72 + Math.abs(Math.sin(t * 41)) * -1.2);     // the shelves rattle
+    if (study.shiver > .6 || S.n === 2 && act.ghost === INSIDE.id) copy(26, 72, 216, 194, 26 + Math.sin(t * 52) * 1.6, 72 + Math.abs(Math.sin(t * 41)) * -1.2);     // the shelves rattle
   }
-  if (!S.n) {                              // the letter, leaning on the wall on top of the tall shelf
-    g.save(); g.translate(LETTER.x, 131); g.rotate(-.1 + Math.sin(t * 1.7) * .03);
+  passage(spirit); nook(spirit);
+  if (S.n === 3) {                         // the letter flies out, and settles against the wall on top of the tall shelf
+    const u = clamp(study.since / LANDED, 0, 1);
+    g.save(); g.translate(LETTER.x + Math.sin(u * Math.PI) * 74, INSIDE.y + (131 - INSIDE.y) * u - Math.sin(u * Math.PI) * 78); g.rotate(-.1 + Math.sin(t * 1.7) * .03 + (1 - u) * 11);
     if (sheet) put(STUDY.letter, -14, -11);
     else {
       g.fillStyle = spirit ? '#e6ece4' : '#eadfc4'; g.strokeStyle = line; g.lineWidth = 1.5; g.beginPath(); g.rect(-14, -11, 28, 19); g.fill(); g.stroke();
@@ -2073,7 +2116,7 @@ function studyRoom(spirit) {
     g.restore();
   }
   study.books.forEach((b, i) => {
-    const w = BOOK, cover = (spirit ? ['#8fa9ae', '#a9b9a8', '#8795ab', '#b3b09c'] : ['#7a3526', '#3f5a4a', '#34425c', '#9a7530'])[i % 4], loose = 1 - b.show, next = i === study.at + 1 && !study.hush && !S.n;
+    const w = BOOK, cover = (spirit ? ['#8fa9ae', '#a9b9a8', '#8795ab', '#b3b09c'] : ['#7a3526', '#3f5a4a', '#34425c', '#9a7530'])[i % 4], loose = 1 - b.show, next = i === study.at + 1 && !study.hush && !S.n || i === LOWEST && !S.n && study.at === LOWEST && !study.hush && P.alive.on !== LOWEST;
     b.wake = toward(b.wake || 0, next ? 1 : 0, .04);
     g.save(); g.globalAlpha = Math.max(b.show, spirit ? .32 + b.wake * .68 : .1 + b.wake * .25);          // sleeping books are faint, and the human can barely make any out until it's held
     const stir = b.wake * loose * (t % 1.4 < .7 ? 1 : 0);                                       // the next one trembles, asking to be held
@@ -2087,6 +2130,62 @@ function studyRoom(spirit) {
     }
     g.restore();
   });
+}
+function passage(spirit) {                 // the gap in the tall bookcase
+  const { x, y } = INSIDE, line = spirit ? '#0b1114' : '#120b07';
+  if (spirit && S.n < 3) warmth(x, y, S.n ? 130 : 90, S.n ? 130 : 70, (S.n ? .75 : .4) * breath());
+  if (!S.n) return;
+  const open = S.n === 1 ? Math.min(1, study.since * 2) * 13 : S.n === 2 ? 2 + study.fill * 7 : 34, top = y - 25, tall = 56;
+  rect([x - open / 2, top, open, tall], line);
+  g.strokeStyle = spirit ? '#8fa5ab' : '#6b4526'; g.lineWidth = 2.4; for (const d of [-1, 1]) path([[x + d * open / 2, top], [x + d * open / 2, top + tall]]);
+  if (S.n === 1) { warmth(x, y, 54, 90, .5 * breath()); if (spirit) dust(x - 26, top - 12, 54, 64, 8, .9); }
+  if (S.n === 3 && study.since < 1.4) {    // everything comes out at once
+    const u = study.since;
+    for (let i = 0; i < 7; i++) {
+      g.save(); g.globalAlpha = clamp((1.4 - u) * 2, 0, 1); g.translate(x + (90 + i * 47) * u, y - 20 - (120 + i % 3 * 70) * u + 210 * u * u); g.rotate(u * (5 + i));
+      g.fillStyle = (spirit ? ['#8fa9ae', '#a9b9a8', '#8795ab'] : ['#7a3526', '#3f5a4a', '#9a7530'])[i % 3]; g.strokeStyle = line; g.lineWidth = 1.4; g.beginPath(); g.rect(-9, -4, 18, 8); g.fill(); g.stroke(); g.restore();
+    }
+  }
+}
+function nook(spirit) {                    // the hole in the wall with the luggage tag, and the cord it was tied to
+  const { x, y } = TAG, line = spirit ? '#10181c' : '#1c120b', out = S.n ? Math.min(1, study.since * 3 + (S.n > 1 ? 1 : 0)) : 0, tug = act.alive === CORD.id ? 12 + Math.sin(performance.now() / 40) * 1.5 : 0;
+  g.lineJoin = 'round'; rect([x - 17, y - 13, 34, 26], spirit ? '#0f171b' : '#17100b');
+  g.strokeStyle = spirit ? '#71868d' : '#6d5033'; g.lineWidth = 4; g.strokeRect(x - 17, y - 13, 34, 26); g.strokeStyle = line; g.lineWidth = 1.2; g.strokeRect(x - 19.4, y - 15.4, 38.8, 30.8);
+  g.strokeStyle = spirit ? '#c3d0d2' : '#c0a064'; g.lineWidth = 2;
+  if (!S.n) {
+    path([[x, y - 11], [x, y - 6]]);
+    if (study.at >= LOWEST) warmth(x, y, 76, 60, .5 * breath());
+    g.save(); g.translate(x, y - 6); g.rotate(Math.sin(performance.now() / 700) * .12); luggageTag(1, spirit); g.restore();
+  } else {
+    const end = y + 6 + out * 62 + tug; path([[x, y - 11], [x + Math.sin(performance.now() / 800) * 1.5, end]]);
+    g.fillStyle = spirit ? '#a9babd' : '#a5562f'; g.strokeStyle = line; g.lineWidth = 1.4; g.beginPath(); g.roundRect(x - 5, end, 10, 15, 4); g.fill(); g.stroke();
+    if (S.n === 2) warmth(x, end, 80, 80, .5 * breath());
+  }
+}
+function luggageTag(size, spirit, words) { // it hangs from its top edge
+  g.save(); g.scale(size, size); g.fillStyle = spirit ? '#e1e8e3' : '#e6d6b0'; g.strokeStyle = spirit ? '#10181c' : '#1c120b'; g.lineWidth = 1.2 / Math.sqrt(size); g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-4, 0); g.lineTo(4, 0); g.lineTo(8, 4); g.lineTo(8, 17); g.lineTo(-8, 17); g.lineTo(-8, 4); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(0, 3, 1.2, 0, 7); g.fill();
+  if (words) { g.fillStyle = spirit ? '#33434a' : '#4a3320'; g.font = '3.9px FellItalic,Georgia,serif'; g.textAlign = 'center'; words.forEach((w, i) => g.fillText(w, 0, 9 + i * 4.6)); }
+  else { g.lineWidth = .8; for (const d of [8, 11.5]) path([[-5, d], [5, d]]); }
+  g.restore();
+}
+function shutIn(spirit, x, y, ghost) {     // the tag held up to read, and what it's like behind the books
+  const t = performance.now() / 1000, u = study.since;
+  if (S.n === 1 && u < 5) { g.save(); g.globalAlpha = clamp(Math.min(u * 4, (5 - u) * 2), 0, 1); g.translate(clamp(P.alive.x + 62, seen.x + 40, seen.x + seen.w - 40), Math.max(seen.y + 12, P.alive.y - 96)); g.rotate(Math.sin(t * 1.6) * .05); luggageTag(3.6, spirit, ['Home', 'by spring']); g.restore(); }
+  if (S.n !== 2) return;
+  const push = act.ghost === INSIDE.id;
+  if (!spirit) { if (push) cry('Knock! Knock!', INSIDE.x + 20 + Math.sin(t * 40) * 1.5, 118, t % 1.1 < .75 ? 1 : .25); return; }
+  if (u < .35) return;
+  const a = clamp((u - .35) * 5, 0, 1), dark = g.createRadialGradient(INSIDE.x, INSIDE.y, 24, INSIDE.x, INSIDE.y, 150);
+  dark.addColorStop(0, `rgba(9,14,17,${.62 * a})`); dark.addColorStop(1, `rgba(6,9,11,${.96 * a})`); g.fillStyle = dark; g.fillRect(x, y, ROOM.w, ROOM.h);
+  for (let i = 0; i < 9; i++) {            // somebody else lives in here
+    const ex = INSIDE.x + [72, 118, 96, 168, 205, 150, 240, -48, 290][i], ey = INSIDE.y + [-62, 20, 74, -38, 48, 96, -84, 70, 6][i], wink = (t * .7 + i * 1.37) % 3.4 < .16 ? .1 : 1, came = clamp((u - .8 - i * .35) * 3, 0, 1);
+    g.fillStyle = `rgba(236,222,170,${came})`; for (const d of [-5, 5]) { g.beginPath(); g.ellipse(ex + d, ey, 3.2, 4 * wink, 0, 0, 7); g.fill(); }
+    g.fillStyle = `rgba(12,16,18,${came})`; if (wink === 1) for (const d of [-6, 4]) { g.beginPath(); g.arc(ex + d, ey, 1.5, 0, 7); g.fill(); }
+  }
+  if (study.fill) { warmth(INSIDE.x + 26, INSIDE.y, 60 + study.fill * 190, 190, study.fill); }
+  ghost();
 }
 function hushed(spirit, x, y) {            // after a hard landing
   const v = study.shiver;
@@ -2753,7 +2852,13 @@ function listen(dt) {                      // spots what has just changed, and p
     for (let t = ROLLS; t < TEETERS; t += .4) if (at(t)) hit('rung', where, 1.3);
     if (at(LANDS)) { hit('bolt', HANDLE, 1.5); hit('land', HANDLE, 1.5); }
   } else if (S.k === 2 && now.pans === 4 && was.pans === 3) { hit('snap', BELL, 1.6); hit('strike', BELL, .5); }
-  else if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', S.k === 2 ? PANS[1] : LETTER, .3);
+  else if (S.k === 3 && now.pans > was.pans) {
+    if (now.pans === 1) { hit('chalk', TAG); hit('bolt', INSIDE, 1.4); }
+    else if (now.pans === 2) { hit('door', INSIDE, 1.8); hit('land', INSIDE, 1.8); }
+    else if (now.pans === 3) { hit('snap', INSIDE, 1.5); hit('whoosh', INSIDE, 2.5); hit('land', INSIDE, 1.6); }
+    else hit('strike', LETTER, .3);
+  }
+  else if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', PANS[1], .3);
   if (S.k === 4 && now.pans === 4 && was.pans < 4) { hit('door', CURTAIN, 2); hit('land', CURTAIN, 2); }
   if (now.gust && !was.gust) hit('whoosh', CURTAIN, 2.2);
   if (now.sail && !was.sail) hit('whoosh', a, 1.6);
