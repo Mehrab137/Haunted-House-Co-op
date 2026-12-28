@@ -37,6 +37,8 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #speaker p{margin:3px 0 0;font:1em/1.2 FellItalic,Georgia,serif;text-wrap:balance}
 #speaker i{font-style:inherit;opacity:0;animation:word .3s forwards}
 @keyframes word{to{opacity:1}}
+#speaker.aside{left:50%;right:auto;width:max-content;max-width:94vw;translate:-50% 0;gap:4px;padding:2px 20px 2px 4px;margin-bottom:6px;border-radius:40px;background:rgba(14,11,9,.8)}   /* in the middle of a chapter it stays small, so nobody's feet are hidden */
+#speaker.aside canvas{width:42px;border-width:2px;outline:none;box-shadow:none;margin:5px}#speaker.aside div{font-size:clamp(16px,1.5vw,20px);max-width:76vw}#speaker.aside p{margin:0}
 @media (max-height:480px){#speaker{padding-top:34px;padding-bottom:8px}#speaker canvas{width:62px}}
 @media (prefers-reduced-motion:reduce){#speaker{transform:none}#speaker i{animation:none;opacity:1}}
 .field{display:block;flex:1;min-width:0;font-size:15px;color:var(--soft)}
@@ -605,7 +607,7 @@ const rooms = [
      i line of the opening. Once it reaches the last one it becomes DONE, and the game is on
      k chapter. Chapter 2 uses its own facts:
         b which three pans rattle, in order (each digit is a pan, counting from 1)
-        n pans matched, 0 to 3. 4 means the supper bell has rung
+        n pans matched, 0 to 3. 4 means the steam has freed the supper bell, and 5 that it has rung
         c 1 while the heat matches the pan
      Chapter 1's table travels with the human's position. Chapter 1 uses n for the crank's handle: 0 in the wall, 1 on top of the cupboard, 2 in the human's hands, 3 back in the wall
      Chapter 3 only needs n: 1 once the letter is found
@@ -643,7 +645,7 @@ function rottenBoards() {                  // random every time, but never a gap
 }
 const DONE = 99;
 const newRound = (h, seen, k = 1) => ({ g: Date.now(), h, k, b: k === 1 ? rottenBoards() : k === 2 ? pickPans() : 0, d: k > 1 ? 1 : 0, f: 0, s: 0, n: 0, c: 0, i: seen ? DONE : 0 });   // the opening only plays the first time
-const ended = () => S.k === 3 ? S.n === 1 : S.k === 2 || S.k === 4 ? S.n === 4 : S.s === 3;
+const ended = () => S.k === 3 ? S.n === 1 : S.k === 2 ? S.n === 5 : S.k === 4 ? S.n === 4 : S.s === 3;
 function resetRound(state) {
   S = state;
   mask = { alive: 0, ghost: 0 };           // broken boards, chalk marks
@@ -652,7 +654,7 @@ function resetRound(state) {
   P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
   hauled = newHaul(); table.x = hauled.to;
   falling = []; seenBroken = 0; struck = 0; loose = S.k === 1 && S.n ? 99 : 0;
-  heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0] };
+  heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0], aim: DROOP, aimTo: DROOP, aimed: false, n: S.n, since: 99 };
   study = { at: -1, hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
   gale = newGale();
   pen = { n: S.k > 1 ? 1 : 0, ready: false }; page = { i: -1 };
@@ -663,7 +665,8 @@ const doorOpen = () => S.d || act.ghost === BOLT.id;
 const target = role => {
   const p = P[role], y = p.y - SIZE[role].h / 2, far = t => Math.hypot(p.x - t.x, y - t.y), near = t => far(t) < t.r;
   if (S.k === 2) {
-    if (role === 'alive') return S.n < 3 ? (near(STOVE) ? STOVE : null) : S.n === 3 && near(BELL) ? BELL : null;
+    if (role === 'alive') return S.n < 4 && near(STOVE) ? STOVE : (S.n === 3 || S.n === 4) && near(BELL) ? BELL : null;
+    if ((S.n < 4 || S.n < 5 && blast()) && (near(NOZZLE) || p.holding === NOZZLE.id)) return NOZZLE;
     if (S.n > 2) return null;
     const reach = t => far({ x: t.x, y: t.y + 20 });                                          // the ghost holds a pan from just below
     if (p.holding && reach(PANS[p.holding - 10]) < 56) return PANS[p.holding - 10];           // keep hold of the one you have
@@ -726,13 +729,29 @@ function judge(now) {                      // only the host, or one-keyboard mod
 
 /* ---------- Chapter 2: the kitchen ----------
    One pan rattles. While the ghost holds it, it shines and shows how hot the stove should be: one, two or three flames.
-   The human brings the steam up to that mark and keeps it there. Three pans, then the supper bell.
+   The human brings the steam up to that mark and keeps it there. Three pans, then the supper bell, which is strapped to the ceiling.
+   Every boil-over bursts out of the spout at the end of the stove pipe. The spout droops, so the steam goes to waste, unless the ghost aims it.
+   Boil over on purpose, with the spout on the bell, and the strap snaps.
    The human's own device works out the heat and sends it along with their position. */
 const PANS = [                             // where they hang in the painting, how big, and the heat each one wants
   { id: 10, x: 2190, y: 547, r: 42, size: 13, want: 3 }, { id: 11, x: 2212, y: 538, r: 42, size: 9, want: 2 }, { id: 12, x: 2230, y: 540, r: 42, size: 8, want: 1 },
   { id: 13, x: 2338, y: 545, r: 42, size: 10, want: 2 }, { id: 14, x: 2354, y: 536, r: 42, size: 7, want: 1 }
 ];
 const STOVE = { id: 5, x: 1786, y: 652, r: 46 }, BELL = { id: 6, x: 2116, y: 436, r: 44 };
+const NOZZLE = { id: 15, x: 1984, y: 434, r: 56 }, DROOP = 1.15;          // the spout, and how far it hangs down by itself (radians, 0 is straight along the room)
+const ONTO = Math.atan2(424 - NOZZLE.y, 2138 - NOZZLE.x), WIDE = .2, BLAST = 1.7, SNAPS = 260;     // the bell's direction, how close counts, how long a burst lasts (s), how much of it the strap can take (ms)
+const blast = () => S.k === 2 ? clamp((stove.clatter - 2 + BLAST) / .35, 0, 1) * clamp((2 - stove.clatter) / .1, 0, 1) : 0;
+const onBell = () => act.ghost === NOZZLE.id && Math.abs(stove.aim - ONTO) < WIDE;
+function aimSpout(p, k, dt) {              // up and down turn it. The steam kicks it back down
+  const v = stove, held = p.holding === NOZZLE.id;
+  if (held) {
+    const x = NOZZLE.x - 20, y = NOZZLE.y + 34;
+    p.x += (x - p.x) * (1 - Math.exp(-dt * 9)); p.y += (y - p.y) * (1 - Math.exp(-dt * 9)); p.vx = p.vy = 0; p.f = 1;
+    if (k.up || k.down) v.aimed = true;
+    v.aimTo += ((k.down ? 1.15 : 0) - (k.up ? 1.15 : 0) + blast() * .32) * dt;
+  } else v.aimTo = toward(v.aimTo, DROOP, dt * 1.6);
+  v.aimTo = clamp(v.aimTo, -.75, DROOP); v.aim = v.aimTo;
+}
 const MARKS = [0, .3, .55, .8], SLACK = .1, STEADY = 1500;     // where each heat sits on the gauge, how close counts, and how long to keep it there (ms)
 let heat, stove;                           // lock: seconds until a boiled-over stove works again. push: how fast the heat is changing
                                            // Only for show: show the steam as drawn, spin the crank's speed, grip how long the human's hands stay on it, lit each mark's glow
@@ -747,7 +766,7 @@ const shining = () => { const p = rattling(); return p && act.ghost === p.id ? p
 function tendStove(dt) {
   const v = stove;
   v.lock = Math.max(0, v.lock - dt);
-  const push = v.lock ? -1.2 : act.alive === STOVE.id && S.n < 3 ? .3 : -.24;
+  const push = v.lock ? -1.2 : act.alive === STOVE.id && S.n < 4 ? .3 : -.24;
   v.push += (push - v.push) * (1 - Math.exp(-dt / .13));                                      // the steam eases from rising to falling, never in one jolt
   heat = clamp(heat + v.push * dt, 0, 1);
   if (!heat) v.push = Math.max(0, v.push);
@@ -757,6 +776,8 @@ function tendStove(dt) {
 }
 function easeStove(dt) {                   // the look of it. The crank turns with the steam, and the steam pushes it back when you let go
   const v = stove, mine = mode === 'local' || (net && net.role === 'alive'), was = v.show;
+  if (mode === 'online' && net && net.role !== 'ghost') v.aim += (v.aimTo - v.aim) * (1 - Math.exp(-dt * 12));
+  if (v.n !== S.n) { v.n = S.n; v.since = 0; } else v.since += dt;
   v.show += (heat - v.show) * (1 - Math.exp(-dt * (mine ? 26 : 9)));                          // online, the friend's stove arrives in small steps, so glide between them
   if (dt > 0) v.spin += (clamp((v.show - was) / dt * 17, -9, 9) - v.spin) * (1 - Math.exp(-dt * 14));
   turned += v.spin * dt;
@@ -771,7 +792,11 @@ function judgeKitchen(now) {
     if (!ok) { S.c = 0; wind.alive = 0; }
     else if (!S.c) { S.c = 1; wind.alive = now; }
     else if (now - wind.alive > STEADY) { S.n++; S.c = 0; }
-  } else if (S.n === 3 && act.alive === BELL.id) S.n = 4;
+  } else if (S.n === 3) {
+    if (blast() < .5 || !onBell()) wind.ghost = 0;
+    else if (!wind.ghost) wind.ghost = now;
+    else if (now - wind.ghost > SNAPS) { S.n = 4; wind.ghost = 0; }
+  } else if (S.n === 4 && act.alive === BELL.id) S.n = 5;
 }
 const THREADS = { 2: 13.6, 3: 17.2, 4: 16.6 }, FACE = { 2: [1860, 480], 3: [1902, 128], 4: [1059, 133] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
 const THREAD = () => THREADS[S.k];
@@ -1019,8 +1044,8 @@ const BLINK = 3.6, SPEAK = 5.5, SNAP = 10.5, WISPS = 12.4, OVER = 18.6;         
 
 /* ---------- the hints ----------
    The storyteller hints first. A pair stuck on the same thing for a while gets a clearer one. */
-const STUCK = 60;                          // seconds until the clearer hint
-const waits = i => S.k === 1 ? [12, 28, 28, 20, 28, 28][i] : S.k === 4 ? 28 : 0;               // and until the first one
+const STUCK = 75;                          // seconds until the clearer hint
+const waits = i => S.k === 1 ? [12, 30, 30, 20, 30, 30][i] : 30;               // and until the first one
 let stuck;
 const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rotten floor, 3 stopped clock, 4 the handle is gone, 5 bringing it back
   alive: [
@@ -1039,13 +1064,15 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
     ['Too heavy for hands like yours. You know which boards will hold, though. So you also know which ones will not.', "Boards that don't glow will break. Find one right above the tall cupboard, and show your friend where to fall."],
     ['The clock is holding its breath.', 'Go back up with your friend, and across the floor to the clock.']
   ]
-}, 2: {                                    // 0 the pans, 1 the bell
+}, 2: {                                    // 0 the pans, 1 the strapped bell, 2 ringing it
   alive: [
     ["The kitchen smells of cold soot and hundred-year-old soup. The crank groans and the pipes hiss. Without knowing how hot is too hot, you're only guessing.", "Count the flames on your friend's pan. Hold the crank until the steam reaches that many flames. Tap it to keep the steam there until the pan is happy."],
-    ['The stove sighs and settles. High on the ladder, something brass has swung loose.', 'Climb the ladder and ring the bell.']
+    ["The bell won't budge. The strap is rusted solid. When that stove boiled over, the whole ceiling shook.", 'Boil the stove over on purpose. Wait until your friend has the spout pointing at the bell, then hold the crank and keep going, right past the top.'],
+    ['Something brass has swung loose, high on the ladder.', 'Climb the ladder and ring the bell.']
   ],
   ghost: [
     ["The cook polished every pan, but they've gone dull with waiting. Pick up the one that rattles, and see if it remembers its shine.", 'Find the pan that rattles and keep hold of it. It shows how many flames the stove needs. Let go when it stops shining, and find the next one.'],
+    ["A long pipe runs from the stove along the ceiling, and ends in a droopy little spout. It's a pity to waste good steam.", 'Take hold of the spout by the ceiling and point it up at the bell. Ask your friend to boil the stove over, and keep it on the bell while it blows.'],
     ['Every pan is quiet. The cook has put down his ladle, and he is listening for something.', 'Your friend can ring the bell at the top of the ladder.']
   ]
 }, 3: {                                    // 0 on the floor, 1 up among the books, 2 after a racket, 3 at the shelves
@@ -1073,8 +1100,13 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
     ['One more breath, then let go and breathe again.', 'Hold the curtain while your friend turns the winch. Rest, and do it again, three times in all.']
   ]
 } };
-const stage = role => S.k === 4 ? (!S.n ? 0 : onRack(P.alive) ? 2 : 1) : S.k === 3 ? (study.hush ? 2 : study.mood) : S.k === 2 ? (S.n > 2 ? 1 : 0) : S.f ? (handleOff() ? 3 + S.n : 3) : !S.d ? 0 : P[role].y <= UP + 1 || ladderDown() ? 2 : 1;
-function wonder(dt) { for (const r of ['alive', 'ghost']) stuck[r][stage(r)] += dt; }
+const stage = role => S.k === 4 ? (!S.n ? 0 : onRack(P.alive) ? 2 : 1) : S.k === 3 ? (study.hush ? 2 : study.mood) : S.k === 2 ? Math.max(0, S.n - 2) : S.f ? (handleOff() ? 3 + S.n : 3) : !S.d ? 0 : P[role].y <= UP + 1 || ladderDown() ? 2 : 1;
+let going = {};
+function wonder(dt) {                      // anything that moves the chapter on starts the wait again
+  const best = S.k === 3 ? Math.max(study.at, going.k === S.g ? going.best : -1) : 0, now = [S.g, S.d, S.f, S.s, S.n, best].join();
+  const fresh = going.now !== now; going = { k: S.g, best, now };
+  for (const r of ['alive', 'ghost']) { const i = stage(r); if (fresh) stuck[r][i] = 0; stuck[r][i] += dt; }
+}
 const FINALE = { 4: [
   [.3, 3, 'The shutter drops, and the whole house lets out its breath.'], [THREADS[4] + .3, THREADS[4] + 4, who => `A third warm thread finds its way back into ${who}\u2019s scarf.`]
 ], 3: [
@@ -1102,12 +1134,14 @@ const SAYS = { 1: [                        // from when, until when, who, what t
   [7.1, 11.4, 'The Gentleman', 'That coach has been waiting in the lane for a hundred years. How very late of us.'],
   [12.1, 16.2, 'The Gentleman', 'Tell the bride and groom the music may resume.']
 ] };
+const ASIDES = { 2: { 3: [.6, 5.2, 'The Cook', 'Splendid! Now the bell. Oh. Who strapped it to my ceiling?'], 4: [.9, 4.6, 'The Cook', 'My stove! Well. That is one way to do it.'] } };     // said in the middle of a chapter, when n gets there
+function aside() { const a = !ended() && (ASIDES[S.k] || {})[S.n]; return a && stove.since > a[0] && stove.since < a[1] ? a : null; }
 function showSpeaker() {
-  const el = $('speaker'), say = playing() && !opening() && ended() && !chapterOver() ? SAYS[S.k].find(([a, b]) => struck > a && struck < b) : null;
+  const el = $('speaker'), say = playing() && !opening() && ended() && !chapterOver() ? SAYS[S.k].find(([a, b]) => struck > a && struck < b) : playing() && !opening() ? aside() : null;
   if (el.classList.contains('on') !== !!say) el.classList.toggle('on', !!say);
   if (!say) { el.said = null; return; }                                                       // the words stay put while it fades out
   if (el.said === say) return;
-  el.said = say;
+  el.said = say; el.classList.toggle('aside', !ended());
   const [, , who, words] = say, face = el.querySelector('canvas');
   face.hidden = !paintFace(face, who);
   el.querySelector('b').textContent = who;
@@ -1159,8 +1193,9 @@ function step(p, k, dt) {
   const s = SIZE[p.role], dir = (k.right ? 1 : 0) - (k.left ? 1 : 0);
   if (dir) p.f = dir;
   if (p.role === 'ghost') {
-    p.vx = toward(p.vx, dir * 250, 900 * dt);
-    p.vy = toward(p.vy, k.up ? -190 : k.down ? 260 : p.holding ? 0 : 45, 700 * dt);     // sinks gently when left alone
+    if (S.k === 2) aimSpout(p, k, dt);
+    if (S.k !== 2 || p.holding !== NOZZLE.id) p.vx = toward(p.vx, dir * 250, 900 * dt);
+    if (S.k !== 2 || p.holding !== NOZZLE.id) p.vy = toward(p.vy, k.up ? -190 : k.down ? 260 : p.holding ? 0 : 45, 700 * dt);     // sinks gently when left alone
   } else {
     const pressed = k.up && !p.wasUp;
     p.wasUp = k.up;
@@ -1365,12 +1400,13 @@ const unwatch = n => { n.over = true; n.refs.forEach(r => r.off()); if (n.posRef
 
 // My own position goes out as one small entry, about ten times a second while I move.
 function tell(n, now, away) {
-  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], cook = S.k === 2 && n.role === 'alive', mover = S.k === 1 && n.role === 'alive', shelf = S.k === 3 && n.role === 'alive', at = [study.at, study.at + 1].flatMap(i => study.books[i] ? [Math.round(study.books[i].x), Math.round(study.books[i].y)] : [0, 0]), q = cook ? Math.round(heat * 100) : shelf ? study.at + ',' + at : mover ? Math.round(table.x) + (hauled.down ? .5 : 0) : 0, key = [x, y, p.f, p.m, a, b, q, S.g, away].join();
+  const p = P[n.role], x = Math.round(p.x), y = Math.round(p.y), a = act[n.role], b = mask[n.role], cook = S.k === 2 && n.role === 'alive', mover = S.k === 1 && n.role === 'alive', aimer = S.k === 2 && n.role === 'ghost', shelf = S.k === 3 && n.role === 'alive', at = [study.at, study.at + 1].flatMap(i => study.books[i] ? [Math.round(study.books[i].x), Math.round(study.books[i].y)] : [0, 0]), q = cook ? Math.round(heat * 100) : shelf ? study.at + ',' + at : mover ? Math.round(table.x) + (hauled.down ? .5 : 0) : aimer ? Math.round(stove.aimTo * 100) : 0, key = [x, y, p.f, p.m, a, b, q, S.g, away].join();
   const since = now - n.lastSent;
   const news = a !== n.act || b !== n.mask;                     // grabbing or marking goes out at once
   if (!n.up || n.over || (!away && !news && since < (key === n.lastKey ? STILL_EVERY : SEND_EVERY - 6))) return;
   const d = { x, y, f: p.f, m: p.m, a, b, g: S.g, t: now };
   n.act = a; n.mask = b;
+  if (aimer) d.q = q;
   if (mover) d.q = q;                                           // the half says the ladder is down
   if (cook) { d.q = q; d.v = stove.boils; }
   if (shelf) { [d.ax, d.ay, d.bx, d.by] = at; d.c = study.at; d.v = study.rackets; }
@@ -1387,6 +1423,7 @@ function hear(n, d) {
   act[n.other] = d.a; mask[n.other] = d.b;
   const first = !n.heard;
   if (d.q !== undefined && S.k === 1) { hauled.to = Math.floor(d.q); hauled.down = d.q % 1 > 0; if (first) table.x = hauled.to; }
+  else if (d.q !== undefined && n.other === 'ghost') stove.aimTo = d.q / 100;
   else if (d.q !== undefined) { heat = d.q / 100; stove.boils = d.v; if (first) stove.seen = d.v; }
   if (d.ax !== undefined) {
     const now = study.books[study.at = d.c], next = study.books[d.c + 1]; study.rackets = d.v;                 // only the two that matter are sent
@@ -1875,6 +1912,10 @@ function kitchen(spirit) {
   }
   rect([gx - half, top, half * 2, 3], '#a63a22');
   if (sheet) { const k = tall / 412; g.drawImage(sheet, ...PARTS.gauge, gx - 73 * k, top - 100 * k, 146 * k, 612 * k); }
+  if (spirit && pic('kitchen-spirit')) {   // the cook watches whatever matters next: the pan that rattles, then the bell and the spout
+    const p = rattling();
+    gaze([[1858.8, 477.9], [1869.3, 476.8]], p ? [p.x, p.y] : S.n === 3 ? (t % 6 < 3 ? [2138, 424] : [NOZZLE.x, NOZZLE.y]) : [P.alive.x, P.alive.y - 40], t);
+  }
   // the pans
   const pan = rattling(), shine = shining(), all = stove.clatter > 0;
   const art = pic(spirit ? 'kitchen-spirit' : 'kitchen');
@@ -1888,21 +1929,73 @@ function kitchen(spirit) {
   g.strokeStyle = spirit ? '#141c20' : '#1c120b'; g.lineWidth = 5.4; path([[rx - 21, rail], [rx + 21, rail]]); g.strokeStyle = spirit ? '#5d7078' : '#8a623c'; g.lineWidth = 2.8; path([[rx - 20, rail], [rx + 20, rail]]);
   for (let i = 0; i < 3; i++) smallPan(rx - 14 + i * 14, rail + 12, i < S.n, spirit);
   // the supper bell, tied up under the ceiling until the pans are done
-  const free = S.n > 2, bx = BELL.x + 22, by = free ? 432 : 418, swing = S.n === 4 ? Math.sin(struck * 9) * .6 * Math.max(0, 1 - struck / 3) : free ? Math.sin(t * 2.2) * .12 : 0;
+  const free = S.n > 3, bx = BELL.x + 22, by = free ? 432 : 418, tugged = !free && (act.alive === BELL.id || stove.clatter > .4) ? Math.sin(t * 40) * .05 : 0;
+  const swing = S.n === 5 ? Math.sin(struck * 9) * .6 * Math.max(0, 1 - struck / 3) : free ? Math.sin(t * 2.2) * .12 + Math.sin(stove.since * 8) * .7 * Math.max(0, 1 - stove.since / 2.4) : tugged;
+  const strapped = () => { if (!free || S.n === 4 && stove.since < 1) strap(bx, spirit, free ? stove.since : 0, tugged); };
+  steamPipe(spirit, t); lunchTin(spirit);
   if (sheet) {
-    if (free && S.n < 4) { const glow = g.createRadialGradient(bx, 436, 4, bx, 436, 34); glow.addColorStop(0, 'rgba(240,200,110,.5)'); glow.addColorStop(1, 'rgba(240,200,110,0)'); g.fillStyle = glow; g.fillRect(bx - 34, 402, 68, 68); }
+    if (free && S.n < 5) { const glow = g.createRadialGradient(bx, 436, 4, bx, 436, 34); glow.addColorStop(0, 'rgba(240,200,110,.5)'); glow.addColorStop(1, 'rgba(240,200,110,0)'); g.fillStyle = glow; g.fillRect(bx - 34, 402, 68, 68); }
     g.save(); g.beginPath(); g.rect(bx - 60, 400, 120, 90); g.clip();
-    g.translate(bx, 400); g.rotate(swing); if (!free) g.translate(0, -16);
+    g.translate(bx, 400); g.rotate(swing); if (!free) g.translate(0, -11);
     g.drawImage(sheet, ...PARTS.bell, -14, 0, 28, 53.2); g.restore();
-    return;
+    strapped(); return;
   }
   g.save(); g.translate(bx, 400); g.rotate(swing); g.translate(0, by - 400);
   g.strokeStyle = spirit ? '#8fa3a3' : '#8a6b4b'; g.lineWidth = 2; path([[0, 400 - by], [0, 0]]);
   g.fillStyle = free ? gold : spirit ? '#5d7078' : '#7d6238'; g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(-8, 14, -14, 20); g.lineTo(14, 20); g.quadraticCurveTo(8, 14, 4, 0); g.fill();
   g.beginPath(); g.arc(0, 22, 3.4, 0, 7); g.fill(); g.restore();
+  strapped();
+}
+function strap(x, spirit, gone, tug) {     // a rusty band under the bell, bolted to the ceiling on both sides. gone: seconds since it snapped
+  const line = spirit ? '#10181c' : '#1a0f09', rust = spirit ? ['#5e7178', '#93a6ac'] : ['#7a4426', '#b87445'];
+  for (const d of [-1, 1]) {
+    g.save(); g.globalAlpha = Math.max(0, 1 - gone); g.translate(x + d * (20 + gone * 60), 402 + gone * gone * 190); g.rotate(d * gone * 5 + tug * .3);
+    const half = () => { g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 36); g.quadraticCurveTo(0, 44, -d * 8, 44); g.lineTo(-d * 20.5, 44); g.stroke(); };
+    g.lineJoin = 'round'; for (const [w, c] of [[6, line], [3.8, rust[0]], [1, rust[1]]]) { g.strokeStyle = c; g.lineWidth = w; half(); }
+    g.fillStyle = rust[1]; g.strokeStyle = line; g.lineWidth = 1.2; for (const y of [2, 32]) { g.beginPath(); g.arc(0, y, 2.6, 0, 7); g.fill(); g.stroke(); } g.restore();
+  }
+}
+const PIPE = [[1722, 498], [1722, 416], [1729, 409], [1977, 409], [1984, 416], [1984, 430]];
+function steamPipe(spirit, t) {            // from the stove, along the ceiling, to a spout that turns
+  const line = spirit ? '#10181c' : '#17110d', iron = spirit ? ['#46575e', '#7d9197'] : ['#3b3632', '#756a5f'], hot = clamp((stove.show - .75) * 4, 0, 1), shake = hot * Math.sin(t * 51) * .9;
+  g.save(); g.translate(shake * .4, shake); g.lineJoin = 'round'; g.lineCap = 'butt';
+  for (const [w, c, dy] of [[13, line, 0], [10, iron[0], 0], [2.2, iron[1], -2.4]]) { g.strokeStyle = c; g.lineWidth = w; g.save(); g.translate(dy, dy); path(PIPE); g.restore(); }
+  for (const [x, y, up] of [[1722, 494, 1], [1722, 452, 1], [1790, 409, 0], [1880, 409, 0], [1950, 409, 0]]) { const b = up ? [x - 7.5, y - 3, 15, 6] : [x - 3, y - 7.5, 6, 15]; rect(b, iron[1]); g.strokeStyle = line; g.lineWidth = 1.4; g.strokeRect(...b); }
+  g.translate(NOZZLE.x, NOZZLE.y); g.rotate(stove.aim);
+  g.fillStyle = iron[0]; g.strokeStyle = line; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, -5.5); g.lineTo(15, -5); g.lineTo(26, -9); g.lineTo(26, 9); g.lineTo(15, 5); g.lineTo(0, 5.5); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = iron[1]; g.lineWidth = 1.6; path([[4, -2.6], [15, -2.4], [24, -5.4]]);
+  g.fillStyle = spirit ? '#a9babd' : '#a17d45'; g.strokeStyle = line; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 7.5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(0, 0, 2.2, 0, 7); g.stroke();
+  g.restore();
+  if (spirit && S.n === 3 && act.ghost !== NOZZLE.id) { warmth(NOZZLE.x + 6, NOZZLE.y + 6, 120, 110, .5 * breath()); dust(NOZZLE.x - 26, NOZZLE.y - 16, 66, 60, 7, .85); }
+}
+function steamJet(spirit) {                // the burst itself. A pot about to boil over dribbles a little first
+  const t = performance.now() / 1000, b = blast(), sip = clamp((stove.show - .55) * 1.6, 0, .6) * (1 - b), a = stove.aim, long = b ? 215 : 34, c = spirit ? '222,234,238' : '250,244,230';
+  if (b < .02 && sip < .05) return;
+  const n = b ? 46 : 7;
+  g.save(); g.translate(NOZZLE.x + Math.cos(a) * 26, NOZZLE.y + Math.sin(a) * 26);
+  if (b) {
+    g.save(); g.rotate(a); const q = g.createLinearGradient(0, 0, long * .8, 0); q.addColorStop(0, `rgba(${c},${.75 * b})`); q.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = q; g.beginPath(); g.moveTo(0, -6); g.lineTo(long * .8, -19); g.lineTo(long * .8, 19); g.lineTo(0, 6); g.fill(); g.restore();
+  }
+  for (let i = 0; i < n; i++) {
+    const u = (t * (b ? 2.1 : .8) + i * .618) % 1, w = Math.sin(i * 7.3), d = u * long, side = w * (2 + u * (b ? 17 : 6)), up = -u * u * (b ? 10 : 16);
+    g.fillStyle = `rgba(${c},${(b ? .3 * b : sip * .5) * Math.sin(Math.min(1, u * 5) * Math.PI / 2) * (1 - u)})`;
+    g.beginPath(); g.arc(Math.cos(a) * d - Math.sin(a) * side, Math.sin(a) * d + Math.cos(a) * side + up, (b ? 4 : 2) + u * (b ? 15 : 7), 0, 7); g.fill();
+  }
+  g.restore();
+}
+function lunchTin(spirit) {                // the young sailor's sandwiches, still waiting on a shelf with his ship's time on them
+  const line = spirit ? '#10181c' : '#1c120b', x = 1962, y = 566;
+  rect([x - 24, y, 48, 5], spirit ? '#5d7078' : '#7a5433'); g.strokeStyle = line; g.lineWidth = 1.3; g.strokeRect(x - 24, y, 48, 5);
+  for (const d of [-17, 17]) path([[x + d, y + 5], [x + d, y + 13]]);
+  g.fillStyle = spirit ? '#7f949b' : '#5f7a78'; g.beginPath(); g.roundRect(x - 19, y - 17, 30, 17, 2.5); g.fill(); g.stroke(); path([[x - 19, y - 12], [x + 11, y - 12]]);
+  g.beginPath(); g.arc(x - 4, y - 17, 5, Math.PI, 0); g.stroke();
+  g.strokeStyle = spirit ? '#c3d0d2' : '#b79a6a'; g.lineWidth = 1; path([[x + 9, y - 12], [x + 15, y - 4]]);
+  g.save(); g.translate(x + 15, y - 4); g.rotate(.12); g.fillStyle = spirit ? '#dfe7e2' : '#e3d5b2'; g.strokeStyle = line; g.lineWidth = .8; g.beginPath(); g.rect(-3, 0, 26, 14); g.fill(); g.stroke();
+  g.fillStyle = spirit ? '#33434a' : '#4a3320'; g.font = '6px Georgia,serif'; g.textAlign = 'center'; g.fillText('Ship,', 10, 6); g.fillText('12:00', 10, 12); g.restore();
 }
 function supper(spirit, x, y) {            // over everything: a boil-over, then the end of the chapter
-  if (stove.clatter > 0) rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${.55 * Math.min(1, stove.clatter)})`);
+  if (stove.clatter > 0) rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${(S.n < 3 ? .55 : .25) * Math.min(1, stove.clatter)})`);
   const p = shining();
   if (p) {
     // the old copper comes back: a faint warmth at first, then polished bright around the pan as the heat holds
@@ -1920,6 +2013,7 @@ function supper(spirit, x, y) {            // over everything: a boil-over, then
     const w = p.want * 10 + 13, ty = p.y - p.size - 46;
     tag(p.x - w / 2, ty, p.want, false, 1);
   }
+  steamJet(spirit);
   if (stove.clatter > 0) cry('Ssssss!', 1786, 556, stove.clatter * 1.4);
 }
 function thread() {                        // a warm thread floats from the picture to the ghost's scarf
@@ -2036,6 +2130,14 @@ function drapes(spirit) {                  // one tall cloth on a rod. Loose, it
   if (!spirit) for (const [u, q] of [[.3, .62], [.66, .44], [.55, .8]]) { const [x, y] = at(u, q); g.fillStyle = 'rgba(18,20,26,.75)'; g.beginPath(); g.ellipse(x, y, 2.6, 7, .3, 0, 7); g.fill(); }       // torn, on the living side
   g.strokeStyle = line; g.lineWidth = 5; path([[814, 63], [922, 63]]); g.strokeStyle = spirit ? '#8fa3a9' : '#7a5a30'; g.lineWidth = 2.4; path([[814, 63], [922, 63]]);
 }
+function gaze(eyes, to, t) {               // a portrait's eyes, looking at something, and blinking now and then
+  for (const [x, y] of eyes) {
+    const d = Math.hypot(to[0] - x, to[1] - y) || 1;
+    g.fillStyle = '#8f9a9e'; g.beginPath(); g.ellipse(x, y, 2.3, 1.35, 0, 0, 7); g.fill();
+    if (t % 5.3 < .13) { g.strokeStyle = '#20282c'; g.lineWidth = .8; path([[x - 2.2, y], [x + 2.2, y]]); }
+    else { g.fillStyle = '#151b1f'; g.beginPath(); g.arc(x + (to[0] - x) / d * 1.15, y + (to[1] - y) / d * .45, 1.15, 0, 7); g.fill(); }
+  }
+}
 function landing(spirit) {
   const t = performance.now() / 1000, v = gale, line = spirit ? '#10181c' : '#1a110b', wood = spirit ? ['#5f747c', '#41545c', '#8398a0'] : ['#6f4a2c', '#452c1a', '#93683f'], iron = spirit ? '#7f949a' : '#6b655c';
   for (const d of SHUT[4]) if (!thing('door', spirit, d[0] + 1, d[1], d[2] - 2, d[3])) rect([d[0] + 3, d[1], d[2] - 6, d[3]], spirit ? '#26343a' : '#99704a');
@@ -2081,13 +2183,8 @@ function landing(spirit) {
   if (spirit) {
     if (S.n < 4 && act.ghost !== CURTAIN.id && !v.tired) { warmth(CURTAIN.x + 14, 176, 200, 260, .34 * breath()); dust(836, 100, 90, 130, 9, .8); }
     if (pic('landing-spirit')) {           // his eyes: on the ghost, except when he wants somebody to look up at the shelf
-      const up = S.n === 1 && t % 7 < 2.6, to = up ? [1340, 100] : ended() ? [P.alive.x, P.alive.y - 40] : [P.ghost.x, P.ghost.y - 30], shutEye = t % 5.3 < .13;
-      for (const [x, y] of EYES) {
-        const d = Math.hypot(to[0] - x, to[1] - y) || 1;
-        g.fillStyle = '#8f9a9e'; g.beginPath(); g.ellipse(x, y, 2.3, 1.35, 0, 0, 7); g.fill();
-        if (shutEye) { g.strokeStyle = '#20282c'; g.lineWidth = .8; path([[x - 2.2, y], [x + 2.2, y]]); }
-        else { g.fillStyle = '#151b1f'; g.beginPath(); g.arc(x + (to[0] - x) / d * 1.15, y + (to[1] - y) / d * .45, 1.15, 0, 7); g.fill(); }
-      }
+      const up = S.n === 1 && t % 7 < 2.6;
+      gaze(EYES, up ? [1340, 100] : ended() ? [P.alive.x, P.alive.y - 40] : [P.ghost.x, P.ghost.y - 30], t);
     }
   }
   g.save(); g.translate(WINCH.x, WINCH.y); g.rotate(turned);
@@ -2432,9 +2529,11 @@ function note(t, x, y, align) {
 function prompt(role) {
   const p = P[role], t = target(role), key = !$('pads').hidden ? 'Use' : mode === 'local' && role === 'ghost' ? 'Enter' : 'E';
   let say = '';
+  if (S.k === 2 && p.holding === NOZZLE.id && !stove.aimed) say = !$('pads').hidden ? 'Up and down to aim' : mode === 'local' ? '\u2191 \u2193 to aim' : 'W S to aim';
   if (t && !p.holding && !(t === STOVE && stove.grip > 0) && !(t === BROLLY && (!gale.flown || gale.used || gale.auto || p.m === 2))) say = 'Hold ' + key;
   else if (!t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) say = key + (bit(mask.ghost, i) ? ' to rub out' : ' to mark'); }
-  if (say) note(say, p.x, p.y - SIZE[role].h - 22);
+  const over = p.y - SIZE[role].h - 22;
+  if (say) note(say, p.x, over < seen.y + 30 / zoom && role === 'ghost' ? p.y + 28 / zoom : over);     // up by the ceiling it goes underneath, so it hides nobody's face
 }
 function path(a) { g.beginPath(); a.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
 
@@ -2471,7 +2570,7 @@ function drawKid(p, sheet, gone) {
 function drawSpook(p, sheet, spirit, gone) {
   const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = ended() && struck > 0 && struck < (S.k > 1 ? 3 : SNAP);
   g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
-  if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : ((S.k === 3 ? (study.books[act.ghost - 20] || p).x + p.f : S.k === 4 ? CURTAIN.x : S.k === 2 ? (PANS[act.ghost - 10] || p).x : HAND.x) >= p.x ? 1 : -1) }, { up });
+  if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : ((S.k === 3 ? (study.books[act.ghost - 20] || p).x + p.f : S.k === 4 ? CURTAIN.x : S.k === 2 ? (act.ghost === NOZZLE.id ? p.x + 1 : (PANS[act.ghost - 10] || p).x) : HAND.x) >= p.x ? 1 : -1) }, { up });
   else if (won) pose(sheet, SPOOK, 3, p, { up: up + Math.abs(Math.sin(t * 5)) * 6 });
   else if (gait.ghost.gliding) pose(sheet, SPOOK, 1, p, { up });
   else pose(sheet, SPOOK, 0, p, { up, tilt: Math.sin(t * 1.3) * .025 });
@@ -2607,7 +2706,7 @@ function listen(dt) {                      // spots what has just changed, and p
     round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
     broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
     air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt,
-    gust: S.k === 4 && gale.wind > .25, sail: gale.open > .3, pans: S.n, loose, down: S.k === 1 && ladderDown(), dragged: Math.floor(table.x / 48), boils: stove.boils, rackets: study.rackets, bell: S.k === 2 && S.n === 4 ? Math.min(3, 1 + Math.floor(struck / 1.1)) : 0, page: scene(), ink: Math.ceil(pen.n * 2), snapped: S.k === 1 && S.s === 3 && struck > SNAP, freed: S.k === 1 && S.s === 3 && struck > WISPS
+    gust: S.k === 4 && gale.wind > .25, sail: gale.open > .3, pans: S.n, loose, tug: S.k === 2 && S.n === 3 && act.alive === BELL.id, down: S.k === 1 && ladderDown(), dragged: Math.floor(table.x / 48), boils: stove.boils, rackets: study.rackets, bell: S.k === 2 && S.n === 5 ? Math.min(3, 1 + Math.floor(struck / 1.1)) : 0, page: scene(), ink: Math.ceil(pen.n * 2), snapped: S.k === 1 && S.s === 3 && struck > SNAP, freed: S.k === 1 && S.s === 3 && struck > WISPS
   };
   const was = ear; ear = now;
   if (was.round !== now.round) { if (ringing) ringing.stop(); ringing = null; return; }  // a new round, or back to the menu: nothing has happened yet
@@ -2626,7 +2725,8 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.page === 2 && now.ink > was.ink) hit('chalk');                                                              // the pen scratching
   if (now.snapped && !was.snapped) { if (ringing) ringing.stop(); ringing = null; hit('snap'); hit('bolt'); hit('land'); }     // the chimes are cut short
   if (now.freed && !was.freed) hit('whoosh');
-  if (now.boils > was.boils) { hit('whoosh', STOVE, 2.5); hit('snap', STOVE); hit('bolt', PANS[1]); }
+  if (now.tug && !was.tug) hit('bolt', BELL, .6);
+  if (now.boils > was.boils) { hit('whoosh', STOVE, 2.5); hit('whoosh', NOZZLE, 2); hit('snap', STOVE); hit('bolt', PANS[1]); }
   if (S.k === 1 && now.dragged !== was.dragged && act.alive === TABLE.id) hit('rung', a, .8);
   if (now.down && !was.down && S.k === 1) { hit('door', a); hit('land', a, 1.6); }
   if (S.k === 1) {                         // the handle: out of the wall, along the boards, onto the cupboard, and back again
@@ -2634,7 +2734,8 @@ function listen(dt) {                      // spots what has just changed, and p
     if (now.pans !== was.pans) hit('bolt', a);
     for (let t = ROLLS; t < TEETERS; t += .4) if (at(t)) hit('rung', where, 1.3);
     if (at(LANDS)) { hit('bolt', HANDLE, 1.5); hit('land', HANDLE, 1.5); }
-  } else if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', S.k === 2 ? PANS[1] : LETTER, .3);
+  } else if (S.k === 2 && now.pans === 4 && was.pans === 3) { hit('snap', BELL, 1.6); hit('strike', BELL, .5); }
+  else if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', S.k === 2 ? PANS[1] : LETTER, .3);
   if (S.k === 4 && now.pans === 4 && was.pans < 4) { hit('door', CURTAIN, 2); hit('land', CURTAIN, 2); }
   if (now.gust && !was.gust) hit('whoosh', CURTAIN, 2.2);
   if (now.sail && !was.sail) hit('whoosh', a, 1.6);
