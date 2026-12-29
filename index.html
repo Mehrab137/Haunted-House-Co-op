@@ -2104,7 +2104,7 @@ function controls(role) {
 }
 /* The keys stay up until their player has tried them, come back when somebody is stuck for a long time, and whenever H or the ? is pressed. */
 const tried = { alive: {}, ghost: {} }, keysUp = { alive: 0, ghost: 0 };
-let asked = 0;
+let asked = 0, hushed = 0;                 // hushed: they have just been put away, so being stuck doesn't bring them straight back
 const WAYS = [['left', 'right'], ['up'], ['down'], ['use']];
 function showKeys(now) {
   const see = playing() && !opening() && !ended() && $('notice').hidden && $('pads').hidden && !(S.k === 5 && dancing());
@@ -2115,12 +2115,16 @@ function showKeys(now) {
       if (!keysUp[r]) keysUp[r] = now + 7000;                                               // a reminder at the start of every chapter
       WAYS.forEach((w, i) => { if (!my[i] && w.some(x => k[x])) { my[i] = true; keysUp[r] = Math.max(keysUp[r], now + 1600); } });
     }
-    const wait = stuck[r][stage(r)], on = !!mine && (now < asked || now < keysUp[r] || !(my[0] && my[1] && my[3]) || wait > STUCK && wait < STUCK + 14);
+    const wait = stuck[r][stage(r)], on = !!mine && (now < asked || now < keysUp[r] || !(my[0] && my[1] && my[3]) || now > hushed && wait > STUCK && wait < STUCK + 14);
     if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
     [...el.children].forEach((e, i) => { const d = !!my[i] && now > asked && !(wait > STUCK); if (e.classList.contains('done') !== d) e.classList.toggle('done', d); });
   }
 }
-const askKeys = () => { const t = performance.now(); asked = asked > t ? 0 : t + 9000; };
+function askKeys() {                       // one press for both players: if any keys are up they all go, otherwise they all come back
+  const t = performance.now(), both = ['alive', 'ghost'];
+  if (!both.some(r => $('ctl' + r).classList.contains('on'))) { asked = t + 9000; hushed = 0; return; }
+  asked = 0; hushed = t + STUCK * 1000; for (const r of both) { Object.assign(tried[r], [true, true, true, true]); keysUp[r] = 1; }
+}
 $('help').onclick = () => { askKeys(); $('help').blur(); };
 function play(m) {
   mode = m; letGo(); clearTimeout(sliding);
