@@ -1429,10 +1429,11 @@ const ASIDES = { 2: { 3: [.6, 5.2, 'The Cook', 'Splendid! Now the bell. Oh. Who 
 } };     // said in the middle of a chapter, when n gets there
 const CRACKED = [[.15, 6.8, 'ghost', 'Stop! Step back. I go right through the rotten ones. Let me feel for the solid ones.']];
 const FELL = [[.9, 3.5, 'human', 'That one was solid a minute ago!'], [3.8, 7.2, 'ghost', 'It was. Then the house shook. Oh! Look what you landed on.']];
-let sinceCrack = 0, sinceFall = 0;         // seconds, for those two
+const GONE = [[4.3, 6.9, 'human', 'Oh no! The handle fell off!'], [7.1, 9.6, 'ghost', 'Let\u2019s find it!']];     // once they've heard it land
+let sinceCrack = 0, sinceFall = 0;         // seconds, for the first two
 const FICKLE = [.3, 4.4, 'The Cook', 'Ah. That one never could make up its mind.'];
 function aside() {
-  if (S.k === 1) { const [t, list] = sinceFall && S.n === 1 ? [sinceFall, FELL] : !S.n && !S.f ? [sinceCrack, CRACKED] : [0, []]; return list.find(x => t > x[0] && t < x[1]) || null; }
+  if (S.k === 1) { const [t, list] = sinceFall && S.n === 1 ? [sinceFall, FELL] : S.n === 1 ? [loose, GONE] : !S.n && !S.f ? [sinceCrack, CRACKED] : [0, []]; return list.find(x => t > x[0] && t < x[1]) || null; }
   if (S.k === 2 && S.n === 2 && S.f) return stove.changed > FICKLE[0] && stove.changed < FICKLE[1] ? FICKLE : null; let a = !ended() && (ASIDES[S.k] || {})[S.n]; const t = S.k === 6 ? night.since : S.k === 5 ? ball.since : S.k === 3 ? study.since : stove.since; if (a && a[0].length) a = a.find(x => t < x[1]); return a && t > a[0] && t < a[1] ? a : null; }
 function showSpeaker() {
   const el = $('speaker'), say = playing() && !opening() && ended() && !chapterOver() ? SAYS[S.k].find(([a, b]) => struck > a && struck < b) : playing() && !opening() ? aside() : null;
