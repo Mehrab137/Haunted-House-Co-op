@@ -86,7 +86,7 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #menu #err{color:#ffc9a8;margin:0;max-width:46ch}
 /* Each chapter opens with a conversation: framed faces and speech bubbles, over the room it happens in. Chapter 1 stops at the guest book to sign it */
 #opening{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:60px 18px 18px;background:#15120f;color:#efe6d0;text-align:center;opacity:0;visibility:hidden;overflow:hidden;transition:opacity .9s,visibility .9s;touch-action:none;cursor:pointer}
-#opening.on{opacity:1;visibility:visible;transition:none}
+#opening.on{opacity:1;visibility:visible;transition:none}#opening:not(.on) *,#opening:not(.on) ::before,#opening:not(.on) ::after{animation-play-state:paused!important}
 #opening .view{position:absolute;inset:0;background:50% 50%/cover no-repeat;opacity:0;transition:opacity 1s}
 #opening .far{background-image:url(art/menu.webp);background-position:72% 50%}
 #opening .near{background-image:linear-gradient(rgba(21,18,15,.55),rgba(21,18,15,.78)),url(art/hall.webp);background-position:0 0,58% 50%}
@@ -1791,7 +1791,7 @@ $('swap').onclick = () => net.room.child('state').remove().catch(() => {});
 const cv = $('c'), g = cv.getContext('2d');
 let vw = 0, vh = 0, topGap = 0, lowGap = 0;
 function size() {
-  const d = Math.min(devicePixelRatio || 1, 2);
+  const d = Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(5.2e6 / (innerWidth * innerHeight))));      // as sharp as the screen, up to a limit: a huge screen would be four times the work
   vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
   lowGap = $('pads').hidden ? 0 : 84;
   $('speaker').style.bottom = lowGap + 'px'; $('opening').style.paddingTop = topGap + 14 + 'px'; $('opening').style.setProperty('--bar', topGap + 'px');
@@ -2156,8 +2156,14 @@ function passage(spirit) {                 // the gap in the tall bookcase
   if (spirit && S.n < 3) warmth(x, y, S.n ? 130 : 90, S.n ? 130 : 70, (S.n ? .75 : .4) * breath());
   if (!S.n) return;
   const open = S.n === 1 ? Math.min(1, study.since * 2) * 13 : S.n === 2 ? 2 + study.fill * 7 : 34, top = y - 25, tall = 56;
+  const art = pic(spirit ? 'study-extras-spirit' : 'study-extras');
+  if (art) {                               // the dark stretches as it opens, and the two wooden edges keep their shape
+    g.drawImage(art, 412 + 62, 16, 276, 612, x - open / 2, top, open, tall);
+    g.drawImage(art, 412, 0, 62, 644, x - open / 2 - 5.4, top - 1, 5.6, tall + 1); g.drawImage(art, 412 + 338, 0, 62, 644, x + open / 2 - .2, top - 1, 5.6, tall + 1);
+  } else {
   rect([x - open / 2, top, open, tall], line);
   g.strokeStyle = spirit ? '#8fa5ab' : '#6b4526'; g.lineWidth = 2.4; for (const d of [-1, 1]) path([[x + d * open / 2, top], [x + d * open / 2, top + tall]]);
+  }
   if (S.n === 1) { warmth(x, y, 54, 90, .5 * breath()); if (spirit) dust(x - 26, top - 12, 54, 64, 8, .9); }
   if (S.n === 3 && study.since < 1.4) {    // everything comes out at once
     const u = study.since;
@@ -2169,16 +2175,27 @@ function passage(spirit) {                 // the gap in the tall bookcase
 }
 function nook(spirit) {                    // the hole in the wall with the luggage tag, and the cord it was tied to
   const { x, y } = TAG, line = spirit ? '#10181c' : '#1c120b', out = S.n ? Math.min(1, study.since * 3 + (S.n > 1 ? 1 : 0)) : 0, tug = act.alive === CORD.id ? 12 + Math.sin(performance.now() / 40) * 1.5 : 0;
-  g.lineJoin = 'round'; rect([x - 17, y - 13, 34, 26], spirit ? '#0f171b' : '#17100b');
+  const art = pic(spirit ? 'study-extras-spirit' : 'study-extras');
+  g.lineJoin = 'round';
+  if (art) g.drawImage(art, 0, 0, 400, 347, x - 20, y - 17.4, 40, 34.7);
+  else {
+  rect([x - 17, y - 13, 34, 26], spirit ? '#0f171b' : '#17100b');
   g.strokeStyle = spirit ? '#71868d' : '#6d5033'; g.lineWidth = 4; g.strokeRect(x - 17, y - 13, 34, 26); g.strokeStyle = line; g.lineWidth = 1.2; g.strokeRect(x - 19.4, y - 15.4, 38.8, 30.8);
+  }
   g.strokeStyle = spirit ? '#c3d0d2' : '#c0a064'; g.lineWidth = 2;
   if (!S.n) {
     path([[x, y - 11], [x, y - 6]]);
     if (study.at >= LOWEST) warmth(x, y, 76, 60, .5 * breath());
     g.save(); g.translate(x, y - 6); g.rotate(Math.sin(performance.now() / 700) * .12); luggageTag(1, spirit); g.restore();
   } else {
-    const end = y + 6 + out * 62 + tug; path([[x, y - 11], [x + Math.sin(performance.now() / 800) * 1.5, end]]);
+    const end = y + 6 + out * 62 + tug;
+    if (art) {                             // however much of the cord has come out so far, measured up from its handle
+      const long = end + 15 - (y - 7), px = Math.min(1069, long * 9.56);
+      g.save(); g.translate(x, y - 7); g.rotate(Math.sin(performance.now() / 800) * .015); g.drawImage(art, 824, 1069 - px, 130, px, -6.8, 0, 13.6, long); g.restore();
+    } else {
+    path([[x, y - 11], [x + Math.sin(performance.now() / 800) * 1.5, end]]);
     g.fillStyle = spirit ? '#a9babd' : '#a5562f'; g.strokeStyle = line; g.lineWidth = 1.4; g.beginPath(); g.roundRect(x - 5, end, 10, 15, 4); g.fill(); g.stroke();
+    }
     if (S.n === 2) warmth(x, end, 80, 80, .5 * breath());
   }
 }
@@ -2381,9 +2398,12 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
-  i.onload = () => { i.ready = true; if (n.startsWith('girl')) showLooks(); };
+  i.onload = async () => {                 // unpacked now, away from the game, so nothing has to be unpacked in the middle of a frame
+    await i.decode().catch(() => {});
+    i.ready = true; if (n.startsWith('girl')) showLooks();
+  };
   i.src = 'art/' + n + '.webp';
 }
 const THINGS = {                           // where each object sits on the things sheet: x, y, width, height
@@ -2395,10 +2415,23 @@ function thing(n, spirit, x, y, w, h) {    // draws an object, or says it couldn
   if (i) g.drawImage(i, ...THINGS[n], x, y, w, h);
   return !!i;
 }
+const walls = new Map();                   // each room's picture, kept at the size it's shown
 function backdrop(r, spirit) {
   const i = pic(r.pic + (S.k === 4 && r.pic === 'landing' ? '-bare' : '') + (spirit ? '-spirit' : ''));     // the storm has a curtain of its own
-  if (i) g.drawImage(i, r.x, r.y, 800, 300);
-  return !!i;
+  if (!i || r.x > seen.x + seen.w || r.x + 800 < seen.x || r.y > seen.y + seen.h || r.y + 300 < seen.y) return true;     // out of sight
+  const m = g.getTransform(), w = Math.round(800 * m.a), h = Math.round(300 * m.d), c = walls.get(i) || {};
+  if (!walls.has(i)) walls.set(i, c);
+  if (c.w !== w) { c.w = w; c.still = 0; }                                                    // the view is moving in or out: paint it afresh
+  else if (++c.still === 4) {              // it has settled, so keep a copy at exactly this size. Copying it is far less work than resizing it sixty times a second
+    c.copy = c.copy || document.createElement('canvas'); c.copy.width = w; c.copy.height = h;
+    const q = c.copy.getContext('2d', { alpha: false }); q.imageSmoothingQuality = 'high'; q.drawImage(i, 0, 0, w, h);
+  }
+  if (c.still >= 4) {                      // only the part in sight, straight onto the screen's own pixels
+    const x = Math.round(r.x * m.a + m.e), y = Math.round(r.y * m.d + m.f), k = m.a, ax = Math.max(0, Math.floor((seen.x - r.x) * k) - 12), ay = Math.max(0, Math.floor((seen.y - r.y) * k) - 12), bx = Math.min(w, Math.ceil((seen.x + seen.w - r.x) * k) + 12), by = Math.min(h, Math.ceil((seen.y + seen.h - r.y) * k) + 12);
+    if (bx > ax && by > ay) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(c.copy, ax, ay, bx - ax, by - ay, x + ax, y + ay, bx - ax, by - ay); g.restore(); }
+  }
+  else g.drawImage(i, r.x, r.y, 800, 300);
+  return true;
 }
 function openings(spirit) {                // the thickness of the wall, seen through each open doorway
   for (const [x, y] of [[785, 205], [1585, 205], [1585, 545]]) {
@@ -2908,9 +2941,20 @@ quietButtons.forEach(b => { b.onclick = () => { setQuiet(!muted); b.blur(); }; }
 setQuiet(muted);
 
 /* ---------- the loop ---------- */
+/* While the story page is up, get this chapter's pictures ready one at a time, so the room appears without a pause. */
+const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'] };
+let warmed = { g: 0, list: [], at: 0 };
+const tray = document.createElement('canvas').getContext('2d');
+function warmUp(t) {
+  if (warmed.g !== S.g) { warmed = { g: S.g, at: t + 900, list: [...PLACES[S.k].flatMap(n => [n, n + '-spirit']), 'spook', 'kid', 'girl-moves'] }; tray.canvas.width = 1700; tray.canvas.height = 1100; }
+  if (t < warmed.at || !warmed.list.length) return;
+  warmed.at = t + 160;
+  const i = pic(warmed.list.shift()); if (i) { tray.drawImage(i, 0, 0); tray.getImageData(0, 0, 1, 1); }
+}
 let last = performance.now(), spare = 0;
 const TICK = 1 / 120;
 function frame(t) {
+  if (t - last < 12) return requestAnimationFrame(frame);                                      // sixty pictures a second is smooth. Some screens ask for twice that
   const dt = Math.min(.1, (t - last) / 1000); last = t;
   if (!playing()) { tags(); speak(dt); showSpeaker(); showOpening(); listen(dt); return requestAnimationFrame(frame); }
   if (opening()) {                         // nobody walks until the book is signed
@@ -2932,6 +2976,7 @@ function frame(t) {
   if (mode === 'online') { slide(net, Date.now(), dt); tell(net, Date.now(), false); }
   if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
   animate(dt); walked(dt); tags(); speak(dt); showSpeaker(); showOpening(); listen(dt);
+  if (opening() && $('opening').classList.contains('on')) { warmUp(t); return requestAnimationFrame(frame); }  // the story page covers everything, so there's nothing to draw behind it
   g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
   for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
   requestAnimationFrame(frame);
