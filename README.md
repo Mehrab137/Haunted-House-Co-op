@@ -1,8 +1,8 @@
-# A Minute to Midnight
+# One Minute Past Midnight
 
 A two-player co-op puzzle game. One of you is human, the other is a ghost, and you need each other to get through the house.
 
-**Play:** https://mehrab137.github.io/Haunted-House-Co-op/
+**Play:** https://mehrab137.github.io/One-Minute-Past-Midnight/
 
 The game tells one story in six chapters. One of you signs a guest book as a joke, and becomes a guest at a party that has been stuck just before midnight for a hundred years.
 
