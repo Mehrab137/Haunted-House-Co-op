@@ -59,12 +59,11 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @keyframes appear{from{opacity:0}}
 /* the last page of the whole story: the house at night, the name fading out of the guest book, and the way back in */
 #win.last{background:#12100e;padding:0}
-#win.last::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 62% 84% at 42% 50%,rgba(14,12,10,.84),rgba(14,12,10,.5) 60%,rgba(14,12,10,.12)),url(art/menu.webp) 0 62%/152% auto no-repeat #14110e;animation:appear 3s .5s backwards}
-@media (max-aspect-ratio:3/2){#win.last::before{background-size:cover,auto 118%;background-position:0 0,18% 60%}}
-#theEnd{position:relative;margin:auto;transform:translateX(-8vw);width:min(560px,100%);padding:26px 22px;text-align:center;color:#efe6d0}
+#win.last::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 27% 62% at 38% 52%,rgba(12,14,18,.72),rgba(12,14,18,.5) 55%,rgba(12,14,18,0)),url(art/goodbye.webp) 60% 60%/cover no-repeat #11151b;animation:appear 3s .5s backwards}
+#theEnd{position:relative;margin:auto;transform:translateX(-12.5vw);width:min(520px,34vw);padding:26px 22px;text-align:center;color:#efe6d0}
 #theEnd>*{animation:appear 1.2s calc(1.4s + var(--n,0)*.45s) backwards}
-#theEnd h1{--n:1;font-size:clamp(34px,5vw,60px);line-height:.98;margin:0 0 14px;color:#fff3d8;text-shadow:0 2px 22px #000}
-#theEnd p{--n:2;margin:0 auto;max-width:26em;font:clamp(17px,1.7vw,21px)/1.35 FellItalic,Georgia,serif;color:#d9cfb8;text-shadow:0 1px 8px #000}
+#theEnd h1{--n:1;font-size:clamp(28px,3.9vw,58px);line-height:.98;margin:0 0 14px;color:#fff3d8;text-shadow:0 2px 22px #000}
+#theEnd p{--n:2;text-wrap:balance;margin:0 auto;max-width:26em;font:clamp(17px,1.7vw,21px)/1.35 FellItalic,Georgia,serif;color:#d9cfb8;text-shadow:0 1px 8px #000}
 #theEnd .fin{--n:0;font-size:clamp(20px,2.2vw,28px);color:#d9b36a;margin-bottom:4px}
 #theEnd .page{--n:4;position:relative;width:min(340px,86%);margin:clamp(18px,4vh,34px) auto;padding:14px 26px 12px;background:radial-gradient(circle at 50% 40%,transparent 50%,rgba(122,86,40,.3)),#ebdfc4;box-shadow:0 12px 34px rgba(0,0,0,.6);transform:rotate(-1.4deg);clip-path:polygon(0 4%,3% 0,98% 2%,100% 8%,99% 96%,96% 100%,2% 98%,1% 93%)}
 #theEnd .page::after{content:"";position:absolute;left:26px;right:26px;bottom:15px;height:1px;background:#a89069}
@@ -77,7 +76,7 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #theEnd #endWait{--n:6}
 #win.last button+button{margin-top:0}
 @media (max-height:640px){#theEnd{padding:12px 18px}#theEnd .page{margin:12px auto;padding:8px 26px 8px}#theEnd .item{padding:3px 14px}#theEnd .item small{display:none}}
-@media (max-width:700px){#theEnd{transform:none}}
+@media (max-aspect-ratio:11/10){#win.last{place-items:start center}#win.last::before{background:linear-gradient(#11151b 45%,rgba(17,21,27,0) 68%),url(art/goodbye.webp) 80% 100%/auto 56% no-repeat #11151b}#theEnd{transform:none;width:min(520px,100%);margin:0 auto}#theEnd h1{font-size:clamp(34px,8.6vw,60px)}}
 @media (prefers-reduced-motion:reduce){#win.last::before,#theEnd>*,#theEnd .page span,#theEnd .page em{animation:none}}
 /* landing page */
 #menu{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;background:#1b1f1f;color:#efe6d0}
@@ -863,7 +862,7 @@ function judgeKitchen(now) {
     else if (now - wind.ghost > SNAPS) { S.n = 4; wind.ghost = 0; }
   } else if (S.n === 4 && act.alive === BELL.id) S.n = 5;
 }
-const THREADS = { 2: 13.6, 3: 17.2, 4: 21.6, 5: 14.2, 6: 31.4 }, FACE = { 6: [632, 132], 5: [1058, 500], 2: [1860, 480], 3: [1902, 128], 4: [1059, 133] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
+const THREADS = { 2: 13.6, 3: 17.2, 4: 21.6, 5: 14.2, 6: 32.6 }, FACE = { 6: [632, 132], 5: [1058, 500], 2: [1860, 480], 3: [1902, 128], 4: [1059, 133] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
 const THREAD = () => THREADS[S.k];
 
 /* ---------- Chapter 3: the study ----------
@@ -1355,10 +1354,10 @@ function wonder(dt) {                      // anything that moves the chapter on
   for (const r of ['alive', 'ghost']) { const i = stage(r); if (fresh) stuck[r][i] = 0; stuck[r][i] += dt; }
 }
 /* The very end, in seconds after the two of them let go: a moment of silence, twelve strikes, 12:01, and the waltz played to its last chord. */
-const LAST = { first: 1, gap: .55, past: 7.6, waltz: 7.9, chord: 16.25, tin: 11, mother: 16.4, walk: 19.2, door: 24.8, coach: 24.2 };
+const LAST = { first: 1, gap: .55, past: 7.6, waltz: 7.9, chord: 16.25, tin: 11, mother: 16.4, walk: 19.2, door: 24.8, gent: 22.8, bell: 24.2, leaves: 26.8, coach: 29.6 };
 const FINALE = { 6: [
   [1.2, 5, 'Midnight.'], [LAST.past, LAST.past + 3.2, 'And then, for the first time in a hundred years, one minute past.'],
-  [28.6, 31.2, 'Down in the lane, the coach rolls away.'],
+  [29.6, 32.4, 'Down in the lane, the coach rolls away.'],
   [THREADS[6] + .3, THREADS[6] + 3.6, who => `The last warm thread finds its way back into ${who}\u2019s scarf.`], [THREADS[6] + 4.4, THREADS[6] + 9, who => `And ${who}\u2019s two muddy shoes touch the floor.`]
 ], 5: [
   [.3, 3.4, 'In the mirror, a small ghost taps the groom on the shoulder.'], [THREADS[5] + .3, THREADS[5] + 4, who => `A fourth warm thread finds its way back into ${who}\u2019s scarf.`]
@@ -2089,7 +2088,7 @@ function half(role, x, y, w, h, dt) {
   if (first) { c.x = tx; c.y = ty; c.look = 0; }
   c.x += (tx - c.x) * e; c.y += (ty - c.y) * e;
   c.look += ((sw < 600 ? p.f * sw * .16 : 0) - c.look) * (1 - Math.exp(-dt * 2.5));            // see a bit further the way you're facing
-  const at = S.k === 6 && ended() ? (struck < LAST.tin - .6 ? 440 : struck < THREAD() - .3 ? 560 : P.ghost.x) : S.k === 5 && struck < 3.2 ? MIDDLE - 6 : S.k === 4 && !ended() && onRack(P.alive) ? 1128 : S.k > 1 ? (ended() && struck > 2 ? (struck < THREAD() - .3 ? FACE[S.k][0] : P.ghost.x) : p.x + (S.k === 3 && !ended() ? -45 : c.look)) : ended() && playing() ? (struck > 2.6 && struck < SNAP - 1 ? 630 : HAND.x + 30) : p.x + c.look;
+  const at = S.k === 6 && ended() ? (struck < LAST.tin - 1.2 ? 440 : struck < THREAD() - .3 ? 560 : P.ghost.x) : S.k === 5 && struck < 3.2 ? MIDDLE - 6 : S.k === 4 && !ended() && onRack(P.alive) ? 1128 : S.k > 1 ? (ended() && struck > 2 ? (struck < THREAD() - .3 ? FACE[S.k][0] : P.ghost.x) : p.x + (S.k === 3 && !ended() ? -45 : c.look)) : ended() && playing() ? (struck > 2.6 && struck < SNAP - 1 ? 630 : HAND.x + 30) : p.x + c.look;
   const ox = sw >= ROOM.w ? (ROOM.w - sw) / 2 : clamp(at - sw / 2 - tx, 0, ROOM.w - sw), oy = sh >= ROOM.h ? (well ? 0 : (ROOM.h - sh) / 2) : clamp(p.y - 30 - sh * .6 - ty, 0, ROOM.h - sh);
   const ease = first || c.ox === undefined ? 1 : 1 - Math.exp(-dt * (ended() ? 3 : 7));
   c.ox = c.ox === undefined ? ox : c.ox + (ox - c.ox) * ease; c.oy = c.oy === undefined ? oy : c.oy + (oy - c.oy) * ease;
@@ -2509,10 +2508,13 @@ function backAgain(p) {                    // the friend as they were before the
   const art = pic(humanLook() === 'girl' ? 'kid' : 'girl-coat-moves'); if (!art) return;
   g.save(); g.globalAlpha = home6(); pose(art, KID, 0, { ...p, f: P.alive.x >= p.x ? 1 : -1 }, {}); g.restore();
 }
+const TORN = [[428, 0, 105, 110], [546, 0, 110, 108], [664, 0, 107, 110], [428, 120, 103, 110], [546, 120, 107, 110], [664, 120, 109, 110]];      // the scraps on the papers picture
 function lastPage(x, y, size, lean, words) {
   g.save(); g.translate(x, y); g.rotate(lean); g.scale(size, size); g.lineJoin = 'round';
-  g.fillStyle = '#efe3c4'; g.strokeStyle = '#3a2717'; g.lineWidth = 1.1 / Math.sqrt(size); g.beginPath(); g.moveTo(-8, -10); for (let i = 1; i <= 8; i++) g.lineTo(-8 + i * 2, -10 + (i % 2 ? .9 : -.3)); g.lineTo(8, 11); g.lineTo(-8, 11); g.closePath(); g.fill(); g.stroke();      // torn along the top
-  if (words) { g.fillStyle = '#4a3320'; g.font = '1.85px FellItalic,Georgia,serif'; g.textAlign = 'center'; words.forEach((w, i) => g.fillText(w, 0, -5.4 + i * 3.7)); }
+  const art = pic('papers'); if (art) g.drawImage(art, 0, 0, 421, 560, -8.3, -11, 16.6, 22.1);
+  else {
+  g.fillStyle = '#efe3c4'; g.strokeStyle = '#3a2717'; g.lineWidth = 1.1 / Math.sqrt(size); g.beginPath(); g.moveTo(-8, -10); for (let i = 1; i <= 8; i++) g.lineTo(-8 + i * 2, -10 + (i % 2 ? .9 : -.3)); g.lineTo(8, 11); g.lineTo(-8, 11); g.closePath(); g.fill(); g.stroke(); }      // torn along the top
+  if (words) { g.fillStyle = '#4a3320'; g.font = '1.72px FellItalic,Georgia,serif'; g.textAlign = 'center'; words.forEach((w, i) => g.fillText(w, 0, -5.4 + i * 3.7)); }
   else { g.strokeStyle = 'rgba(74,51,32,.7)'; g.lineWidth = .7; for (let i = 0; i < 5; i++) path([[-5.5, -5.5 + i * 3.1], [i === 4 ? 1 : 5.5, -5.5 + i * 3.1]]); }
   g.restore();
 }
@@ -2529,6 +2531,7 @@ function bedroom(spirit) {
     }
   } else if (spirit && S.n === 1) dust(78, 236, 50, 30, 5, .6);
   if (!spirit && S.n === 1) SCRAPS.forEach(([x, y], i) => {                                          // only the living can see these
+    const art = pic('papers'); if (art) { const [l, top, w, h] = TORN[i % 6]; g.save(); g.translate(x, y); g.rotate((i * 1.9 % 1.2) - .6); g.scale(1, .72); g.drawImage(art, l, top, w, h, -w / 14, -h / 14, w / 7, h / 7); g.restore(); return; }
     g.save(); g.translate(x, y); g.rotate(i * 1.9); g.fillStyle = '#efe3c4'; g.strokeStyle = '#3a2717'; g.lineWidth = .9; g.beginPath(); g.moveTo(-6, -2.4); g.lineTo(1, -3.4); g.lineTo(6, -1); g.lineTo(3.4, 3); g.lineTo(-4.6, 2.6); g.closePath(); g.fill(); g.stroke(); g.restore();
   });
   if (spirit && art) {                     // her eyes: closed, until somebody lights her face
@@ -2543,6 +2546,7 @@ function bedroom(spirit) {
   }
   if (ended()) party(spirit, t);
 }
+const GUESTS = { cook: [0, 215, 88], gent: [223, 184, 72], empty: [415, 182, 88], tin: [605, 57, 28, 44] };      // on the guests picture: left edge, width, where they stand, and how tall if not the whole height
 function party(spirit, t) {                // the last waltz, and the sailor walking his mother to the door
   const u = struck, a = clamp((u - LAST.past + 1.6) / 2, 0, 1) * clamp((LAST.chord + 4 - u) / 1.8, 0, 1), art = pic('walkers');
   warmth(400, 210, 1100, 460, .34 * clamp(u / 7, 0, 1));                                            // the lamps come up
@@ -2552,16 +2556,24 @@ function party(spirit, t) {                // the last waltz, and the sailor wal
   }
   if (spirit) { const e = clamp((u - LAST.mother) / 1.2, 0, 1); if (e > 0) { const c = g.createRadialGradient(634, 126, 8, 634, 132, 56); c.addColorStop(0, `rgba(96,101,104,${e})`); c.addColorStop(1, `rgba(48,53,57,${e})`); g.fillStyle = c; g.fillRect(597, 92, 74, 85); } }      // she has stepped out of her frame
   const w = clamp((u - LAST.walk) / (LAST.door - LAST.walk), 0, 1), out = clamp((1 - w) * 5, 0, 1), x = 640 + w * 120, son = x + 15;
-  const slid = clamp((u - LAST.tin - .3) / 1.9, 0, 1), up = clamp((u - LAST.tin - 2.9) / .5, 0, 1);              // his lunch tin comes skidding in from the kitchen, and he picks it up
-  const tin = near => { if (slid > 0 && out > 0 && (up > .5) === near) { const go = 1 - (1 - slid) ** 3; g.save(); g.globalAlpha *= out; g.translate(70 + go * 555 + (son + 12 - 625) * up, UP - 1 - up * 24 - Math.abs(Math.sin(slid * 9)) * 7 * (1 - slid)); g.rotate((1 - slid) * Math.sin(slid * 26) * .16); if (!extra('tin', spirit, -11, -14, 22, 14.1, 0, .735)) rect([-11, -13, 22, 13], spirit ? '#7d9197' : '#8a6a48'); g.restore(); } };
-  tin(false);
+  const guests = pic('guests'), stand = ([l, wide, foot, high = 400], px, py, h, a, tilt = 0) => { const k = h / 400; g.save(); g.globalAlpha *= a; g.translate(px, py); g.rotate(tilt); g.scale(k, k); g.drawImage(guests, l, 0, wide, high, -foot, -high, wide, high); g.restore(); };
+  // the cook hurries in with the lunch tin, and hands it over
+  const came = clamp((u - LAST.tin + .9) / 1.3, 0, 1), given = clamp((u - LAST.tin - 3) / .5, 0, 1), cook = clamp((u - LAST.tin + .9) / .6, 0, 1) * clamp((LAST.tin + 7.4 - u) / 1.3, 0, 1), cx = 560 + 46 * (1 - (1 - came) ** 2);
+  const hop = came < 1 ? Math.abs(Math.sin(u * 11)) * 2.4 : given < 1 ? Math.abs(Math.sin(u * 6)) * .8 : 0;
+  if (guests && cook) { stands(cx - 17, UP - 3, 34, .7 * cook); warmth(cx, 320, 130, 150, .4 * cook); stand(given ? GUESTS.empty : GUESTS.cook, cx, UP - 1 - hop, 80, cook, came < 1 ? .05 : 0); }
   for (const [px, h, [l, wide, foot], n, since] of [[son, 78, [241, 145, 68], 1, LAST.past + 1.2], [x - 15, 68, [0, 229, 109], 0, LAST.mother]]) {
     const b = clamp((u - since) / 1.4, 0, 1) * out; if (!b) continue;
     const k = h / 400, step = w > 0 && w < 1 ? Math.sin(t * 5 + n * 1.6) : 0; warmth(px, 320, 130, 150, .4 * b);
     if (art) { g.save(); g.globalAlpha *= b; stands(px - 13, UP - 3, 26, .7); g.translate(px, UP - 1 - Math.abs(step) * 1.2); g.rotate(step * .02); g.scale(k, k); g.drawImage(art, l, 0, wide, 400, -foot, -400, wide, 400); g.restore(); }
     else if (n) dancer(px, UP - 1, 74, false, 1, b, '#2b3f5c', '#24364f'); else dancer(px, UP - 1, 60, true, 1, b, '#c9ccca', '#59666e');
   }
-  tin(true);
+  if (given && out) {
+    const tx = cx + 19 + (son + 13.5 - cx - 19) * given, ty = UP - 47.4 + 19 * given - Math.sin(given * Math.PI) * 7;
+    if (guests) stand(GUESTS.tin, tx, ty + 4, 80, out); else rect([tx - 6, ty - 4, 12, 8], spirit ? '#7d9197' : '#8a8a86');
+  }
+  // and the gentleman goes last, checking his watch
+  const off = clamp((u - LAST.leaves) / 3.2, 0, 1), gent = clamp((u - LAST.gent) / 1.2, 0, 1) * clamp((1 - off) * 5, 0, 1), gx = 612 + off * 150, pace = off > 0 && off < 1 ? Math.sin(t * 5) : 0;
+  if (guests && gent) { stands(gx - 15, UP - 3, 30, .7 * gent); warmth(gx, 320, 130, 150, .4 * gent); stand(GUESTS.gent, gx, UP - 1 - Math.abs(pace) * 1.2, 84, gent, pace * .02); }
 }
 function nightfall(spirit, x, y) {         // over the room and the players: the dark, with a hole in it where the scarf glows
   const v = night, a = v.dark * (spirit ? .93 : .965), t = performance.now() / 1000, cx = P.ghost.x, cy = P.ghost.y - 28, r = v.r * (1 + Math.sin(t * 7) * .008);
@@ -2849,7 +2861,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl-coat', 'girl-coat-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl-coat', 'girl-coat-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', 'guests', 'papers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = async () => {                 // unpacked now, away from the game, so nothing has to be unpacked in the middle of a frame
     await i.decode().catch(() => {});
@@ -3319,7 +3331,7 @@ const HITS = {                             // how loud each one is; a list means
   step: [.3, 'step_1', 'step_2', 'step_3'], land: [.4, 'jump_land_1', 'jump_land_2'], rung: [.3, 'ladder_1', 'ladder_2', 'ladder_3'],
   whoosh: [.16, 'ghost_whoosh'], chalk: [.35, 'chalk'], bolt: [.6, 'bolt'], door: [.4, 'door'], snap: [.7, 'wood_snap'],
   strike: [.6, 'clock_strike_once'], twelve: [.45, 'clock_strike_12'],
-  waltz: [.8, 'waltz_last'], coach: [.6, 'coach']
+  waltz: [.8, 'waltz_last'], bell: [.6, 'coach_bell'], coach: [.7, 'coach']
 };
 let air = null, master = null, muted = store.get('quiet') === 'yes';
 const clips = {}, loops = {}, lastHit = {};
@@ -3409,7 +3421,7 @@ function listen(dt) {                      // spots what has just changed, and p
     else if (l.on) l.on.set(l.level);
   }
   const a = P.alive, gh = P.ghost, now = {
-    last: S.k === 6 && ended() ? struck > LAST.coach ? 14 : struck > LAST.waltz ? 13 : clamp(Math.floor((struck - LAST.first) / LAST.gap) + 1, 0, 12) : 0,
+    last: S.k === 6 && ended() ? struck > LAST.coach ? 15 : struck > LAST.bell ? 14 : struck > LAST.waltz ? 13 : clamp(Math.floor((struck - LAST.first) / LAST.gap) + 1, 0, 12) : 0,
     hush: playing() && scene() === 3 ? (ear.hush || 0) + dt : 0, round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
     broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
     air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt,
@@ -3474,7 +3486,7 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.sail && !was.sail) hit('whoosh', a, 1.6);
   if (now.rackets > was.rackets) { hit('land', a, 1.1); flutter(); }
   if (now.bell > was.bell) hit('strike');
-  if (now.last !== was.last && now.last > 0) { const h = hit(...(now.last < 13 ? ['strike', null, .62] : now.last === 13 ? ['waltz'] : ['coach'])); if (now.last > 12) ringing = h; }      // twelve strikes, the last bars of the waltz, and the coach
+  if (now.last !== was.last && now.last > 0) { const h = hit(...(now.last < 13 ? ['strike', null, .62] : now.last === 13 ? ['waltz'] : now.last === 14 ? ['bell'] : ['coach'])); if (now.last > 12) ringing = h; }      // twelve strikes, the last bars of the waltz, and the coach
   if (now.struck > was.struck) ringing = hit(now.struck === 3 ? 'twelve' : 'strike');
 }
 document.querySelector('.foot .credits').innerHTML = document.querySelector('.end .credits').innerHTML;   // the same credits on both screens
@@ -3489,7 +3501,7 @@ setQuiet(muted);
 
 /* ---------- the loop ---------- */
 /* While the story page is up, get this chapter's pictures ready one at a time, so the room appears without a pause. */
-const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'], 5: ['dining-bare', 'chandelier', 'dancers', 'things'], 6: ['bedroom', 'dancers', 'walkers', 'kitchen-extras', 'things'] };
+const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'], 5: ['dining-bare', 'chandelier', 'dancers', 'things'], 6: ['bedroom', 'dancers', 'walkers', 'guests', 'papers', 'things'] };
 let warmed = { g: 0, list: [], at: 0 };
 const tray = document.createElement('canvas').getContext('2d');
 function warmUp(t) {
