@@ -56,6 +56,29 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @keyframes fade{from{opacity:var(--from)}}
 @media (max-height:480px){#win .card{width:min(600px,100%);padding:10px 24px 14px}#win canvas{display:none}#win .card p{margin-bottom:8px;font-size:14px}#win .card .name{font-size:25px}}
 @media (prefers-reduced-motion:reduce){#win,#win .card,#win .name span{animation:none}}
+@keyframes appear{from{opacity:0}}
+/* the last page of the whole story: the house at night, the name fading out of the guest book, and the way back in */
+#win.last{background:#12100e;padding:0}
+#win.last::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 62% 84% at 42% 50%,rgba(14,12,10,.84),rgba(14,12,10,.5) 60%,rgba(14,12,10,.12)),url(art/menu.webp) 0 62%/152% auto no-repeat #14110e;animation:appear 3s .5s backwards}
+@media (max-aspect-ratio:3/2){#win.last::before{background-size:cover,auto 118%;background-position:0 0,18% 60%}}
+#theEnd{position:relative;margin:auto;transform:translateX(-8vw);width:min(560px,100%);padding:26px 22px;text-align:center;color:#efe6d0}
+#theEnd>*{animation:appear 1.2s calc(1.4s + var(--n,0)*.45s) backwards}
+#theEnd h1{--n:1;font-size:clamp(34px,5vw,60px);line-height:.98;margin:0 0 14px;color:#fff3d8;text-shadow:0 2px 22px #000}
+#theEnd p{--n:2;margin:0 auto;max-width:26em;font:clamp(17px,1.7vw,21px)/1.35 FellItalic,Georgia,serif;color:#d9cfb8;text-shadow:0 1px 8px #000}
+#theEnd .fin{--n:0;font-size:clamp(20px,2.2vw,28px);color:#d9b36a;margin-bottom:4px}
+#theEnd .page{--n:4;position:relative;width:min(340px,86%);margin:clamp(18px,4vh,34px) auto;padding:14px 26px 12px;background:radial-gradient(circle at 50% 40%,transparent 50%,rgba(122,86,40,.3)),#ebdfc4;box-shadow:0 12px 34px rgba(0,0,0,.6);transform:rotate(-1.4deg);clip-path:polygon(0 4%,3% 0,98% 2%,100% 8%,99% 96%,96% 100%,2% 98%,1% 93%)}
+#theEnd .page::after{content:"";position:absolute;left:26px;right:26px;bottom:15px;height:1px;background:#a89069}
+#theEnd .page span{display:block;min-height:1.25em;font:clamp(28px,3.4vw,38px)/1.25 FellItalic,Georgia,serif;color:#1d1712;opacity:0;--from:.9;animation:fade 3.4s 4.8s ease-in-out backwards}
+#theEnd .page em{position:absolute;inset:auto 0 17px;font:clamp(19px,2vw,24px)/1.3 FellItalic,Georgia,serif;color:#5b3a22;animation:appear 2.4s 8.4s backwards}
+#theEnd .items{--n:6;align-items:center}
+#theEnd .item{padding:7px 14px;text-align:center;text-shadow:0 1px 8px #000}#theEnd .item:hover,#theEnd .item:focus-visible{padding-left:14px;color:#fff7e2}
+#theEnd .item::before{left:50%;top:auto;bottom:2px;translate:-50% 0}#theEnd .item:hover::before,#theEnd .item:focus-visible::before{width:60px}
+#endAgain{font-size:clamp(28px,3.3vw,40px);color:#f3d79b}
+#theEnd #endWait{--n:6}
+#win.last button+button{margin-top:0}
+@media (max-height:640px){#theEnd{padding:12px 18px}#theEnd .page{margin:12px auto;padding:8px 26px 8px}#theEnd .item{padding:3px 14px}#theEnd .item small{display:none}}
+@media (max-width:700px){#theEnd{transform:none}}
+@media (prefers-reduced-motion:reduce){#win.last::before,#theEnd>*,#theEnd .page span,#theEnd .page em{animation:none}}
 /* landing page */
 #menu{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;background:#1b1f1f;color:#efe6d0}
 #bg,#bg svg{position:absolute;inset:0;width:100%;height:100%}
@@ -158,6 +181,8 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @media (max-width:560px){#book{aspect-ratio:1.12;width:min(96%,calc((100vh - var(--bar,50px) - 270px)*1.12))}}
 #ink{color:#1d1712;transition:color 1.4s,text-shadow 1.4s}
 #opening[data-page="3"] #ink{color:#b07a1e;text-shadow:0 0 14px rgba(217,179,106,.9)}
+.sheet .line .more{font-size:.62em;line-height:1.25;align-self:flex-start;color:#5b3a22;opacity:0}
+#opening[data-page="3"] .more{opacity:1;transition:opacity 1.6s 2.6s}      /* nobody wrote this. It comes up on its own, in the silence */
 /* the conversation: older lines slide up and fade under the title */
 #talk{position:relative;flex:1 1 0;min-height:0;width:min(860px,100%);overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
 #talk>div{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:clamp(10px,2.4vh,22px);padding:10px 8px 14px}
@@ -391,7 +416,7 @@ form input::placeholder{text-transform:none;color:#86775f}
         <div class="sheet">
           <p>I can't stay long. My coach is at midnight.<small>The sailor</small></p>
           <p>Just one more dance!<small>The bride and groom</small></p>
-          <p class="line"><span id="ink"></span></p>
+          <p class="line"><span id="ink"></span><small class="more">One more guest.</small></p>
         </div>
       </div>
       <div class="leaf first">
@@ -508,7 +533,7 @@ form input::placeholder{text-transform:none;color:#86775f}
     <label class="field">Name<input id="name1" maxlength="16" autocomplete="off" placeholder="Player 1" aria-label="Human player's name"></label>
     <div class="looks" role="group" aria-label="Human player's character" hidden>
       <button type="button" data-look="boy"><i style="background-image:url(art/alive.webp)"></i>Boy</button>
-      <button type="button" data-look="girl"><i style="background-image:url(art/girl.webp)"></i>Girl</button>
+      <button type="button" data-look="girl"><i style="background-image:url(art/girl-coat.webp)"></i>Girl</button>
     </div>
   </div>
   <div class="pick ghost">
@@ -552,6 +577,18 @@ form input::placeholder{text-transform:none;color:#86775f}
     <button id="again" type="button"></button>
     <button id="swap" type="button">Back to the room</button>
     <button id="winLeave" type="button">Leave</button>
+  </div>
+  <div id="theEnd" hidden>
+    <p class="fin">The end</p>
+    <h1>One minute past midnight</h1>
+    <p>The clock is ticking again, and the guests have all gone home.</p>
+    <div class="page"><span id="endName"></span><em>Thank you for coming.</em></div>
+    <div class="items">
+      <button class="item" id="endAgain" type="button">Play again<small>From the very first night</small></button>
+      <button class="item" id="endRoom" type="button">Back to the room<small>Swap sides, or pick a chapter</small></button>
+      <button class="item" id="endLeave" type="button">Main menu</button>
+    </div>
+    <p id="endWait"></p>
   </div>
 </div>
 
@@ -659,7 +696,7 @@ function resetRound(state) {
   P = { alive: newPlayer('alive'), ghost: newPlayer('ghost') };
   hauled = newHaul(); table.x = hauled.to;
   falling = []; seenBroken = 0; struck = 0; loose = S.k === 1 && S.n ? 99 : 0;
-  heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0], aim: DROOP, aimTo: DROOP, aimed: false, n: S.n, since: 99 };
+  heat = 0; stove = { lock: 0, wrong: 0, boils: 0, seen: 0, clatter: 0, fill: 0, push: 0, show: 0, spin: 0, grip: 0, lit: [0, 0, 0, 0], aim: DROOP, aimTo: DROOP, aimed: false, f: S.f, changed: S.f ? 9 : 0, n: S.n, since: 99 };
   study = { n: S.n, since: S.n ? 99 : 0, fill: 0, at: -1, hush: 0, rackets: 0, seen: 0, shiver: 0, mood: 0, books: BOOKS.map((b, i) => ({ x: b.x, y: b.y, tx: b.x, ty: b.y, drift: i * 2 + Math.random() * 3, hold: 0, rest: 0, show: 0 })) };
   gale = newGale(); ball = newBall(); night = newNight();
   pen = { n: S.k > 1 ? 1 : 0, ready: false }; page = { i: -1 };
@@ -784,6 +821,7 @@ function pickPans() {                      // one of each heat, in any order
   for (let i = 2; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [three[i], three[j]] = [three[j], three[i]]; }
   return +three.join('');
 }
+const wantOf = p => S.n === 2 && S.f ? S.f : p.want;                                           // the last pan changes its mind once. S.f is what it wants then
 const rattling = () => S.k === 2 && S.n < 3 ? PANS[String(S.b)[S.n] - 1] : null;
 const markNow = () => MARKS.findIndex((m, i) => i && Math.abs(heat - m) <= SLACK);              // which mark the steam is at, or -1
 const shining = () => { const p = rattling(); return p && act.ghost === p.id ? p : null; };
@@ -795,7 +833,8 @@ function tendStove(dt) {
   heat = clamp(heat + v.push * dt, 0, 1);
   if (!heat) v.push = Math.max(0, v.push);
   const pan = shining(), at = markNow();
-  v.wrong = pan && at > 0 && at !== pan.want ? v.wrong + dt : Math.max(0, v.wrong - dt);
+  if (v.f !== S.f) { v.f = S.f; if (S.f) v.wrong = -2; }                                       // time to get over the surprise
+  v.wrong = pan && at > 0 && at !== wantOf(pan) || v.wrong < 0 ? v.wrong + dt : Math.max(0, v.wrong - dt);
   if (heat >= 1 || v.wrong > 2.6) { v.lock = 1.6; v.wrong = 0; v.boils++; }
 }
 function easeStove(dt) {                   // the look of it. The crank turns with the steam, and the steam pushes it back when you let go
@@ -805,6 +844,7 @@ function easeStove(dt) {                   // the look of it. The crank turns wi
   v.show += (heat - v.show) * (1 - Math.exp(-dt * (mine ? 26 : 9)));                          // online, the friend's stove arrives in small steps, so glide between them
   if (dt > 0) v.spin += (clamp((v.show - was) / dt * 17, -9, 9) - v.spin) * (1 - Math.exp(-dt * 14));
   turned += v.spin * dt;
+  v.changed = S.f && S.n === 2 ? v.changed + dt : 0;
   v.grip = act.alive === STOVE.id ? .8 : Math.max(0, v.grip - dt);
   const at = markNow();
   v.lit = v.lit.map((l, i) => toward(l, i === at ? 1 : 0, dt * 5));
@@ -812,9 +852,10 @@ function easeStove(dt) {                   // the look of it. The crank turns wi
 function judgeKitchen(now) {
   const pan = shining();
   if (S.n < 3) {
-    const ok = pan && markNow() === pan.want;
+    const ok = pan && markNow() === wantOf(pan);
     if (!ok) { S.c = 0; wind.alive = 0; }
     else if (!S.c) { S.c = 1; wind.alive = now; }
+    else if (S.n === 2 && !S.f && now - wind.alive > STEADY * .55) { S.f = pan.want === 2 ? (Math.random() < .5 ? 1 : 3) : 2; S.c = 0; wind.alive = 0; }
     else if (now - wind.alive > STEADY) { S.n++; S.c = 0; }
   } else if (S.n === 3) {
     if (blast() < .5 || !onBell()) wind.ghost = 0;
@@ -822,7 +863,7 @@ function judgeKitchen(now) {
     else if (now - wind.ghost > SNAPS) { S.n = 4; wind.ghost = 0; }
   } else if (S.n === 4 && act.alive === BELL.id) S.n = 5;
 }
-const THREADS = { 2: 13.6, 3: 17.2, 4: 21.6, 5: 14.2, 6: 18 }, FACE = { 6: [632, 132], 5: [1058, 500], 2: [1860, 480], 3: [1902, 128], 4: [1059, 133] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
+const THREADS = { 2: 13.6, 3: 17.2, 4: 21.6, 5: 14.2, 6: 31.4 }, FACE = { 6: [632, 132], 5: [1058, 500], 2: [1860, 480], 3: [1902, 128], 4: [1059, 133] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
 const THREAD = () => THREADS[S.k];
 
 /* ---------- Chapter 3: the study ----------
@@ -831,12 +872,13 @@ const THREAD = () => THREADS[S.k];
       the ghost has to let go on purpose, so the book sinks and the human can grab it.
    1. The tag was tied to a cord. The bookcase opens a crack, and the ghost can slip inside.
    2. It slams shut on the ghost. The ghost pushes while the human pulls the cord.
-   3. The ghost bursts out, the letter lands on top, and the books hold still by themselves for the way up.
+   3. The ghost bursts out, the letter lands on top, and the books line up as a staircase, so nobody has to climb twice.
    They wake one at a time: only the next one along can be held, so nobody skips ahead.
    A book only bears the human while the ghost holds it. Let go, and it sinks slowly under them, then gives way.
    Falling hard on the floorboards startles the books: they flutter up out of reach for a moment.
    The human's own device moves the books and sends them along with their position. */
 const BOOKS = [{ id: 20, x: 2128, y: 236 }, { id: 21, x: 2038, y: 260 }, { id: 22, x: 1954, y: 232 }, { id: 23, x: 2022, y: 200 }, { id: 24, x: 1924, y: 180 }];
+const STAIRS = BOOKS.map((b, i) => ({ x: 2066 - i * 48, y: 341 - i * 35 }));                     // where they go once the ghost is out: a staircase up to the shelves
 const BOOK = 44, LETTER = { id: 30, x: 1690, y: 124, r: 44 };
 const LOWEST = 4, TAG = { id: 31, x: 1888, y: 204, feet: 210 }, CORD = { id: 32, x: 1888, r: 48 }, INSIDE = { id: 33, x: 1688, y: 216, r: 50 };
 const PRISED = 1200, LANDED = 1.1;         // how long they push and pull together (ms), and how long the letter flies (s)
@@ -868,7 +910,7 @@ function tendBooks(dt) {
     const home = BOOKS[i], on = P.alive.on === i;
     b.hold = holds(i) || steady() ? .3 : Math.max(0, b.hold - dt); b.rest = Math.max(0, b.rest - dt);
     if (study.hush) b.y = toward(b.y, aloft(i), 190 * dt);
-    else if (steady()) { if (!on) b.x = toward(b.x, home.x, 60 * dt); b.y = toward(b.y, home.y, 70 * dt); }
+    else if (steady()) { b.x = toward(b.x, STAIRS[i].x, 170 * dt); b.y = toward(b.y, STAIRS[i].y, 170 * dt); }
     else if (holds(i)) b.y = toward(b.y, home.y, 70 * dt);
     else if (on) { b.y += SINK * dt; if (b.y > home.y + GIVES) { b.rest = 1; P.alive.on = -1; } }
     else {
@@ -886,7 +928,7 @@ function easeStudy(dt) {                   // the look of it, and on the ghost's
   v.fill = prising() ? Math.min(1, v.fill + dt * 1000 / PRISED) : Math.max(0, v.fill - dt * 3);
   if (v.rackets !== v.seen) { v.seen = v.rackets; v.shiver = 2.2; v.felt = P.alive.x; if (!mine) v.hush = 3.4; }
   v.shiver = Math.max(0, v.shiver - dt);
-  if (!mine) { v.hush = Math.max(0, v.hush - dt); v.books.forEach((b, i) => { if (!awake(i)) { [b.tx, b.ty] = steady() ? [BOOKS[i].x, BOOKS[i].y] : adrift(b, i, dt); if (v.hush) b.ty = aloft(i); } const e = 1 - Math.exp(-dt * 9); b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; }); }
+  if (!mine) { v.hush = Math.max(0, v.hush - dt); v.books.forEach((b, i) => { if (!awake(i) || steady()) { [b.tx, b.ty] = steady() ? [STAIRS[i].x, STAIRS[i].y] : adrift(b, i, dt); if (v.hush) b.ty = aloft(i); } const e = 1 - Math.exp(-dt * 9); b.x += (b.tx - b.x) * e; b.y += (b.ty - b.y) * e; }); }
   v.books.forEach((b, i) => { b.show = toward(b.show, holds(i) || onBook(i) || steady() ? 1 : 0, dt * 5); });
   const a = P.alive;
   if (a.m !== 2) v.mood = a.x < 1850 && a.y < 200 || v.at === LOWEST && a.y < 330 ? 3 : a.y < 330 ? 1 : 0;                       // which hint fits: on the floor, up among the books, or by the last one and the shelves
@@ -920,8 +962,8 @@ function judgeNight(now) {
   } else if (S.n === 3) {
     if (S.c === 3) { if (!h && !o) S.c = 0; }
     else if (S.c === 2) {
-      if (h && o) w.ghost = 0; else if (!h && !o) S.n = 4; else if (!w.ghost) w.ghost = now; else if (now - w.ghost > TOGETHER) S.c = 3;
-    } else if (h && o) { w.alive = w.alive || now; S.c = now - w.alive > WOUND ? 2 : 1; w.ghost = 0; }
+      if (h && o) w.ghost = 0; else if (!h && !o) S.n = 4; else if (!w.ghost) w.ghost = now; else if (now - w.ghost > 1700 + Math.min(3, S.f) * 400) { S.c = 3; S.f++; }                  // plenty of time, and more after every miss
+    } else if (h && o) { w.alive = w.alive || now; S.c = now - w.alive > (S.f ? WOUND / 2 : WOUND) ? 2 : 1; w.ghost = 0; }
     else { w.alive = 0; S.c = 0; }
   }
 }
@@ -935,7 +977,7 @@ function easeNight(dt) {
   v.lift = toward(v.lift, S.n === 1 && act.ghost === PILLOW.id ? 1 : 0, dt * 2.6); v.shy = Math.max(0, v.shy - dt * 1.4);
   const reading = S.n === 2 && act.alive === SHOW.id && lit(SHOW.x, SHOW.y, -30);
   v.fill = reading ? Math.min(1, v.fill + dt * 1000 / READ) : S.n > 2 ? 1 : Math.max(0, v.fill - dt * 2);
-  v.wound = S.n === 3 && S.c === 1 ? Math.min(1, v.wound + dt * 1000 / WOUND) : S.n === 3 && S.c === 2 ? 1 : Math.max(0, v.wound - dt * 2);
+  v.wound = S.n === 3 && S.c === 1 ? Math.min(1, v.wound + dt * 1000 / (S.f ? WOUND / 2 : WOUND)) : S.n === 3 && S.c === 2 ? 1 : Math.max(0, v.wound - dt * 2);
 }
 
 /* ---------- Chapter 5: the dining room ----------
@@ -951,7 +993,9 @@ let ball;
 const newBall = () => ({ n: S.n, since: S.n ? 99 : 0, th: 0, w: 0, drop: S.n > 4 ? 50 : 0, pulls: 0, on: false, rest: 0, tug: 0, fly: 0, from: null, riding: false, boing: 0, bounces: 0, fill: 0, lit: S.n });
 const lampAt = d => [PIVOT.x + Math.sin(ball.th) * d, PIVOT.y + Math.cos(ball.th) * d];
 const width = () => Math.acos(clamp(Math.cos(ball.th) - ball.w * ball.w / (2 * SWINGS), -1, 1));                    // how far out this swing will go
-const ready = () => S.k === 5 && S.n === 5 && width() > HIGH_ENOUGH, homing = () => ready() && ball.w < -.35 && ball.th < .55;
+const ready = () => S.k === 5 && S.n === 5 && width() > HIGH_ENOUGH, homing = () => ready() && ball.w < -.2 && ball.th < .72;
+const pullNow = () => ball.w < -.12 || Math.abs(ball.w) < .12 && Math.abs(ball.th) < .1;                             // a pull helps while it comes towards the human, like pushing a swing
+const swell = () => clamp(width() / HIGH_ENOUGH, 0, 1);                                                                // how close the swing is to being high enough
 const spot = role => { const d = DANCE[Math.min(S.n, 4)], up = role === 'ghost' && d[2]; return { x: MIDDLE + d[role === 'ghost' ? 1 : 0] * (S.b ? -1 : 1), y: up ? 592 : DOWN, up }; };
 const onSpot = role => { const p = P[role], q = spot(role); return S.n < 5 && Math.abs(p.x - q.x) < 30 && (q.up ? p.y > 530 && p.y < 645 : p.y > 650); };
 function judgeBall(now) {
@@ -965,8 +1009,8 @@ function tendBall(dt) {
   const v = ball, mine = mode === 'local' || net.role === 'alive', on = act.alive === RING.id, aboard = act.ghost === LAMP.id;
   v.rest = Math.max(0, v.rest - dt);
   if (mine && on && !v.on && !v.rest) {    // a pull helps most while it is coming towards the human, like pushing a swing
-    const good = v.w < -.12 || Math.abs(v.w) < .12 && Math.abs(v.th) < .1;
-    v.w -= (good ? .62 : .1) * (aboard ? 1 : .3); v.rest = .35; v.pulls++;
+    const good = pullNow(); if (good) v.flare = 1;
+    v.w -= (good ? .66 : .1) * (aboard ? 1 : .3); v.rest = .35; v.pulls++;
   }
   v.on = on;
   for (let i = 0; i < 4; i++) { v.w -= SWINGS * Math.sin(v.th) * dt / 4; v.w *= 1 - (aboard ? .04 : .4) * dt / 4; v.th += v.w * dt / 4; }
@@ -976,7 +1020,7 @@ function easeBall(dt) {
   const v = ball;
   if (v.n !== S.n) { v.n = S.n; v.since = 0; } else if (!opening()) v.since += dt;
   v.drop = toward(v.drop, S.n > 4 ? 50 : 0, dt * 60); v.tug = toward(v.tug, act.alive === RING.id ? 1 : 0, dt * 9);
-  v.fill = S.c ? Math.min(1, v.fill + dt * 1000 / KEEP) : Math.max(0, v.fill - dt * 4); v.boing = Math.max(0, v.boing - dt); v.lit = toward(v.lit, S.n > 4 ? 6 : S.n, dt * 1.6);
+  v.fill = S.c ? Math.min(1, v.fill + dt * 1000 / KEEP) : Math.max(0, v.fill - dt * 4); v.boing = Math.max(0, v.boing - dt); v.flare = Math.max(0, (v.flare || 0) - dt * 1.4); v.lit = toward(v.lit, S.n > 4 ? 6 : S.n, dt * 1.6);
 }
 function ride(p, dt) {                     // the ghost on the chandelier, and in the air. True while it isn't floating by itself
   const v = ball;
@@ -1003,7 +1047,7 @@ function ride(p, dt) {                     // the ghost on the chandelier, and i
    Each device works out the wind for itself from whether the ghost is holding on, so nothing extra is sent. */
 const CURTAIN = { id: 40, x: 872, y: 196, r: 66 }, BROLLY = { id: 41 }, STAND = { id: 42, x: 952, y: 328, r: 44 }, WINCH = { id: 43, x: 1384, y: 116, r: 42 };
 const TRUNK = [1136, 306, 116, 54], RACK = { x: 1286, y: 150, w: 116 }, RAIL = [1402, 92, 8, 58];
-const GRIP = 2.7, REST = 1.4, NOTCH = 1300;                    // how long the ghost can hold on and has to rest (seconds), and how long one notch of the shutter takes (ms)
+const SLIPS = .55, GRIP = 2.7, REST = 1.4, NOTCH = 1300;                    // how long the ghost can hold on and has to rest (seconds), and how long one notch of the shutter takes (ms)
 let gale;                                  // wind: how hard it blows, 0 to 1. grip: what the ghost has left. auto: seconds the storm still has hold of the umbrella
                                            // Only for show: shut how far the curtain is drawn, drop how far the shutter is down, open the umbrella, leaves
 const newGale = () => ({ wind: 1, grip: 1, tired: 0, auto: 0, flown: false, used: false, shut: 0, drop: 0, open: 0, leaves: Array.from({ length: 22 }, (_, i) => ({ x: 900 + i * 31, y: UP - 2, a: i, v: .75 + (i * .618 % 1) * .5 })) });
@@ -1040,7 +1084,7 @@ function judgeGale(now) {
 }
 function easeGale(dt) {                    // the look of it
   const v = gale, held = act.ghost === CURTAIN.id, calm4 = S.n > 3;
-  v.shut += ((held ? 1 : calm4 ? .55 : 0) - v.shut) * (1 - Math.exp(-dt * (held ? 11 : 7)));
+  v.shut += ((held ? 1 - Math.max(0, .4 - v.grip) * .7 : calm4 ? .55 : 0) - v.shut) * (1 - Math.exp(-dt * (held ? 11 : 7)));
   const to = clamp(S.n - 1, 0, 3) / 3 + (S.c ? .3 : 0);
   v.drop = toward(v.drop, to, dt * (to > v.drop ? .24 : .9));
   v.open = toward(v.open, brolly() ? 1 : 0, dt * 7);
@@ -1073,7 +1117,7 @@ const TALES = { 1: [
   [1.8, '', 'The cover creaks open.'],
   [1.8, 'human', '"Supper at midnight, SHARP!" Who are all these people?', 5],
   [2, 'ghost', "I'm signing it. Just for fun.", 0],
-  [3, '', 'The ink shines, and the music gets louder.'],
+  [3, '', 'The ink shines. The rain stops, and so does the music.'],
   [3, 'human', "Um. Your feet aren't touching the floor.", 3],
   [3, 'ghost', 'Oh.', 0]
 ], 2: [
@@ -1092,7 +1136,7 @@ const TALES = { 1: [
   [5, 'human', 'Then it is working! The second light went up here, by the bookshelves.', 0],
   [5, 'The Sailor', 'Visitors! Mind your boots, please. This room hates a racket.'],
   [5, 'human', "Weren't you supposed to leave at midnight?", 0],
-  [5, 'The Sailor', 'I was. My bag is packed. But my goodbye letter is up on that shelf, and it never made it downstairs.'],
+  [5, 'The Sailor', 'I was. My bag is packed, but my goodbye letter is stuck somewhere in that old bookcase.'],
   [5, 'ghost', "We'll get it for you. How hard can it be?", 3]
 ], 4: [
   [4, '', ''],
@@ -1130,13 +1174,14 @@ const tale = () => TALES[S.k] || TALES[1];
 const scene = () => S.i < DONE ? tale()[S.i][0] : -1, signing = () => scene() === 2;
 const TURN = 8;                            // what act holds while someone presses Use during the opening
 let pen, page, tapped = false;             // pen: how much of the name is written, 0 to 1
+const held3 = () => scene() === 3 && tale()[S.i][1] === '';      // the book has just been signed: nobody can hurry past the silence
 const opening = () => playing() && S.i < DONE;
 function turnPage(now) {
   if (page.i !== S.i) page = { i: S.i, at: now, alive: true, ghost: true };             // a press left over from the last page doesn't count
   let pressed = false;
   for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
   const waited = (now - page.at) / 1000;
-  if (signing() ? pen.n >= 1 : (pressed && waited > .6) || waited > (scene() === 4 ? 4.4 : 2.6 + tale()[S.i][2].length * .062)) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
+  if (signing() ? pen.n >= 1 : (pressed && waited > (held3() ? 4.6 : .6)) || waited > (scene() === 4 ? 4.4 : 2.6 + tale()[S.i][2].length * .062)) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
 }
 function write(dt) {                       // the name goes on while the ghost player holds the key, and stays if they let go
   const on = act.ghost === TURN;
@@ -1157,7 +1202,7 @@ function paintFace(cv, who, mood = 0) {
     return !!art;
   }
   const spook = who === 'ghost' && !(S.k === 1 && scene() < 3), look = who === 'human' ? humanLook() : humanLook() === 'girl' ? 'boy' : 'girl';
-  const art = pic(spook ? 'spook' : look === 'girl' && canChoose() ? 'girl-moves' : 'kid'), cell = spook ? SPOOK.w : KID.w;
+  const art = pic(spook ? 'spook' : look === 'girl' && canChoose() ? 'girl-coat-moves' : 'kid'), cell = spook ? SPOOK.w : KID.w;
   const [x, y, w] = spook ? [[143, 84, 170], , [135, 86, 170], [142, 84, 180]][mood] : [[120, 84, 136], , , [132, 82, 140], , [144, 100, 140]][mood];
   const back = q.createLinearGradient(0, 0, 0, 300); back.addColorStop(0, spook ? '#3d525b' : '#7b5a43'); back.addColorStop(1, spook ? '#1b272d' : '#3a261b');
   q.fillStyle = back; q.fillRect(0, 0, 250, 300);
@@ -1204,7 +1249,7 @@ function showOpening() {
   el.dataset.page = scene(); put($('ink'), who);
   if (list.at !== S.i) addLine(S.i);
   $('ink').style.clipPath = `inset(-20% ${100 - pen.n * 103}% -30% -5%)`;
-  put($('turn'), !signing() ? (touch ? 'Tap to go on' : 'E to go on') : pen.n >= 1 ? '' : mine ? (touch ? 'Press and hold to sign' : `Hold ${key} to sign`) : `Waiting for ${who} to sign`);
+  put($('turn'), held3() ? '' : !signing() ? (touch ? 'Tap to go on' : 'E to go on') : pen.n >= 1 ? '' : mine ? (touch ? 'Press and hold to sign' : `Hold ${key} to sign`) : `Waiting for ${who} to sign`);
 }
 $('opening').addEventListener('pointerdown', () => { tapped = true; });
 for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => { tapped = false; });
@@ -1253,7 +1298,7 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
     ['The luggage tag hangs in a hole in the wall, just below your boots. If only the book were a little lower.', 'Stand on the last book and ask your friend to let go of it. Grab the tag as you sink past.'],
     ['The tag came away, and a cord came with it. Something clicked inside the tall bookcase.', 'Your friend can slip into the gap in the tall bookcase.'],
     ['Somebody is knocking on the wrong side of the books.', 'Hold the cord in the wall while your friend pushes from inside. You can reach it from the floor.'],
-    ['The books hang still, like stepping stones. The letter is on top of the tallest shelf.', 'Jump up from the desk, over the books, and take the letter from the tall shelf.']
+    ['The books have tidied themselves into a staircase. They look rather proud of it.', 'Walk to the lowest book, then up the stairs to the left. The letter is on top of the tall shelf.']
   ],
   ghost: [
     ["The young sailor's trunk is already packed. Only his goodbye letter never made it downstairs. It glows somewhere behind the books.", 'When your friend is up on the desk, float under the trembling book and hold it still.'],
@@ -1262,7 +1307,7 @@ const HINTS = { 1: {                       // 0 bolted door, 1 the way up, 2 rot
     ['Not every fall is a bad one. Some are only a slow way down.', 'Let go of the last book while your friend stands on it, so they sink down to the tag.'],
     ['A gap has opened in the tall bookcase. It is far too thin for anybody with bones.', 'Float to the glowing gap in the tall bookcase and hold.'],
     ['It is very dark in here, and the books are staring.', 'Keep pushing while your friend pulls the cord.'],
-    ['The sailor in the picture is holding his breath.', 'The books stay up by themselves now. Your friend can climb up and take the letter.']
+    ['The sailor in the picture is holding his breath.', 'The books have made a staircase. Your friend can walk up it and take the letter.']
   ]
 }, 4: {                                    // 0 the wind, 1 the umbrella, 2 the shutter
   alive: [
@@ -1309,8 +1354,11 @@ function wonder(dt) {                      // anything that moves the chapter on
   const fresh = going.now !== now; going = { k: S.g, best, now };
   for (const r of ['alive', 'ghost']) { const i = stage(r); if (fresh) stuck[r][i] = 0; stuck[r][i] += dt; }
 }
+/* The very end, in seconds after the two of them let go: a moment of silence, twelve strikes, 12:01, and the waltz played to its last chord. */
+const LAST = { first: 1, gap: .55, past: 7.6, waltz: 7.9, chord: 16.25, tin: 11, mother: 16.4, walk: 19.2, door: 24.8, coach: 24.2 };
 const FINALE = { 6: [
-  [.4, 2.8, 'Midnight.'], [3.4, 6.6, 'And then, for the first time in a hundred years, one minute past.'],
+  [1.2, 5, 'Midnight.'], [LAST.past, LAST.past + 3.2, 'And then, for the first time in a hundred years, one minute past.'],
+  [28.6, 31.2, 'Down in the lane, the coach rolls away.'],
   [THREADS[6] + .3, THREADS[6] + 3.6, who => `The last warm thread finds its way back into ${who}\u2019s scarf.`], [THREADS[6] + 4.4, THREADS[6] + 9, who => `And ${who}\u2019s two muddy shoes touch the floor.`]
 ], 5: [
   [.3, 3.4, 'In the mirror, a small ghost taps the groom on the shoulder.'], [THREADS[5] + .3, THREADS[5] + 4, who => `A fourth warm thread finds its way back into ${who}\u2019s scarf.`]
@@ -1345,21 +1393,25 @@ const SAYS = { 1: [                        // from when, until when, who, what t
   [4, 7.4, 'The Bride', 'Oh, thank you! My feet were quite worn out.'],
   [8.1, 13.6, 'The Groom', "Only Grandmother left now. She's been hiding upstairs in the bedroom since five to twelve."]
 ], 6: [
-  [7, 10.6, 'The Sailor', 'Come walk me to the door, Mother.'],
-  [11.4, 17, 'Grandmother', 'Thank you, my dears. Off you go home now. The rain has stopped.']
+  [11, 13.7, 'The Cook', "Your sandwiches! Don't forget your sandwiches!"],
+  [14.1, 16, 'The Sailor', "Wouldn't dream of it."],
+  [16.8, 19.2, 'The Sailor', 'Come walk me to the door, Mother.'],
+  [19.7, 23.9, 'Grandmother', 'Thank you, my dears. Off you go home now. The rain has stopped.'],
+  [24.6, 28.3, 'The Gentleman', 'One hundred years and one minute late. Most improper.']
 ] };
 const ASIDES = { 2: { 3: [.6, 5.2, 'The Cook', 'Splendid! Now the bell. Oh. Who strapped it to my ceiling?'], 4: [.9, 4.6, 'The Cook', 'My stove! Well. That is one way to do it.'] }, 3: {
-  0: [1, 6.6, 'The Sailor', 'My letter is behind the tall bookcase. My luggage tag opens it.'], 1: [2.4, 6.8, 'The Sailor', 'Home by spring. I promised her that.'],
-  2: [1.2, 5.4, 'The Sailor', 'Ah. Yes. It does that. Somebody has to pull the cord.'], 3: [.8, 4, 'The Sailor', 'There you are! And my letter!']
+  0: [1, 6.6, 'The Sailor', 'The tall bookcase, behind the books. My luggage tag opens it.'], 1: [2.4, 6.8, 'The Sailor', 'Home by spring. I promised her that.'],
+  2: [1.2, 5.4, 'The Sailor', 'Ah. Yes. It does that. Somebody has to pull the cord.'], 3: [[.5, 2.4, 'human', 'Are you all right?'], [2.7, 5.9, 'ghost', "I think I've been alphabetized."], [6.4, 9.4, 'The Sailor', 'There you are! And my letter!']]
 }, 5: {
   0: [1, 7, 'The Bride', 'You can see each other\u2019s steps, but never your own. So do say something!'], 3: [.4, 4, 'The Groom', 'Lovely! And nobody has trodden on anybody.'],
   5: [1.2, 7.4, 'The Bride', 'Now, who will cut in? The glass is rather thick, dear. You will need a run at it.']
 }, 6: {
   0: [1.2, 6, 'Grandmother', 'Do leave that clock alone, dears. It is quite happy as it is.'], 1: [.5, 4.6, 'Grandmother', 'Not yet! Oh, please. Not yet!'],
-  2: [7.4, 12, 'The Sailor', 'My last page! Mother, did you have it all along?'],
+  2: [[7.2, 10.6, 'The Sailor', 'My last page! Mother, did you have it all along?'], [11, 17.6, 'Grandmother', "I couldn't bear to read the rest. I thought if I put it away, midnight might stay away too."]],
   3: [[1, 9.4, 'Grandmother', 'I thought if midnight never came, I would never lose him. But I lost every morning after it.'], [10.2, 15, 'Grandmother', 'Wind it for me, dears. And then we must all let go.']]
 } };     // said in the middle of a chapter, when n gets there
-function aside() { let a = !ended() && (ASIDES[S.k] || {})[S.n]; const t = S.k === 6 ? night.since : S.k === 5 ? ball.since : S.k === 3 ? study.since : stove.since; if (a && a[0].length) a = a.find(x => t < x[1]); return a && t > a[0] && t < a[1] ? a : null; }
+const FICKLE = [.3, 4.4, 'The Cook', 'Ah. That one never could make up its mind.'];
+function aside() { if (S.k === 2 && S.n === 2 && S.f) return stove.changed > FICKLE[0] && stove.changed < FICKLE[1] ? FICKLE : null; let a = !ended() && (ASIDES[S.k] || {})[S.n]; const t = S.k === 6 ? night.since : S.k === 5 ? ball.since : S.k === 3 ? study.since : stove.since; if (a && a[0].length) a = a.find(x => t < x[1]); return a && t > a[0] && t < a[1] ? a : null; }
 function showSpeaker() {
   const el = $('speaker'), say = playing() && !opening() && ended() && !chapterOver() ? SAYS[S.k].find(([a, b]) => struck > a && struck < b) : playing() && !opening() ? aside() : null;
   if (el.classList.contains('on') !== !!say) el.classList.toggle('on', !!say);
@@ -1367,8 +1419,8 @@ function showSpeaker() {
   if (el.said === say) return;
   el.said = say; el.classList.toggle('aside', !ended());
   const [, , who, words] = say, face = el.querySelector('canvas');
-  face.hidden = !paintFace(face, who);
-  el.querySelector('b').textContent = who;
+  face.hidden = !paintFace(face, who, who === 'human' ? 5 : 0);
+  el.querySelector('b').textContent = who === 'ghost' ? names.ghost || 'Ghost' : who === 'human' ? names.alive || 'Human' : who;
   el.querySelector('p').replaceChildren(...spoken(`\u201c${words}\u201d`, .25, .13));
 }
 /* Lines come in one by one and fade out. On one keyboard the two halves take turns, so there's only ever one to read.
@@ -1467,10 +1519,14 @@ function step(p, k, dt) {
   p.on = -1;
   if (p.vy >= 0 && !k.down && !p.climb) for (const l of steps)
     if (p.x + s.w / 2 > l.x && p.x - s.w / 2 < l.x + l.w && before <= l.y + .5 && p.y >= l.y) { p.y = l.y; p.vy = 0; p.ground = true; if (l.book !== undefined) p.on = l.book; }
+  if (p.role === 'alive' && steady() && p.vy >= 0 && !k.down) {         // up the stairs without a single jump
+    const up = [...bookLedges(), ...studyLedges.slice(1)].filter(l => p.x + s.w / 2 > l.x && p.x - s.w / 2 < l.x + l.w && p.y > l.y && p.y - l.y <= 46).sort((a, b) => a.y - b.y)[0];
+    if (up) { p.y = Math.max(up.y, Math.min(p.y, before) - 330 * dt); p.vy = 0; p.ground = true; p.on = -1; }
+  }
   if (p.climb && p.ground) p.climb = false;
   if (S.k === 3 && p.role === 'alive' && p.ground) {
     if (p.on >= 0) study.at = p.on; else if (p.x > 1855) study.at = -1;                          // back on the floor or the desk: start again from the first book
-    if (p.y === UP && fell > HARD) racket();
+    if (p.y === UP && fell > HARD && !steady()) racket();
   }
   if (p.role === 'alive') {                                             // rotten boards give way underfoot
     const i = p.ground && p.y === UP ? boardUnder(p.x) : -1;
@@ -1719,14 +1775,14 @@ const myName = isHost => cleanName($('myName').value) || (isHost ? 'Player 1' : 
    There's no choice until the girl's pictures have loaded, so nobody can pick someone who isn't there. */
 const goodLook = v => v === 'girl' ? 'girl' : 'boy';
 let myLook = goodLook(store.get('look'));
-const canChoose = () => !!(pic('girl') && pic('girl-moves'));
+const canChoose = () => !!(pic('girl-coat') && pic('girl-coat-moves'));
 function humanLook() {
   const n = net, f = n && friendCard(n), side = n && (mode === 'online' ? n.role : n.side);
   const look = f && side !== 'alive' && (mode === 'online' || f.s === 'alive') ? goodLook(f.look) : myLook;
   return canChoose() ? look : 'boy';
 }
 function showLooks() {
-  const can = canChoose(), look = humanLook(), art = look === 'girl' ? 'art/girl.webp' : 'art/alive.webp';
+  const can = canChoose(), look = humanLook(), art = look === 'girl' ? 'art/girl-coat.webp' : 'art/alive.webp';
   document.querySelector('.looks').hidden = !can || !!net && net.side !== 'alive';
   document.querySelectorAll('.looks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === myLook));
   if ($('humanArt').getAttribute('src') !== art) $('humanArt').src = art;
@@ -1896,6 +1952,11 @@ function tags() {                          // each half says who it belongs to a
     const mine = mode === 'local' || (net && net.isHost);
     $('again').hidden = !mine; $('swap').hidden = !mine || mode === 'local';
     const who = names.ghost || 'your friend', last = S.k === 6;
+    $('win').classList.toggle('last', last); $('theEnd').hidden = !last; document.querySelector('#win .card').hidden = last;
+    if (last) {
+      $('endName').textContent = names.ghost || 'Your friend'; $('endAgain').hidden = !mine; $('endRoom').hidden = !mine || mode === 'local';
+      $('endWait').textContent = mine ? '' : `Waiting for ${names[net.other] || 'your friend'} to choose what\u2019s next.`; return;
+    }
     $('next').hidden = !mine || last; $('next').textContent = `Go on to Chapter ${S.k + 1}`; $('again').className = last ? 'main' : '';
     $('again').textContent = `Play Chapter ${S.k} again`;
     $('winFace').hidden = !paintFace($('winFace'), ['Grandmother', 'The Cook', 'The Sailor', 'The Gentleman', 'The Bride', 'Grandmother'][S.k - 1]);
@@ -1967,6 +2028,8 @@ $('joinForm').onsubmit = e => {
 };
 $('leave').onclick = $('winLeave').onclick = leave;
 const startRound = (seen, k) => { if (net) net.room.child('state').set(newRound(net.role, seen, k)).catch(() => {}); else resetRound(newRound('alive', seen, k)); };
+$('endAgain').onclick = () => { $('endAgain').blur(); pickChapter(1); startRound(false, 1); };
+$('endLeave').onclick = () => $('winLeave').click(); $('endRoom').onclick = () => $('swap').click();
 $('again').onclick = () => { $('again').blur(); startRound(true, S.k); };
 $('next').onclick = () => { $('next').blur(); pickChapter(S.k + 1); startRound(false, S.k + 1); };
 const copyFrom = b => async () => {
@@ -2026,7 +2089,7 @@ function half(role, x, y, w, h, dt) {
   if (first) { c.x = tx; c.y = ty; c.look = 0; }
   c.x += (tx - c.x) * e; c.y += (ty - c.y) * e;
   c.look += ((sw < 600 ? p.f * sw * .16 : 0) - c.look) * (1 - Math.exp(-dt * 2.5));            // see a bit further the way you're facing
-  const at = S.k === 6 && ended() ? (struck < 6.8 ? 440 : struck < THREAD() - .3 ? 560 : P.ghost.x) : S.k === 5 && struck < 3.2 ? MIDDLE - 6 : S.k === 4 && !ended() && onRack(P.alive) ? 1128 : S.k > 1 ? (ended() && struck > 2 ? (struck < THREAD() - .3 ? FACE[S.k][0] : P.ghost.x) : p.x + (S.k === 3 && !ended() ? -45 : c.look)) : ended() && playing() ? (struck > 2.6 && struck < SNAP - 1 ? 630 : HAND.x + 30) : p.x + c.look;
+  const at = S.k === 6 && ended() ? (struck < LAST.tin - .6 ? 440 : struck < THREAD() - .3 ? 560 : P.ghost.x) : S.k === 5 && struck < 3.2 ? MIDDLE - 6 : S.k === 4 && !ended() && onRack(P.alive) ? 1128 : S.k > 1 ? (ended() && struck > 2 ? (struck < THREAD() - .3 ? FACE[S.k][0] : P.ghost.x) : p.x + (S.k === 3 && !ended() ? -45 : c.look)) : ended() && playing() ? (struck > 2.6 && struck < SNAP - 1 ? 630 : HAND.x + 30) : p.x + c.look;
   const ox = sw >= ROOM.w ? (ROOM.w - sw) / 2 : clamp(at - sw / 2 - tx, 0, ROOM.w - sw), oy = sh >= ROOM.h ? (well ? 0 : (ROOM.h - sh) / 2) : clamp(p.y - 30 - sh * .6 - ty, 0, ROOM.h - sh);
   const ease = first || c.ox === undefined ? 1 : 1 - Math.exp(-dt * (ended() ? 3 : 7));
   c.ox = c.ox === undefined ? ox : c.ox + (ox - c.ox) * ease; c.oy = c.oy === undefined ? oy : c.oy + (oy - c.oy) * ease;
@@ -2046,7 +2109,7 @@ function half(role, x, y, w, h, dt) {
   if (S.k === 1 && S.n === 2) crankHandle(P.alive.x + P.alive.f * 12, P.alive.y - 24, P.alive.f > 0 ? -.9 : -2.2, spirit);
   if (S.k === 2) supper(spirit, c.x, c.y);
   if (S.k === 3) { shutIn(spirit, c.x, c.y, () => drawGhost(P.ghost, spirit, gone('ghost'))); startled(spirit); }
-  if (S.k === 4) stormAir(spirit, c.x, c.y);
+  if (S.k === 4) { stormAir(spirit, c.x, c.y); if (act.ghost === CURTAIN.id && S.n < 4 && gale.grip < SLIPS) cry('It\u2019s slipping!', CURTAIN.x + 34, 292, (SLIPS - gale.grip) * 7); }
   if (S.k === 5 && ball.boing > 0) cry('Boing!', GLASS.x + 74, 452, ball.boing * 1.6);
   if (S.k > 1) thread();
   else if (ended()) finale(spirit, c.x, c.y, ROOM.w, ROOM.h);
@@ -2175,7 +2238,7 @@ function kitchen(spirit) {
   const pan = rattling(), shine = shining(), all = stove.clatter > 0;
   const art = pic(spirit ? 'kitchen-spirit' : 'kitchen');
   PANS.forEach((p, i) => {
-    const moving = all || (pan === p && !shine && t % 1.5 < .85), wob = moving ? Math.sin(t * 46 + i) * (all ? 2.4 : 1.8) : 0, w = p.size * 2 + 5, h = p.size + 26 + p.size;
+    const moving = all || (pan === p && !shine && t % 1.5 < .85), wob = moving ? Math.sin(t * 46 + i) * (all ? 4.2 * Math.min(1, stove.clatter) : 1.8) : 0, w = p.size * 2 + 5, h = p.size + 26 + p.size;
     if (moving && art) { const k = art.naturalWidth / 800; g.drawImage(art, (p.x - w / 2 - 1600) * k, (p.y - h + p.size + 3 - 400) * k, w * k, h * k, p.x - w / 2 + wob, p.y - h + p.size + 3 + Math.abs(wob) * .5, w, h); }
     else if (!art) { g.strokeStyle = line; g.lineWidth = 3; g.beginPath(); g.arc(p.x + wob, p.y, p.size, 0, 7); g.stroke(); path([[p.x + wob, p.y - p.size], [p.x, p.y - p.size - 16]]); }
     if (pan === p && !shine) { g.strokeStyle = spirit ? 'rgba(222,232,222,.75)' : 'rgba(255,240,210,.7)'; g.lineWidth = 1.8; for (const d of moving ? [-1, 1] : []) { g.beginPath(); g.arc(p.x, p.y, p.size + 6, d < 0 ? 2.6 : -.5, d < 0 ? 3.7 : .6); g.stroke(); } }
@@ -2270,7 +2333,7 @@ function lunchTin(spirit) {                // the young sailor's sandwiches, sti
   g.fillStyle = spirit ? '#33434a' : '#4a3320'; g.font = '6px Georgia,serif'; g.textAlign = 'center'; g.fillText('Ship,', 10, 6); g.fillText('12:00', 10, 12); g.restore();
 }
 function supper(spirit, x, y) {            // over everything: a boil-over, then the end of the chapter
-  if (stove.clatter > 0) rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${(S.n < 3 ? .55 : .25) * Math.min(1, stove.clatter)})`);
+  if (stove.clatter > 0) rect([x, y, ROOM.w, ROOM.h], `rgba(10,8,8,${(S.n < 3 ? .3 : .2) * Math.min(1, stove.clatter)})`);
   const p = shining();
   if (p) {
     // the old copper comes back: a faint warmth at first, then polished bright around the pan as the heat holds
@@ -2285,8 +2348,9 @@ function supper(spirit, x, y) {            // over everything: a boil-over, then
     g.globalAlpha = .5; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, r * .74, 0, 7); g.stroke();
     g.globalAlpha = .35 + .35 * Math.sin(t * 2.4) ** 2; g.strokeStyle = '#ffe6cb'; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.arc(p.x, p.y, r * .86, 3.5, 4.5); g.stroke();
     g.restore();
-    const w = p.want * 10 + 13, ty = p.y - p.size - 46;
-    tag(p.x - w / 2, ty, p.want, false, 1);
+    const want = wantOf(p), w = want * 10 + 13, ty = p.y - p.size - 46, hop = Math.max(0, 1 - stove.changed / .9);
+    if (hop) { warmth(p.x, ty + 9, 110, 80, hop); if (spirit) cry(want > p.want ? 'Hotter!' : 'Cooler!', p.x, ty - 12, hop * 2); }
+    g.save(); g.translate(0, -Math.abs(Math.sin(hop * 9)) * 8 * hop); tag(p.x - w / 2, ty, want, false, 1); g.restore();
   }
   steamJet(spirit);
   if (stove.clatter > 0) cry('Ssssss!', 1786, 556, stove.clatter * 1.4);
@@ -2301,7 +2365,7 @@ function thread() {                        // a warm thread floats from the pict
 }
 // a sound that has no speaker: pale handwriting in the air
 function cry(t, x, y, a) {
-  x = clamp(x, seen.x + 60, seen.x + seen.w - 60);                                           // always in view, even when the sound comes from across the room
+  x = clamp(x, seen.x + 84, seen.x + seen.w - 84);                                           // always in view, even when the sound comes from across the room
   g.save(); g.globalAlpha = clamp(a, 0, 1); g.font = '34px FellItalic,Georgia,serif'; g.textAlign = 'center'; g.lineJoin = 'round';
   g.strokeStyle = 'rgba(14,11,9,.8)'; g.lineWidth = 5; g.strokeText(t, x, y); g.fillStyle = '#efe6d0'; g.fillText(t, x, y); g.restore();
 }
@@ -2442,7 +2506,7 @@ function startled(spirit) {                // after a hard landing: dust jumps o
 const home6 = () => S.k === 6 && ended() ? clamp((struck - THREADS[6] - 2.6) / 2.4, 0, 1) : 0;
 const SCRAPS = [[486, 353], [431, 356], [372, 352], [318, 356], [262, 353], [208, 356], [152, 354]];
 function backAgain(p) {                    // the friend as they were before they signed
-  const art = pic(humanLook() === 'girl' ? 'kid' : 'girl-moves'); if (!art) return;
+  const art = pic(humanLook() === 'girl' ? 'kid' : 'girl-coat-moves'); if (!art) return;
   g.save(); g.globalAlpha = home6(); pose(art, KID, 0, { ...p, f: P.alive.x >= p.x ? 1 : -1 }, {}); g.restore();
 }
 function lastPage(x, y, size, lean, words) {
@@ -2474,25 +2538,30 @@ function bedroom(spirit) {
   if (S.n === 3) {                         // everything asks to be held once more
     if (act.alive !== CRANK.id) warmth(CRANK.x, CRANK.y, 110, 90, .45 * breath());
     if (act.ghost !== HAND.id) warmth(HAND.x, HAND.y - 4, 150, 150, .4 * breath());
+    if (S.c === 2) for (const q of [CRANK, HAND]) for (const e of [0, .5]) { const u = (t * .9 + e) % 1; g.strokeStyle = `rgba(255,232,180,${(1 - u) * .8})`; g.lineWidth = 2.4; g.beginPath(); g.arc(q.x, q.y, 16 + u * 30, 0, 7); g.stroke(); }      // it's wound: both of them, let go
     if (v.wound) warmth(HAND.x, HAND.y + 40, 120 + v.wound * 90, 200, v.wound * .5);
   }
   if (ended()) party(spirit, t);
 }
 function party(spirit, t) {                // the last waltz, and the sailor walking his mother to the door
-  const u = struck, a = clamp((u - 2.4) / 2, 0, 1) * clamp((THREADS[6] - 1 - u) / 3, 0, 1);
-  warmth(400, 210, 1100, 460, .34 * clamp(u / 5, 0, 1));                                            // the lamps come up
-  if (a > 0) { const px = 440 + Math.sin(t * .55) * 60; stands(px - 28, UP - 3, 56, .55 * a); waltz(px, UP - 2, 80, t * 1.5, a * .85); }                       // the wedding couple, back for one more
-  if (spirit) { const e = clamp((u - 6.2) / 1.2, 0, 1); if (e > 0) { const c = g.createRadialGradient(634, 126, 8, 634, 132, 56); c.addColorStop(0, `rgba(96,101,104,${e})`); c.addColorStop(1, `rgba(48,53,57,${e})`); g.fillStyle = c; g.fillRect(597, 92, 74, 85); } }      // she has stepped out of her frame
-  const w = clamp((u - 10.4) / 6.4, 0, 1), b = clamp((u - 6.6) / 1.4, 0, 1) * clamp((1 - w) * 5, 0, 1);
-  if (b > 0) {
-    const x = 640 + w * 120, up = w > 0 && w < 1 ? Math.abs(Math.sin(t * 5)) * 1.6 : 0; warmth(x, 320, 170, 150, .5 * b);
-    const art = pic('walkers');
-    if (art) for (const [px, h, [l, wide, foot], n] of [[x + 15, 78, [241, 145, 68], 1], [x - 15, 68, [0, 229, 109], 0]]) {
-      const k = h / 400, step = w > 0 && w < 1 ? Math.sin(t * 5 + n * 1.6) : 0;
-      g.save(); g.globalAlpha *= b; stands(px - 13, UP - 3, 26, .7); g.translate(px, UP - 1 - Math.abs(step) * 1.2); g.rotate(step * .02); g.scale(k, k); g.drawImage(art, l, 0, wide, 400, -foot, -400, wide, 400); g.restore();
-    }
-    else { dancer(x - 13, UP - up, 60, true, 1, b, '#c9ccca', '#59666e'); dancer(x + 15, UP - 1.6 + up, 74, false, 1, b, '#2b3f5c', '#24364f'); rect([x + 9, UP - 75 + up, 13, 4], `rgba(240,240,232,${b})`); }
+  const u = struck, a = clamp((u - LAST.past + 1.6) / 2, 0, 1) * clamp((LAST.chord + 4 - u) / 1.8, 0, 1), art = pic('walkers');
+  warmth(400, 210, 1100, 460, .34 * clamp(u / 7, 0, 1));                                            // the lamps come up
+  if (a > 0) {                             // the wedding couple, back to finish. On the last chord they stop, and bow
+    const to = Math.max(0, LAST.chord - u), left = to > 1 ? to - .5 : to * to / 2, px = 440 + Math.sin(left * .55) * 60, bow = Math.sin(clamp((u - LAST.chord - .2) / 2.2, 0, 1) * Math.PI);
+    stands(px - 28, UP - 3, 56, .55 * a); waltz(px, UP - 2, 80, Math.PI * 2 - left * 1.5, a * .92, bow);
   }
+  if (spirit) { const e = clamp((u - LAST.mother) / 1.2, 0, 1); if (e > 0) { const c = g.createRadialGradient(634, 126, 8, 634, 132, 56); c.addColorStop(0, `rgba(96,101,104,${e})`); c.addColorStop(1, `rgba(48,53,57,${e})`); g.fillStyle = c; g.fillRect(597, 92, 74, 85); } }      // she has stepped out of her frame
+  const w = clamp((u - LAST.walk) / (LAST.door - LAST.walk), 0, 1), out = clamp((1 - w) * 5, 0, 1), x = 640 + w * 120, son = x + 15;
+  const slid = clamp((u - LAST.tin - .3) / 1.9, 0, 1), up = clamp((u - LAST.tin - 2.9) / .5, 0, 1);              // his lunch tin comes skidding in from the kitchen, and he picks it up
+  const tin = near => { if (slid > 0 && out > 0 && (up > .5) === near) { const go = 1 - (1 - slid) ** 3; g.save(); g.globalAlpha *= out; g.translate(70 + go * 555 + (son + 12 - 625) * up, UP - 1 - up * 24 - Math.abs(Math.sin(slid * 9)) * 7 * (1 - slid)); g.rotate((1 - slid) * Math.sin(slid * 26) * .16); if (!extra('tin', spirit, -11, -14, 22, 14.1, 0, .735)) rect([-11, -13, 22, 13], spirit ? '#7d9197' : '#8a6a48'); g.restore(); } };
+  tin(false);
+  for (const [px, h, [l, wide, foot], n, since] of [[son, 78, [241, 145, 68], 1, LAST.past + 1.2], [x - 15, 68, [0, 229, 109], 0, LAST.mother]]) {
+    const b = clamp((u - since) / 1.4, 0, 1) * out; if (!b) continue;
+    const k = h / 400, step = w > 0 && w < 1 ? Math.sin(t * 5 + n * 1.6) : 0; warmth(px, 320, 130, 150, .4 * b);
+    if (art) { g.save(); g.globalAlpha *= b; stands(px - 13, UP - 3, 26, .7); g.translate(px, UP - 1 - Math.abs(step) * 1.2); g.rotate(step * .02); g.scale(k, k); g.drawImage(art, l, 0, wide, 400, -foot, -400, wide, 400); g.restore(); }
+    else if (n) dancer(px, UP - 1, 74, false, 1, b, '#2b3f5c', '#24364f'); else dancer(px, UP - 1, 60, true, 1, b, '#c9ccca', '#59666e');
+  }
+  tin(true);
 }
 function nightfall(spirit, x, y) {         // over the room and the players: the dark, with a hole in it where the scarf glows
   const v = night, a = v.dark * (spirit ? .93 : .965), t = performance.now() / 1000, cx = P.ghost.x, cy = P.ghost.y - 28, r = v.r * (1 + Math.sin(t * 7) * .008);
@@ -2500,6 +2569,12 @@ function nightfall(spirit, x, y) {         // over the room and the players: the
     warmth(cx, cy, r * 1.9, r * 1.9, .34 * v.dark);
     const c = g.createRadialGradient(cx, cy, r * .35, cx, cy, r * 1.12); c.addColorStop(0, 'rgba(8,7,8,0)'); c.addColorStop(.6, `rgba(8,7,8,${a * .34})`); c.addColorStop(1, `rgba(8,7,8,${a})`);
     g.fillStyle = c; g.fillRect(x, y, ROOM.w, ROOM.h);
+    const [ex, ey, ew, eh] = SHUT[6][0];   // the edges of things, so nobody forgets where the room is
+    g.save(); g.globalAlpha = v.dark; g.strokeStyle = spirit ? 'rgba(186,208,214,.17)' : 'rgba(222,196,152,.15)'; g.lineWidth = 1.6; g.lineJoin = g.lineCap = 'round';
+    path([[x, 235], [x + ROOM.w, 235]]); path([[x, 314], [x + ROOM.w, 314]]); path([[x, UP], [x + ROOM.w, UP]]);
+    path([[60, 338], [60, 217]]); path([[60, 226], [118, 226]]); path([[118, 217], [118, 262]]); path([[72, 268], [118, 256], [250, 274], [220, 318], [72, 300]]); path([[220, 340], [220, 258], [254, 246], [254, 322]]);      // the bed
+    path([[HAND.x - 40, 306], [HAND.x - 40, 200], [HAND.x - 48, 186], [HAND.x - 48, 104], [HAND.x, 88], [HAND.x + 48, 104], [HAND.x + 48, 186], [HAND.x + 40, 200], [HAND.x + 40, 306], [HAND.x - 40, 306]]);                     // the clock
+    g.beginPath(); g.rect(597, 92, 74, 85); g.rect(ex, ey, ew, eh); g.stroke(); g.restore();
     const p = P.alive; if (!lit(p.x, p.y - 40, 6)) { const wink = t % 3.1 < .13 ? .12 : 1; g.fillStyle = `rgba(244,236,214,${v.dark})`; for (const d of [-4.4, 4.4]) { g.beginPath(); g.ellipse(p.x + p.f * 3 + d, p.y - 43, 2.5, 3.2 * wink, 0, 0, 7); g.fill(); } }
     if (v.shy > .4) cry('Too dark!', p.x, p.y - 74, (v.shy - .4) * 2.4);
     if (S.n === 2) { warmth(SHOW.x, SHOW.y, 120, 130, .3 * breath() + v.fill * .6); }
@@ -2513,9 +2588,12 @@ function nightfall(spirit, x, y) {         // over the room and the players: the
 /* Chapter 5: the couple in the mirror, the places on the floor, the chandelier and the bell pull that swings it. */
 const FLAMES = [[20.2, 34.8], [31.7, 43.8], [38.8, 29.4], [82.4, 29.4], [92.8, 45], [105.5, 38.6]];      // the tops of the candles on the chandelier picture, in units of the house
 const COUPLE = [[259, 199, 62], [0, 247, 151]];                                                          // the groom and the bride on the picture: left edge, width, and where they stand
-function waltz(x, y, h, turn, a) {         // the two of them, always facing each other as they go round
+function waltz(x, y, h, turn, a, bow = 0) {         // the two of them, always facing each other as they go round
   const c = Math.cos(turn), step = h * .2, f = c < 0 ? -1 : 1; g.save();
-  for (const bride of Math.sin(turn) > 0 ? [1, 0] : [0, 1]) dancer(x + (bride ? 1 : -1) * step * c, y - Math.abs(Math.sin(turn * 2)) * h * .02, bride ? h * .95 : h, bride, (bride ? -1 : 1) * f * (.55 + .45 * Math.abs(c)), a);
+  for (const bride of Math.sin(turn) > 0 ? [1, 0] : [0, 1]) {
+    const px = x + (bride ? 1 : -1) * step * (1 + bow * .5) * c; g.save(); g.translate(px, y); g.rotate((bride ? -1 : 1) * f * bow * .2); g.translate(-px, -y);
+    dancer(px, y - Math.abs(Math.sin(turn * 2)) * h * .02, bride ? h * .95 : h, bride, (bride ? -1 : 1) * f * (.55 + .45 * Math.abs(c)), a); g.restore();
+  }
   g.restore();
 }
 function dancer(x, y, h, dress, turn, a, hair, cloth) { // one small figure. turn: how far round they are, and which way they face
@@ -2557,7 +2635,10 @@ function lookingGlass(spirit) {
   g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 4; path([[x - 20, y + 4], [x + 8, y - 32]]);
   if (v.boing || ended() && struck < 1.2) { const u = v.boing ? 1 - v.boing : struck / 1.2; g.strokeStyle = `rgba(255,246,220,${.8 * (1 - u)})`; g.lineWidth = 2; for (const e of [0, 9]) { g.beginPath(); g.ellipse(x, y, 4 + u * 26 + e, 6 + u * 34 + e, 0, 0, 7); g.stroke(); } }
   g.restore();
-  if (S.n === 5) { const hot = ready() ? .75 : .22; warmth(x, y, 130, 150, hot * breath()); }
+  if (S.n === 5) { 
+    const go = act.ghost === LAMP.id && homing(), hot = ready() ? go ? .6 : .42 : .16 + swell() * .3; warmth(x, y, ready() ? 200 : 130, ready() ? 220 : 150, ready() ? hot : hot * breath());
+    if (ready()) for (const e of [0, .5]) { const u = (t * (go ? 1.8 : .8) + e) % 1; g.strokeStyle = `rgba(255,240,200,${(1 - u) * (go ? .95 : .5)})`; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y, 26 + u * 34, 37 + u * 38, 0, 0, 7); g.stroke(); }      // the way through is open
+  }
   if (ended() && struck < 1) warmth(x, y, 260, 260, 1 - struck);
 }
 function place5(role, spirit) {            // where the other player should stand
@@ -2570,7 +2651,7 @@ function place5(role, spirit) {            // where the other player should stan
   g.globalAlpha = 1;
   if (q.up) { g.setLineDash([3, 5]); g.strokeStyle = `rgba(${c},.45)`; path([[0, 8], [0, DOWN - q.y - 4]]); g.setLineDash([]); }
   const w = role === 'alive' ? 'Your friend' : q.up ? 'Your friend, up here' : 'Your friend'; g.restore();
-  if (!on) { g.save(); g.globalAlpha = .9; g.font = '14px FellItalic,Georgia,serif'; g.textAlign = 'center'; g.lineWidth = 3.4; g.strokeStyle = 'rgba(14,11,9,.75)'; const y = q.y - 17; g.strokeText(w, q.x, y); g.fillStyle = `rgb(${c})`; g.fillText(w, q.x, y); g.restore(); }
+  { g.save(); g.globalAlpha = .9; g.font = '14px FellItalic,Georgia,serif'; g.textAlign = 'center'; g.lineWidth = 3.4; g.strokeStyle = 'rgba(14,11,9,.75)'; const y = q.y - (on ? q.up ? 82 : 92 : 17), say = on ? 'Just right. Stay there' : w; g.strokeText(say, q.x, y); g.fillStyle = `rgb(${c})`; g.fillText(say, q.x, y); g.restore(); }      // seen by the other player, who can say so
 }
 function chandelier(spirit) {
   const v = ball, line = spirit ? '#10181c' : '#17110d', iron = spirit ? '#7d9197' : '#6a5a48', t = performance.now() / 1000, i = pic('chandelier'), n = v.lit;
@@ -2579,9 +2660,11 @@ function chandelier(spirit) {
   g.translate(-63.6, v.drop);
   if (i) g.drawImage(i, spirit ? 896 : 0, 0, 896, 676, 0, 0, 121.3, 91.5);
   else { g.strokeStyle = line; g.lineWidth = 5; g.beginPath(); g.ellipse(63, 56, 46, 9, 0, 0, 7); g.stroke(); path([[63, 0], [63, 84]]); path([[63, 8], [20, 54]]); path([[63, 8], [106, 54]]); }
-  if (!spirit) FLAMES.forEach(([x, y], k) => {
+  const high = S.n === 5 ? swell() : 0;
+  if (!spirit || S.n === 5) FLAMES.forEach(([x, y], k) => {
     const on = clamp(n - k, 0, 1); if (!on) return;
-    const f = 1 + Math.sin(t * 9 + k * 2) * .1; warmth(x, y - 4, 46, 46, .5 * on);
+    const full = clamp(high * 6 - [2, 3, 1, 4, 0, 5][k], 0, 1), f = (1 + Math.sin(t * 9 + k * 2) * .1) * (1 + full * 1.1 + v.flare * .5 + (high === 1 ? .35 * Math.sin(t * 8) : 0)); warmth(x, y - 4, 46 + full * 14, 46 + full * 14, .5 * on * (S.n === 5 ? .3 + full * .32 : 1));      // the higher the swing, the taller the candles. All six dancing means high enough
+    if (spirit) { g.fillStyle = '#a9c9cf'; g.beginPath(); g.ellipse(x, y - 4 * f, 1.9 * on, 4.6 * f * on, 0, 0, 7); g.fill(); g.fillStyle = '#f4fbf6'; g.beginPath(); g.ellipse(x, y - 2.8, 1 * on, 2.4 * on, 0, 0, 7); g.fill(); return; }
     g.fillStyle = '#f0a848'; g.beginPath(); g.ellipse(x, y - 4 * f, 1.9 * on, 4.6 * f * on, 0, 0, 7); g.fill(); g.fillStyle = '#fff0c0'; g.beginPath(); g.ellipse(x, y - 2.8, 1 * on, 2.4 * on, 0, 0, 7); g.fill();
   });
   g.restore();
@@ -2595,7 +2678,7 @@ function bellPull(spirit) {                // over the ceiling hook and down to 
   if (art) { g.save(); g.beginPath(); g.rect(x - 9, 400, 18, 300); g.clip(); for (let y = end - 36; y > 400; y -= 56) g.drawImage(art, 824, 8, 130, 540, x - 6.8, y - 56, 13.6, 56.6); g.drawImage(art, 824, 1069 - 346, 130, 346, x - 6.8, end - 36, 13.6, 36); g.restore(); }
   else { g.strokeStyle = spirit ? '#a9babd' : '#a98a56'; g.lineWidth = 2; path([[x, 404], [x, end]]); g.fillStyle = spirit ? '#a9babd' : '#a5562f'; g.strokeStyle = line; g.beginPath(); g.roundRect(x - 5, end - 16, 10, 18, 4); g.fill(); g.stroke(); }
   g.fillStyle = spirit ? '#7d9197' : '#8a6238'; g.strokeStyle = line; g.lineWidth = 1.6; g.beginPath(); g.arc(x, 404, 5, 0, 7); g.fill(); g.stroke();
-  const now = S.n === 5 && act.ghost === LAMP.id && (v.w < -.12 && v.th < .7 || Math.abs(v.w) < .12 && Math.abs(v.th) < .1) && !v.tug;      // the good moment
+  const now = S.n === 5 && act.ghost === LAMP.id && pullNow() && !v.tug && !ready();      // the good moment
   if (S.n === 5) warmth(x, end - 14, now ? 120 : 60, now ? 110 : 60, now ? .95 : .3 * breath());
 }
 function ballroom(spirit) {
@@ -2638,7 +2721,7 @@ function parasol(x, y, open, lean, spirit) { // x, y is the hand. Shut it's a st
   g.strokeStyle = line; g.lineWidth = 2.4; path([[0, top], [0, top - 5]]); g.restore();
 }
 function drapes(spirit) {                  // one tall cloth on a rod. Loose, it streams into the room; held, it hangs shut, and shakes as the ghost tires
-  const t = performance.now() / 1000, v = gale, loose = 1 - v.shut, held = act.ghost === CURTAIN.id, shake = held ? Math.max(0, .45 - v.grip) * 5 : 0, line = spirit ? '#10181c' : '#17130e';
+  const t = performance.now() / 1000, v = gale, loose = 1 - v.shut, held = act.ghost === CURTAIN.id, shake = held ? Math.max(0, SLIPS - v.grip) * 7 : 0, line = spirit ? '#10181c' : '#17130e';
   const at = (u, q) => {                   // u across the rod, q down the cloth
     const wave = Math.sin(t * 9 - q * 5 + u * 2) * 11 * v.wind * q, x = 822 + u * (26 + 68 * v.shut + 14 * loose * q);
     return [x + loose * v.wind * Math.pow(q, 1.35) * (150 + u * 26) + wave * .5 + Math.sin(t * 47 + q * 9) * shake * q, 62 + q * (206 - loose * v.wind * (92 + u * 66)) + wave];
@@ -2766,7 +2849,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl-coat', 'girl-coat-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = async () => {                 // unpacked now, away from the game, so nothing has to be unpacked in the middle of a frame
     await i.decode().catch(() => {});
@@ -3043,7 +3126,7 @@ let lift = 0, handAt = 9, struck = 0, turned = 0;
 function animate(dt) {                     // small movements, worked out here from the shared facts
   lift = toward(lift, doorOpen() ? 1 : 0, dt * 7);
   const to = S.s === 3 && struck > SNAP ? 11.8 : 9 + S.s + (S.c === 1 ? .9 : 0);     // the minute hand: a quarter to twelve, midnight, then back to 11:59
-  if (S.k === 6) handAt = S.n < 4 ? 11.8 : Math.max(11.8, toward(handAt, struck < 3.2 ? 12 : 12.2, dt * .4));
+  if (S.k === 6) handAt = S.n < 4 ? 11.8 : Math.max(11.8, toward(handAt, struck < LAST.past ? 12 : 12.2, dt * .4));
   else handAt = S.s === 0 && handAt > 10.5 ? 9 : toward(handAt, to, dt * (to > handAt ? .75 : 1.6));
   easeTable(dt);
   if (S.k === 1 && S.n === 1) loose += dt;
@@ -3138,8 +3221,10 @@ function prompt(role) {
   const p = P[role], t = target(role), key = !$('pads').hidden ? 'Use' : mode === 'local' && role === 'ghost' ? 'Enter' : 'E';
   let say = '';
   if (S.k === 2 && p.holding === NOZZLE.id && !stove.aimed) say = !$('pads').hidden ? 'Up and down to aim' : mode === 'local' ? '\u2191 \u2193 to aim' : 'W S to aim';
-  if (S.k === 6 && S.n === 3 && p.holding && S.c > 1) say = S.c === 2 ? 'Now let go, together' : 'Not quite together. Let go';
-  else if (S.k === 5 && p.holding === LAMP.id && homing()) say = 'Let go!';
+  if (S.k === 6 && S.n === 3 && p.holding && S.c > 1) say = S.c === 2 ? act[flip(role)] ? 'Now let go, together' : 'Let go! Quick!' : 'Not quite together. Let go';
+  else if (S.k === 5 && p.holding === LAMP.id && homing()) say = 'Let go now!';
+  else if (S.k === 5 && S.n === 5 && p.holding === LAMP.id) say = ready() ? 'Wait until you swing to the mirror' : act.alive === RING.id || swell() > .15 ? 'Hold on. Higher!' : 'Hold on';
+  else if (t === RING && !p.holding && act.ghost === LAMP.id) say = ready() ? 'High enough!' : pullNow() ? `Tap ${key} now!` : 'Wait for it to swing back';
   else if (t === RING && !p.holding) say = 'Tap ' + key;
   else if (t && !p.holding && !(t === STOVE && stove.grip > 0) && !(t === BROLLY && (!gale.flown || gale.used || gale.auto || p.m === 2))) say = 'Hold ' + key;
   else if (!t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) say = key + (bit(mask.ghost, i) ? ' to rub out' : ' to mark'); }
@@ -3185,6 +3270,10 @@ function drawSpook(p, sheet, spirit, gone) {
   const high = (p.y > UP + 1 ? DOWN : UP) - p.y; if (!gone && high < 90) stands(p.x - 14, p.y + high - 2, 28, .4 * (1 - high / 90));
   g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
   if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : ((S.k === 3 ? (study.books[act.ghost - 20] || p).x + p.f : S.k === 4 ? CURTAIN.x : S.k === 2 ? (act.ghost === NOZZLE.id ? p.x + 1 : (PANS[act.ghost - 10] || p).x) : HAND.x) >= p.x ? 1 : -1) }, { up });
+  else if (S.k === 3 && S.n === 3 && study.since < 1.15) {        // head over heels out of the bookcase
+    const u = 1 - study.since / 1.15, turn = calm.matches ? 0 : p.f * u * u * Math.PI * -4;
+    g.translate(p.x, p.y - 30); g.rotate(turn); g.translate(-p.x, -p.y + 30); pose(sheet, SPOOK, 0, p, { up });
+  }
   else if (won) pose(sheet, SPOOK, 3, p, { up: up + Math.abs(Math.sin(t * 5)) * 6 });
   else if (gait.ghost.gliding) pose(sheet, SPOOK, 1, p, { up });
   else pose(sheet, SPOOK, 0, p, { up, tilt: Math.sin(t * 1.3) * .025 });
@@ -3196,7 +3285,7 @@ function drawSpook(p, sheet, spirit, gone) {
   }
 }
 function drawAlive(p, spirit, gone) {
-  if (pic('kid')) return drawKid(p, humanLook() === 'girl' ? pic('girl-moves') : pic('kid'), gone);
+  if (pic('kid')) return drawKid(p, humanLook() === 'girl' ? pic('girl-coat-moves') : pic('kid'), gone);
   const [x, y, w, h] = box(p), t = performance.now() / 1000, bob = p.m === 1 ? Math.abs(Math.sin(t * 11)) * 3 : 0;
   g.save(); g.globalAlpha = gone ? .35 : 1;
   g.beginPath(); g.roundRect(x, y - bob, w, h, 7);
@@ -3223,12 +3312,14 @@ function drawGhost(p, spirit, gone) {
 const LOOPS = {                            // file, exact length in seconds, how long a full fade takes
   base: ['music/game/always_playing_loop', 77.35, 3], tense: ['music/game/tense_loop', 35.1, 3], piano: ['music/game/menu_loop', 115.751, 2.5],
   wind: ['sounds/game/wind_loop', 33.1, 2], room: ['sounds/game/quiet_room_loop', 31, 2],
+  far: ['sounds/game/waltz_far', 25.9, 1.5],            // the same waltz, muffled, coming closer
   ticking: ['sounds/game/clock_ticking_loop', 20.73, 1], crank: ['sounds/game/crank_loop', 6.72, .15]
 };
 const HITS = {                             // how loud each one is; a list means pick a different one each time
   step: [.3, 'step_1', 'step_2', 'step_3'], land: [.4, 'jump_land_1', 'jump_land_2'], rung: [.3, 'ladder_1', 'ladder_2', 'ladder_3'],
   whoosh: [.16, 'ghost_whoosh'], chalk: [.35, 'chalk'], bolt: [.6, 'bolt'], door: [.4, 'door'], snap: [.7, 'wood_snap'],
-  strike: [.6, 'clock_strike_once'], twelve: [.45, 'clock_strike_12']
+  strike: [.6, 'clock_strike_once'], twelve: [.45, 'clock_strike_12'],
+  waltz: [.8, 'waltz_last'], coach: [.6, 'coach']
 };
 let air = null, master = null, muted = store.get('quiet') === 'yes';
 const clips = {}, loops = {}, lastHit = {};
@@ -3288,14 +3379,14 @@ function flutter() {                       // pages: a run of soft, quick wing b
 }
 function wanted() {                        // how loud each loop should be right now. This is what makes the music follow the game
   if (!playing()) return { piano: .5, wind: .2 };
-  if (S.k === 1 && S.i < DONE && scene() === 3 && ear.hush < 3.6) return ear.hush > .7 && ear.hush < 2.7 ? { cut: true, ticking: 1 } : { cut: true };       // the book is signed: dead silence, a clock upstairs, silence
-  if (S.i < DONE) return scene() === 4 ? { wind: .5 } : scene() < 3 ? { piano: scene() ? .3 : .12, wind: scene() ? .25 : .6 } : { piano: .55, wind: .2 };              // the party gets closer as you sign
+  if (S.k === 1 && S.i < DONE && scene() === 3 && !(ear.hush > 4.5)) return ear.hush > .6 && ear.hush < 3 ? { cut: true, ticking: 1 } : { cut: true };       // the book is signed: dead silence, a clock upstairs, silence
+  if (S.i < DONE) return scene() === 4 ? { wind: .5 } : scene() < 3 ? { piano: scene() ? .3 : .12, wind: scene() ? .25 : .6 } : { far: .75, wind: .06 };              // then the waltz, from far away. The party gets closer as you sign
   if (S.k === 2) {
     const near = ended() ? 0 : clamp((heat - .6) / .4, 0, 1);
     return { base: ended() ? 0 : .5 * Math.sqrt(1 - near), piano: ended() ? .6 : 0, tense: .4 * Math.sqrt(near), wind: .2, room: .5, crank: .3 * clamp(Math.abs(stove.spin) / 5, 0, 1) };
   }
   if (S.k === 3) return { base: ended() ? 0 : .5, piano: ended() ? .6 : 0, tense: study.books.some(b => b.show && P.alive.y < 330) && P.alive.x < 2200 && P.alive.x > 1850 ? .25 : 0, wind: .2, room: .5 };
-  if (S.k === 6) return ended() ? { piano: struck > 8 ? .8 : 0, room: .3 } : { base: S.n ? 0 : .3, piano: S.n > 2 ? .35 : 0, wind: S.n < 3 ? .3 : .1, room: .5, ticking: S.n === 3 && S.c ? .6 : 0, crank: act.alive === CRANK.id && S.c === 1 ? .4 : 0 };
+  if (S.k === 6) return ended() ? struck < 1 ? { cut: true } : { room: .3, ticking: struck > THREADS[6] + 7 ? .3 : 0 } : { base: S.n ? 0 : .3, piano: S.n > 2 ? .35 : 0, wind: S.n < 3 ? .3 : .1, room: .5, ticking: S.n === 3 && S.c ? .6 : 0, crank: act.alive === CRANK.id && S.c === 1 ? .4 : 0 };
   if (S.k === 5) return { piano: ended() ? .7 : .2 + Math.min(5, S.n) * .07, wind: .12, room: .35 };
   if (S.k === 4) return { base: ended() ? 0 : .32, piano: ended() ? .6 : 0, tense: !ended() && gale.open && P.alive.m === 2 ? .4 : 0, wind: ended() ? .1 : .22 + gale.wind * .6, room: .4, crank: act.alive === WINCH.id ? S.c ? .4 : .15 : 0 };
   if (S.s === 3) return struck < SNAP ? { piano: struck > 1.6 ? .7 : 0, wind: .1, room: .3 } : struck < WISPS ? { wind: .6, room: .3 } : { base: .4, wind: .25, room: .4 };
@@ -3318,9 +3409,11 @@ function listen(dt) {                      // spots what has just changed, and p
     else if (l.on) l.on.set(l.level);
   }
   const a = P.alive, gh = P.ghost, now = {
+    last: S.k === 6 && ended() ? struck > LAST.coach ? 14 : struck > LAST.waltz ? 13 : clamp(Math.floor((struck - LAST.first) / LAST.gap) + 1, 0, 12) : 0,
     hush: playing() && scene() === 3 ? (ear.hush || 0) + dt : 0, round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
     broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
     air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt,
+    slips: S.k === 4 && S.n < 4 && act.ghost === CURTAIN.id && gale.grip < SLIPS, now5: S.k === 5 && S.n === 5 && act.ghost === LAMP.id && pullNow(), home5: S.k === 5 && act.ghost === LAMP.id && homing(),
     gust: S.k === 4 && gale.wind > .25, sail: gale.open > .3, pans: S.n, loose, tug: S.k === 2 && S.n === 3 && act.alive === BELL.id, down: S.k === 1 && ladderDown(), dragged: Math.floor(table.x / 48), boils: stove.boils, rackets: study.rackets, lamps: ball.pulls, bounces: ball.bounces, wound: S.k === 6 && S.c === 2 ? 1 : 0, bell: S.k === 2 && S.n === 5 ? Math.min(3, 1 + Math.floor(struck / 1.1)) : 0, page: scene(), ink: Math.ceil(pen.n * 2), snapped: S.k === 1 && S.s === 3 && struck > SNAP, freed: S.k === 1 && S.s === 3 && struck > WISPS
   };
   const was = ear; ear = now;
@@ -3354,7 +3447,7 @@ function listen(dt) {                      // spots what has just changed, and p
     if (now.pans > was.pans) {
       if (now.pans === 1) { hit('bolt', CRANK, 1.2); hit('whoosh', PILLOW, 2.4); }
       if (now.pans === 2) hit('chalk', PILLOW); if (now.pans === 3) hit('strike', SHOW, .25);
-      if (now.pans === 4) { hit('bolt', HAND, 1.2); ringing = hit('twelve'); }
+      if (now.pans === 4) { hit('bolt', HAND, 1.2); }
     }
     if (now.wound > was.wound) hit('bolt', HAND, .6);
   }
@@ -3375,10 +3468,13 @@ function listen(dt) {                      // spots what has just changed, and p
   }
   else if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', PANS[1], .3);
   if (S.k === 4 && now.pans === 4 && was.pans < 4) { hit('door', CURTAIN, 2); hit('land', CURTAIN, 2); }
+  if (now.slips && !was.slips) { hit('rung', CURTAIN, 1.6); hit('whoosh', CURTAIN, 1.2); }
+  if (now.home5 && !was.home5) hit('strike', GLASS, .3); else if (now.now5 && !was.now5 && !ready()) hit('rung', RING, .8);
   if (now.gust && !was.gust) hit('whoosh', CURTAIN, 2.2);
   if (now.sail && !was.sail) hit('whoosh', a, 1.6);
   if (now.rackets > was.rackets) { hit('land', a, 1.1); flutter(); }
   if (now.bell > was.bell) hit('strike');
+  if (now.last !== was.last && now.last > 0) { const h = hit(...(now.last < 13 ? ['strike', null, .62] : now.last === 13 ? ['waltz'] : ['coach'])); if (now.last > 12) ringing = h; }      // twelve strikes, the last bars of the waltz, and the coach
   if (now.struck > was.struck) ringing = hit(now.struck === 3 ? 'twelve' : 'strike');
 }
 document.querySelector('.foot .credits').innerHTML = document.querySelector('.end .credits').innerHTML;   // the same credits on both screens
@@ -3393,11 +3489,11 @@ setQuiet(muted);
 
 /* ---------- the loop ---------- */
 /* While the story page is up, get this chapter's pictures ready one at a time, so the room appears without a pause. */
-const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'], 5: ['dining-bare', 'chandelier', 'dancers', 'things'], 6: ['bedroom', 'dancers', 'walkers', 'things'] };
+const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'], 5: ['dining-bare', 'chandelier', 'dancers', 'things'], 6: ['bedroom', 'dancers', 'walkers', 'kitchen-extras', 'things'] };
 let warmed = { g: 0, list: [], at: 0 };
 const tray = document.createElement('canvas').getContext('2d');
 function warmUp(t) {
-  if (warmed.g !== S.g) { warmed = { g: S.g, at: t + 900, list: [...PLACES[S.k].flatMap(n => [n, n + '-spirit']), 'spook', 'kid', 'girl-moves'] }; tray.canvas.width = 1700; tray.canvas.height = 1100; }
+  if (warmed.g !== S.g) { warmed = { g: S.g, at: t + 900, list: [...PLACES[S.k].flatMap(n => [n, n + '-spirit']), 'spook', 'kid', 'girl-coat-moves'] }; tray.canvas.width = 1700; tray.canvas.height = 1100; }
   if (t < warmed.at || !warmed.list.length) return;
   warmed.at = t + 160;
   const i = pic(warmed.list.shift()); if (i) tray.drawImage(i, 0, 0);
