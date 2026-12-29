@@ -893,6 +893,7 @@ function judgeKitchen(now) {
   } else if (S.n === 4 && act.alive === BELL.id) S.n = 5;
 }
 const THREADS = { 2: 13.6, 3: 17.2, 4: 21.6, 5: 14.2, 6: 32.6 }, FACE = { 6: [632, 132], 5: [1058, 500], 2: [1860, 480], 3: [1902, 128], 4: [1059, 133] };              // at the end: when the warm thread sets off for the ghost's scarf, and whose picture it comes from
+const HOME6 = { wrap: 2.1, glow: 3, lift: 5, land: 8.4, look: 9, smile: 11 };         // the friend comes back, in seconds after the last thread sets off
 const THREAD = () => THREADS[S.k];
 
 /* ---------- Chapter 3: the study ----------
@@ -1499,7 +1500,7 @@ const LAST = { first: 1, gap: .55, past: 7.6, waltz: 7.9, chord: 16.25, tin: 11,
 const FINALE = { 6: [
   [1.2, 5, 'Midnight.'], [LAST.past, LAST.past + 3.2, 'And then, for the first time in a hundred years, one minute past.'],
   [29.6, 32.4, 'Down in the lane, the coach rolls away.'],
-  [THREADS[6] + .3, THREADS[6] + 3.6, who => `The last warm thread finds its way back into ${who}\u2019s scarf.`], [THREADS[6] + 4.4, THREADS[6] + 9, who => `And ${who}\u2019s two muddy shoes touch the floor.`]
+  [THREADS[6] + .3, THREADS[6] + 3.6, who => `The last warm thread finds its way back into ${who}\u2019s scarf.`], [THREADS[6] + HOME6.land + .3, THREADS[6] + HOME6.land + 5, who => `And ${who}\u2019s two muddy shoes touch the floor.`]
 ], 5: [
   [.3, 3.4, 'In the mirror, a small ghost taps the groom on the shoulder.'], [THREADS[5] + .3, THREADS[5] + 4, who => `A fourth warm thread finds its way back into ${who}\u2019s scarf.`]
 ], 4: [
@@ -1626,7 +1627,7 @@ function step(p, k, dt) {
     if (S.k === 3 && S.n === 2) { p.vx = (INSIDE.x - p.x) * 9; p.vy = (INSIDE.y + 26 - p.y) * 9; } else {
     if (S.k !== 2 || p.holding !== NOZZLE.id) p.vx = toward(p.vx, dir * 250, 900 * dt);
     if (S.k !== 2 || p.holding !== NOZZLE.id) p.vy = toward(p.vy, k.up ? -190 : k.down ? 260 : p.holding ? 0 : 45, 700 * dt);     // sinks gently when left alone
-    if (S.k === 6 && ended() && struck > THREADS[6]) { p.vx = 0; p.vy = 110; }                    // coming down to earth
+    if (S.k === 6 && ended() && struck > THREADS[6]) { p.vx = 0; p.vy = (UP - aloft6() - p.y) * 5; }                    // held in the air while it changes, then down to earth
     }
   } else {
     const pressed = k.up && !p.wasUp;
@@ -2380,12 +2381,20 @@ function half(role, x, y, w, h, dt) {
   surround(spirit, c, deep);
   g.beginPath(); g.rect(c.x, c.y, ROOM.w, deep); g.clip();                                   // nothing outside the window shows
   (spirit ? spiritHouse : aliveHouse)(c.x, c.y, ROOM.w, deep);
-  if (spirit && home6()) { g.save(); g.globalAlpha = home6(); aliveHouse(c.x, c.y, ROOM.w, deep); g.restore(); }       // the ghost's half turns into the real house
+  if (spirit && home6()) {                 // the ghost's half turns into the real house, spreading out from where the boots landed
+    const e = home6(); g.save();
+    if (e < 1) { const far = 24 + e * e * 860; g.beginPath(); g.arc(P.ghost.x, UP - 6, far, 0, 7); g.clip(); }
+    aliveHouse(c.x, c.y, ROOM.w, deep); g.restore();
+    if (e < 1) for (const [w, a] of [[70, .06], [44, .1], [22, .16], [8, .2]]) { g.strokeStyle = `rgba(255,206,128,${a * (1 - e)})`; g.lineWidth = w; g.beginPath(); g.arc(P.ghost.x, UP - 6, 24 + e * e * 860, 0, 7); g.stroke(); }
+  }
   const gone = r => mode === 'online' && net && r === net.other && !net.friend, waltzing = dancing() && pic('kid') && pic('spook');
   if (waltzing) danceFloor(spirit);
-  if (S.k === 6 && home6()) backAgain(P.ghost);
-  if (!waltzing && home6() < 1 && !(S.k === 5 && ended() && struck < 3.2) && !(S.k === 3 && S.n === 2 && (!spirit || study.since > .35))) drawGhost(P.ghost, spirit, gone('ghost'));      // not while it's shut in behind the books
-  if (!waltzing) drawAlive(P.alive, spirit, gone('alive'));
+  const changing = S.k === 6 && ended() && struck > THREADS[6] + HOME6.wrap && pic('spook') && pic('kid');
+  if (!waltzing && !changing && !(S.k === 5 && ended() && struck < 3.2) && !(S.k === 3 && S.n === 2 && (!spirit || study.since > .35))) drawGhost(P.ghost, spirit, gone('ghost'));      // not while it's shut in behind the books
+  const cheer = changing && struck > THREADS[6] + HOME6.smile + .35 && P.alive.m !== 1 && pic(humanLook() === 'girl' ? 'girl-coat-dance' : 'kid-dance');
+  if (cheer) { g.save(); pose(cheer, SPIN, 5, { x: P.alive.x, y: P.alive.y, f: 1 }, { up: calm.matches ? 0 : Math.sin(clamp((struck - THREADS[6] - HOME6.smile - .35) / .5, 0, 1) * Math.PI) * 8 }); g.restore(); }
+  else if (!waltzing) drawAlive(P.alive, spirit, gone('alive'));
+  if (changing) comeBack(P.ghost, spirit);
   if (S.k === 6) nightfall(spirit, c.x, c.y);
   if (playing() && !ended() && !waltzing && (mode === 'local' || net.role === role)) prompt(role);
   if (S.k === 1 && S.n === 2) crankHandle(P.alive.x + P.alive.f * 12, P.alive.y - 24, P.alive.f > 0 ? -.9 : -2.2, spirit);
@@ -2400,7 +2409,7 @@ function half(role, x, y, w, h, dt) {
 
 /* ---------- the end of the chapter ----------
    Worked out here from how long ago the clock struck, so nothing extra is sent. Times in seconds. */
-const chapterOver = () => struck > (S.k > 1 ? THREAD() + (S.k === 6 ? 10 : 5) : OVER);
+const chapterOver = () => struck > (S.k > 1 ? THREAD() + (S.k === 6 ? 14.5 : 5) : OVER);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function shudder(way) {
   const t = struck - SNAP;
@@ -2784,12 +2793,88 @@ function startled(spirit) {                // after a hard landing: dust jumps o
   } });
 }
 /* Chapter 6: the scraps on the floor, the pillow and what's under it, the dark, the page, and everybody going home. */
-const home6 = () => S.k === 6 && ended() ? clamp((struck - THREADS[6] - 2.6) / 2.4, 0, 1) : 0;
-const SCRAPS = [[486, 353], [431, 356], [372, 352], [318, 356], [262, 353], [208, 356], [152, 354]];
-function backAgain(p) {                    // the friend as they were before they signed
-  const art = pic(humanLook() === 'girl' ? 'kid' : 'girl-coat-moves'); if (!art) return;
-  g.save(); g.globalAlpha = home6(); pose(art, KID, 0, { ...p, f: P.alive.x >= p.x ? 1 : -1 }, {}); g.restore();
+const home6 = () => S.k === 6 && ended() ? clamp((struck - THREADS[6] - HOME6.land) / 2.6, 0, 1) : 0;
+function aloft6() {                        // how high off the floor
+  const u = struck - THREADS[6]; if (u >= HOME6.land) return 0;
+  const down = clamp((u - HOME6.lift - 1.1) / (HOME6.land - HOME6.lift - 1.1), 0, 1); return 40 * glide(u / 2.4) * (1 - down * down * (2 - down)) + (1 - down) * Math.sin(u * 1.9) * 2 * glide(u);
 }
+const SCRAPS = [[486, 353], [431, 356], [372, 352], [318, 356], [262, 353], [208, 356], [152, 354]];
+/* The friend comes back. The last thread makes the scarf glow, the glow fills the sheet until a child shows inside it, the sheet lifts away
+   like a blanket in the wind and turns into small lights, and the child floats down, asleep, until two boots touch the floor.
+   The drawn pictures (kid-return, girl-coat-return: scarf glowing, light in the sheet, sheet lifting, floating, landed, smiling) are used once they're here. */
+const RETURN = { w: 400, h: 400, feet: 372 };
+const scraps = {}, canvasOf = (n, w, h) => { let c = scraps[n]; if (!c) { c = scraps[n] = document.createElement('canvas'); c.width = w; c.height = h; } return c; };
+const NAP = { kid: [[124, 73.5, 9.5, 10], [152.5, 76, 7.6, 9], [136, 95.5, 10.5, 7.5]], 'girl-coat-moves': [[122, 78, 9.5, 9.5], [148.5, 81, 7.4, 8.8], [134, 101, 7, 4]] };        // the eyes and the mouth on the picture of them in the air
+function asleep(name, art) {               // that picture, with the eyes closed and a small smile. Painted once
+  if (scraps['nap ' + name]) return scraps['nap ' + name];
+  const c = canvasOf('nap ' + name, KID.w, KID.h), q = c.getContext('2d'); q.drawImage(art, KID.w * 3, 0, KID.w, KID.h, 0, 0, KID.w, KID.h);
+  const skin = name === 'kid' ? '#eab98f' : '#f0b792'; q.lineCap = 'round';
+  NAP[name].forEach(([x, y, rx, ry], i) => {
+    q.save(); q.translate(x, y); q.scale(rx, ry); const s = q.createRadialGradient(0, 0, .75, 0, 0, 1.08); s.addColorStop(0, skin); s.addColorStop(1, skin + '00'); q.fillStyle = s; q.beginPath(); q.arc(0, 0, 1.08, 0, 7); q.fill(); q.restore();
+    q.strokeStyle = '#3a2216'; q.lineWidth = i < 2 ? 2.2 : 1.8; q.beginPath(); if (i < 2) q.ellipse(x, y - 1, rx * .68, ry * .42, 0, .25, Math.PI - .25); else q.ellipse(x, y - 3, 5.5, 4, 0, .3, Math.PI - .3); q.stroke();
+  });
+  return c;
+}
+function filled(u, sleeper) {              // the ghost's sheet with light in it, and somebody inside
+  const c = canvasOf('sheet', SPOOK.w, SPOOK.h), q = c.getContext('2d'), fill = glide((u - HOME6.glow) / 1.7), hot = glide((u - HOME6.wrap) / .8);
+  q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, SPOOK.w, SPOOK.h); q.drawImage(pic('spook'), 0, 0, SPOOK.w, SPOOK.h, 0, 0, SPOOK.w, SPOOK.h);
+  const shut = glide((u - HOME6.wrap - .2) / .35);
+  if (shut) for (const [x, y, rx, ry] of [[137.5, 78, 8.6, 13.5], [170.5, 78, 7.6, 13]]) {              // its eyes close
+    q.globalAlpha = shut; q.fillStyle = '#f7f5ee'; q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, 7); q.fill(); q.strokeStyle = '#26343a'; q.lineWidth = 2.6; q.lineCap = 'round'; q.beginPath(); q.ellipse(x, y, rx * .8, 5, 0, .2, Math.PI - .2); q.stroke();
+  }
+  q.globalAlpha = 1; q.globalCompositeOperation = 'source-atop';
+  const s = q.createRadialGradient(142, 132, 4, 142, 132, 40 + fill * 230); s.addColorStop(0, `rgba(255,${178 + fill * 56 | 0},${84 + fill * 92 | 0},${(.8 * hot + .1 * fill).toFixed(3)})`); s.addColorStop(.5, `rgba(255,${214 + fill * 28 | 0},${150 + fill * 58 | 0},${(.74 * hot * (.3 + fill * .9)).toFixed(3)})`); s.addColorStop(1, `rgba(255,246,218,${(fill * .8).toFixed(3)})`); q.fillStyle = s; q.fillRect(0, 0, SPOOK.w, SPOOK.h);
+  if (fill > .02) {                        // the shape of a child, like a hand held in front of a lamp
+    const n = canvasOf('shape', 80, 110), k = n.getContext('2d'); k.imageSmoothingQuality = 'high'; k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, 80, 110); k.drawImage(sleeper, 0, 0, 80, 110); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#c9732c'; k.fillRect(0, 0, 80, 110);              // small on purpose: blown up again, its edges go soft
+    q.globalAlpha = .62 * glide((u - HOME6.glow - .5) / 1.1) * (1 - glide((u - HOME6.lift + .1) / .5)); q.drawImage(n, 152 - 132 * .74, 40, KID.w * .74, KID.h * .74); q.globalAlpha = 1;
+  }
+  q.globalCompositeOperation = 'source-over'; return c;
+}
+function comeBack(p, spirit) {
+  const u = struck - THREADS[6], girl = humanLook() !== 'girl' && !!pic('girl-coat-moves'), name = girl ? 'girl-coat-moves' : 'kid', art = pic(name), drawn = pic(girl ? 'girl-coat-return' : 'kid-return'), show = pic(girl ? 'girl-coat-dance' : 'kid-dance');
+  const quiet = calm.matches, x = p.x, y = mix6(p.y, UP - aloft6(), glide(u / 2.4)), f = P.alive.x >= x ? 1 : -1, lift = clamp((u - HOME6.lift) / 2.6, 0, 1), landed = u - HOME6.land, seenAs = spirit ? 1 : .72 + .28 * glide((u - HOME6.glow) / 2), me = { x, y, f };
+  const glow = glide((u - HOME6.wrap) / .9) * (1 - .55 * glide((u - HOME6.land) / 1.4)) * (1 - .6 * glide((u - HOME6.smile) / 2)), pulse = quiet ? 1 : 1 + Math.sin(u * 5) * .06;
+  stands(x - 14, UP - 2, 28, .3 + .4 * glide((u - HOME6.land + 1.6) / 1.6));
+  warmth(x, y - 34, (120 + 190 * glide((u - HOME6.glow) / 2)) * pulse, (110 + 170 * glide((u - HOME6.glow) / 2)) * pulse, .6 * glow);
+  if (u > HOME6.lift - .4 && landed < 0) warmth(x, y - 40, 380, 300, .28 * during(u, HOME6.lift - .4, HOME6.lift + 1.7, .5));
+  // the child
+  const dip = landed > 0 ? Math.exp(-landed * 4.2) * Math.sin(Math.min(landed * 9, Math.PI)) : 0;
+  if (drawn) {
+    const at = [[0, HOME6.wrap], [1, HOME6.glow + .6], [2, HOME6.lift], [3, HOME6.lift + 1.2], [4, HOME6.land], [5, HOME6.smile]];
+    at.forEach(([i, from], n) => { const next = at[n + 1], a = glide((u - from) / .4) * (next ? 1 - glide((u - next[1] - .15) / .4) : 1); if (a <= 0) return; g.save(); g.globalAlpha = a * seenAs; pose(drawn, RETURN, i, { ...me, f: i === 5 ? 1 : f }, { tall: 1 - dip * .1 }); g.restore(); });
+  } else {
+    if (u > HOME6.lift) {
+      const wake = landed > HOME6.look - HOME6.land, smile = landed > HOME6.smile - HOME6.land; g.save(); g.globalAlpha = glide((u - HOME6.lift) / .4);
+      if (landed < .12) { const sway = quiet ? 0 : Math.sin(u * 1.9) * .05; g.translate(x, y); g.scale(f, 1); g.rotate(sway - .04); g.drawImage(asleep(name, art), -KID.w / 2 / SPRITE, -(KID.feet - 34 * (1 - clamp(landed / .12, 0, 1))) / SPRITE, KID.w / SPRITE, KID.h / SPRITE); }
+      else if (!wake || !show) pose(art, KID, 5, me, { tall: 1 - dip * .16, wide: 1 + dip * .08 });
+      else pose(show, SPIN, smile ? 5 : 0, me, { up: smile && !quiet ? Math.abs(Math.sin(Math.min(1, (landed - (HOME6.smile - HOME6.land)) / .5) * Math.PI)) * 9 : 0, tall: 1 + Math.sin(u * 2.1) * .01 });
+      g.restore();
+    }
+    // the sheet: whole, then up and away in the wind, thinning out into light
+    if (lift < 1) {
+      const c = filled(u, asleep(name, art)), n = 62, e = lift * lift * (3 - 2 * lift), grow = 1 + .16 * glide((u - HOME6.glow) / 1.8), up = e * 92 + 2, k = grow / SPRITE;
+      const W = 460, sail = canvasOf('sail', W, SPOOK.h), q = sail.getContext('2d'); q.clearRect(0, 0, W, SPOOK.h);
+      for (let i = 0; i < n; i++) {         // in strips, so it can ripple
+        const v = i / n, h = SPOOK.h / n, flap = quiet ? 0 : e * 11 * SPRITE * (.25 + v) * Math.sin(u * 6.5 - v * 4.2) * .55 - e * v * v * 90, wide = 1 + e * (.1 + .22 * v + (quiet ? 0 : .06 * Math.sin(u * 5 + v * 4)));
+        q.drawImage(c, 0, i * h, SPOOK.w, h, W / 2 + flap - SPOOK.w / 2 * wide, i * h, SPOOK.w * wide, h);
+      }
+      g.save(); g.translate(x, y - up); g.scale(f, 1); g.rotate(-e * .55); g.globalAlpha = Math.max(seenAs, glide((u - HOME6.glow) / 1.2)) * (1 - glide((lift - .42) / .58));
+      g.drawImage(sail, -W / 2 * k, -SPOOK.feet * k * (1 - e * .22), W * k, SPOOK.h * k * (1 - e * .22));
+      g.restore();
+    }
+  }
+  // what's left of the sheet: small lights, up and around, and gone
+  if (u > HOME6.lift + .1 && u < HOME6.lift + 5) for (let i = 0; i < 46; i++) {
+    const born = HOME6.lift + .15 + (i * .618 % 1) * 1.8, q = (u - born) / (1.6 + i % 5 * .3); if (q <= 0 || q >= 1) continue;
+    const a = i * 2.4, sx = x + Math.cos(a) * (12 + q * (26 + i % 7 * 7)) + f * -q * 26 + (quiet ? 0 : Math.sin(q * 9 + i) * 5), sy = UP - 96 - 24 * clamp((born - HOME6.lift) / 1.8, 0, 1) + Math.sin(a) * 20 - q * (44 + i % 6 * 9), z = (1.2 + i % 4 * .5) * (1 - q * .5);
+    g.fillStyle = `rgba(255,${214 + i % 3 * 14},${150 + i % 4 * 22},${(Math.sin(q * Math.PI) * .22).toFixed(3)})`; g.beginPath(); g.arc(sx, sy, z * 3.2, 0, 7); g.fill();
+    g.fillStyle = `rgba(255,244,214,${(Math.sin(q * Math.PI) * .95).toFixed(3)})`; g.beginPath(); g.arc(sx, sy, z, 0, 7); g.fill();
+  }
+  if (landed > 0 && landed < 1.1) for (const d of [-1, 1]) for (let i = 0; i < 4; i++) {          // dust, off two muddy boots
+    const q = landed / (.7 + i * .13); if (q >= 1) continue; g.fillStyle = `rgba(214,190,150,${(.4 * (1 - q)).toFixed(3)})`; g.beginPath(); g.arc(x + d * (8 + (1 - (1 - q) ** 2) * (15 + i * 8)), UP - 3 - q * (3 + i * 3), 2 + q * 4.5, 0, 7); g.fill();
+  }
+}
+const mix6 = (a, b, e) => a + (b - a) * e;
 const TORN = [[428, 0, 105, 110], [546, 0, 110, 108], [664, 0, 107, 110], [428, 120, 103, 110], [546, 120, 107, 110], [664, 120, 109, 110]];      // the scraps on the papers picture
 function lastPage(x, y, size, lean, words) {
   g.save(); g.translate(x, y); g.rotate(lean); g.scale(size, size); g.lineJoin = 'round';
@@ -3848,7 +3933,7 @@ function wanted() {                        // how loud each loop should be right
     return { base: ended() ? 0 : .5 * Math.sqrt(1 - near), piano: ended() ? .6 : 0, tense: .4 * Math.sqrt(near), wind: .2, room: .5, crank: .3 * clamp(Math.abs(stove.spin) / 5, 0, 1) };
   }
   if (S.k === 3) return { base: ended() ? 0 : .5, piano: ended() ? .6 : 0, tense: study.books.some(b => b.show && P.alive.y < 330) && P.alive.x < 2200 && P.alive.x > 1850 ? .25 : 0, wind: .2, room: .5 };
-  if (S.k === 6) return ended() ? struck < 1 ? { cut: true } : { room: .3, ticking: struck > THREADS[6] + 7 ? .3 : 0 } : { base: S.n ? 0 : .3, piano: S.n > 2 ? .35 : 0, wind: S.n < 3 ? .3 : .1, room: .5, ticking: S.n === 3 && S.c ? .6 : 0, crank: act.alive === CRANK.id && S.c === 1 ? .4 : 0 };
+  if (S.k === 6) return ended() ? struck < 1 ? { cut: true } : { room: .3, ticking: struck > THREADS[6] + HOME6.land + 1.8 ? .3 : 0, piano: struck > THREADS[6] + HOME6.land + 1.2 ? .5 : struck > THREADS[6] + HOME6.lift + .8 ? 0 : struck > THREADS[6] + .6 ? .42 : 0 } : { base: S.n ? 0 : .3, piano: S.n > 2 ? .35 : 0, wind: S.n < 3 ? .3 : .1, room: .5, ticking: S.n === 3 && S.c ? .6 : 0, crank: act.alive === CRANK.id && S.c === 1 ? .4 : 0 };
   const full = S.k === 5 ? S.n > 4 ? Math.max(.56, glide((ball.since - 1.2) / 1.6)) : Math.min(1, S.n * .14) : 0;         // thin and crackly at first, and a little fuller with every step
   if (S.k === 5) return { record: ended() ? 0 : (dancing() ? .85 : .62) * Math.sqrt(1 - full), piano: ended() ? .7 : Math.max(.004, (dancing() ? .6 : .5) * Math.sqrt(full) * (S.n > 4 ? 1.1 : .8)), wind: .12, room: .35 };
   if (S.k === 4) return { base: ended() ? 0 : .32, piano: ended() ? .6 : 0, tense: !ended() && gale.open && P.alive.m === 2 ? .4 : 0, wind: ended() ? .1 : .22 + gale.wind * .6, room: .4, crank: act.alive === WINCH.id ? S.c ? .4 : .15 : 0 };
@@ -3873,7 +3958,7 @@ function listen(dt) {                      // spots what has just changed, and p
     else if (l.on) l.on.set(l.level);
   }
   const a = P.alive, gh = P.ghost, now = {
-    last: S.k === 6 && ended() ? struck > LAST.coach ? 15 : struck > LAST.bell ? 14 : struck > LAST.waltz ? 13 : clamp(Math.floor((struck - LAST.first) / LAST.gap) + 1, 0, 12) : 0,
+    back: S.k === 6 && ended() ? ['wrap', 'glow', 'lift', 'land'].filter(b => struck > THREADS[6] + HOME6[b]).length : 0, last: S.k === 6 && ended() ? struck > LAST.coach ? 15 : struck > LAST.bell ? 14 : struck > LAST.waltz ? 13 : clamp(Math.floor((struck - LAST.first) / LAST.gap) + 1, 0, 12) : 0,
     hush: playing() && scene() === 3 ? (ear.hush || 0) + dt : 0, round: mode + S.g, m: a.m, step: Math.floor((gait.alive.n + STRIDE) / STRIDE / 2), rung: Math.floor(gait.alive.n / CLIMB / 2),
     broken: mask.alive, marks: mask.ghost, open: !!doorOpen(), struck: S.s, gliding: !!gait.ghost.gliding,
     air: a.m === 2 ? (ear.air || 0) + dt : 0, still: gait.ghost.gliding ? 0 : (ear.still || 0) + dt,
@@ -3914,6 +3999,7 @@ function listen(dt) {                      // spots what has just changed, and p
       if (now.pans === 4) { hit('bolt', HAND, 1.2); }
     }
     if (now.wound > was.wound) hit('bolt', HAND, .6);
+    if (now.back > was.back) { if (now.back === 1) hit('chime', null, .7); if (now.back === 2) hit('whoosh', null, 1.4); if (now.back === 3) { hit('whoosh', null, 4); hit('flutter', null, .5); } if (now.back === 4) { hit('land', null, 1.2); hit('step', null, .8); } }
   }
   else if (S.k === 5) {
     if (now.beat > was.beat && now.beat > 0 && now.beat < 6) hit('step', null, now.beat % 3 ? .6 : 1.1);                 // one, two, three
