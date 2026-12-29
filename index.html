@@ -618,7 +618,7 @@ const rooms = [
      Chapter 5: n counts the steps danced, 0 to 5, then 6 once the ghost is through the mirror. b 1 turns the dance around. c 1 while both stand right
      Chapter 4: n 1 once the human has the umbrella, then 2, 3 and 4 as the shutter comes down a notch at a time. c 1 while it is moving
    Each player owns one mask of their own: the alive player's broken boards, the ghost's chalk marks. */
-const BOLT = { id: 1, x: 850, y: 645, r: 58 }, CRANK = { id: 2, x: 520, y: 318, r: 50 }, HAND = { id: 2, x: 330, y: 170, r: 64 };
+const BOLT = { id: 1, x: 850, y: 645, r: 58 }, CRANK = { id: 2, x: 520, y: 318, r: 50 }, HAND = { id: 2, x: 330, y: 152, r: 64 };
 /* Chapter 1's kitchen ladder hangs too high to reach. The human drags the dining table under it, and jumps. Their weight
    brings the ladder down onto the table, which pins it there, so it can never be used to climb the cupboard later.
    Their own device moves the table, and sends it along with their position. */
@@ -2133,11 +2133,12 @@ function kitchen(spirit) {
   if (!thing('door', spirit, dx + 1, dy, dw - 2, dh)) rect([dx + 3, dy, dw - 6, dh], spirit ? '#26343a' : '#99704a');
   rect([SHUT[2][1][0], UP, 60, 40], spirit ? '#172126' : '#2d241e');
   // the crank on the stove
-  g.lineWidth = 5; g.strokeStyle = spirit ? '#8fa3a3' : '#3a3a3c'; path([[1766, STOVE.y], [STOVE.x, STOVE.y]]);
+  wallPipe([[1766, STOVE.y], [STOVE.x, STOVE.y]], spirit); windingPost(STOVE.x, STOVE.y, 670, spirit);
   g.save(); g.translate(STOVE.x, STOVE.y); g.rotate(turned); if (!thing('crank', spirit, -13, -13, 50, 27)) { g.lineWidth = 6; path([[0, 0], [24, 0]]); } g.restore();
   // the gauge: steam climbs it, and one, two or three flames mark the heats
   const sheet = parts(spirit), gx = 1832, top = sheet ? 547 : 538, tall = sheet ? 86 : 98, half = sheet ? 7.8 : 5, yAt = h => top + tall * (1 - h);
   const goal = S.n === 3 ? clamp((stove.since - .4) * 1.5, 0, 1) : 0, near = goal * clamp((stove.show - .35) / .6, 0, 1);      // once the pans are done, the top of the gauge is what counts
+  hangs(gx - 12, 532, 24, 112, .5); hangs(gx + 14, 551, 38, 58, .35);
   g.save(); g.translate(Math.sin(t * 47) * near * near * 2.6, Math.sin(t * 61) * near * near * 1.2);
   if (!sheet) rect([gx - 8, top - 5, 16, tall + 10], spirit ? '#4d5f67' : '#4a3526');
   rect([gx - half, top, half * 2, tall], spirit ? '#172126' : '#1c140f');
@@ -2181,7 +2182,7 @@ function kitchen(spirit) {
     if (pan === p && !shine) { g.strokeStyle = spirit ? 'rgba(222,232,222,.75)' : 'rgba(255,240,210,.7)'; g.lineWidth = 1.8; for (const d of moving ? [-1, 1] : []) { g.beginPath(); g.arc(p.x, p.y, p.size + 6, d < 0 ? 2.6 : -.5, d < 0 ? 3.7 : .6); g.stroke(); } }
   });
   const rail = 625, rx = 1870;             // how many are done
-  g.strokeStyle = spirit ? '#141c20' : '#1c120b'; g.lineWidth = 5.4; path([[rx - 21, rail], [rx + 21, rail]]); g.strokeStyle = spirit ? '#5d7078' : '#8a623c'; g.lineWidth = 2.8; path([[rx - 20, rail], [rx + 20, rail]]);
+  g.strokeStyle = spirit ? '#141c20' : '#1c120b'; g.lineWidth = 5.4; path([[rx - 21, rail], [rx + 21, rail]]); g.strokeStyle = spirit ? '#4b595f' : '#654629'; g.lineWidth = 2.8; path([[rx - 20, rail], [rx + 20, rail]]);
   for (let i = 0; i < 3; i++) smallPan(rx - 14 + i * 14, rail + 12, i < S.n, spirit);
   // the supper bell, tied up under the ceiling until the pans are done
   const free = S.n > 3, bx = BELL.x + 22, by = free ? 432 : 418, tugged = !free && (act.alive === BELL.id || stove.clatter > .4) ? Math.sin(t * 40) * .05 : 0;
@@ -2220,6 +2221,7 @@ function strap(x, spirit, gone, tug) {     // a rusty band under the bell, bolte
 const PIPE = [[1722, 504], [1722, 416], [1729, 409], [1977, 409], [1984, 416], [1984, 430]];
 function steamPipe(spirit, t) {            // from the stove, along the ceiling, to a spout that turns
   const line = spirit ? '#10181c' : '#17110d', iron = spirit ? ['#46575e', '#7d9197'] : ['#3b3632', '#756a5f'], hot = clamp((stove.show - .75) * 4, 0, 1), shake = hot * Math.sin(t * 51) * .9;
+  hangs(1717, 420, 11, 78, .4); hangs(1730, 404, 250, 11, .4);
   g.save(); g.translate(shake * .4, shake); g.lineJoin = 'round'; g.lineCap = 'butt';
   if (pic(spirit ? 'kitchen-extras-spirit' : 'kitchen-extras')) {
     const k = .11, bend = [250 * k, 257 * k], run = 40;
@@ -2257,7 +2259,8 @@ function steamJet(spirit) {                // the burst itself. A pot about to b
 }
 function lunchTin(spirit) {                // the young sailor's sandwiches, still waiting on a shelf with his ship's time on them
   const line = spirit ? '#10181c' : '#1c120b', x = 1962, y = 566;
-  rect([x - 24, y, 48, 5], spirit ? '#5d7078' : '#7a5433'); g.strokeStyle = line; g.lineWidth = 1.3; g.strokeRect(x - 24, y, 48, 5);
+  hangs(x - 22, y - 17, 48, 26, .45);
+  rect([x - 24, y, 48, 5], spirit ? '#465359' : '#5e4128'); g.strokeStyle = line; g.lineWidth = 1.3; g.strokeRect(x - 24, y, 48, 5);
   for (const d of [-17, 17]) path([[x + d, y + 5], [x + d, y + 13]]);
   if (extra('tin', spirit, x - 22, y - 21.6, 34, 21.8, 0, .735)) {
     g.save(); g.translate(x + 7, y - 11); g.rotate(.3); extra('label', spirit, 0, -7, 32, 17);
@@ -2372,7 +2375,7 @@ function passage(spirit) {                 // the gap in the tall bookcase
 function nook(spirit) {                    // the hole in the wall with the luggage tag, and the cord it was tied to
   const { x, y } = TAG, line = spirit ? '#10181c' : '#1c120b', out = S.n ? Math.min(1, study.since * 3 + (S.n > 1 ? 1 : 0)) : 0, tug = act.alive === CORD.id ? 12 + Math.sin(performance.now() / 40) * 1.5 : 0;
   const art = pic(spirit ? 'study-extras-spirit' : 'study-extras');
-  g.lineJoin = 'round';
+  g.lineJoin = 'round'; hangs(x - 19, y - 15, 38, 31, .4);
   if (art) g.drawImage(art, 0, 0, 400, 347, x - 20, y - 17.4, 40, 34.7);
   else {
   rect([x - 17, y - 13, 34, 26], spirit ? '#0f171b' : '#17100b');
@@ -2481,12 +2484,17 @@ function bedroom(spirit) {
 function party(spirit, t) {                // the last waltz, and the sailor walking his mother to the door
   const u = struck, a = clamp((u - 2.4) / 2, 0, 1) * clamp((THREADS[6] - 1 - u) / 3, 0, 1);
   warmth(400, 210, 1100, 460, .34 * clamp(u / 5, 0, 1));                                            // the lamps come up
-  if (a > 0) waltz(440 + Math.sin(t * .55) * 60, UP - 2, 80, t * 1.5, a * .8);                       // the wedding couple, back for one more
+  if (a > 0) { const px = 440 + Math.sin(t * .55) * 60; stands(px - 28, UP - 3, 56, .55 * a); waltz(px, UP - 2, 80, t * 1.5, a * .85); }                       // the wedding couple, back for one more
   if (spirit) { const e = clamp((u - 6.2) / 1.2, 0, 1); if (e > 0) { const c = g.createRadialGradient(634, 126, 8, 634, 132, 56); c.addColorStop(0, `rgba(96,101,104,${e})`); c.addColorStop(1, `rgba(48,53,57,${e})`); g.fillStyle = c; g.fillRect(597, 92, 74, 85); } }      // she has stepped out of her frame
   const w = clamp((u - 10.4) / 6.4, 0, 1), b = clamp((u - 6.6) / 1.4, 0, 1) * clamp((1 - w) * 5, 0, 1);
   if (b > 0) {
     const x = 640 + w * 120, up = w > 0 && w < 1 ? Math.abs(Math.sin(t * 5)) * 1.6 : 0; warmth(x, 320, 170, 150, .5 * b);
-    dancer(x - 13, UP - up, 60, true, 1, b, '#c9ccca', '#59666e'); dancer(x + 15, UP - 1.6 + up, 74, false, 1, b, '#2b3f5c', '#24364f'); rect([x + 9, UP - 75 + up, 13, 4], `rgba(240,240,232,${b})`);
+    const art = pic('walkers');
+    if (art) for (const [px, h, [l, wide, foot], n] of [[x + 15, 78, [241, 145, 68], 1], [x - 15, 68, [0, 229, 109], 0]]) {
+      const k = h / 400, step = w > 0 && w < 1 ? Math.sin(t * 5 + n * 1.6) : 0;
+      g.save(); g.globalAlpha *= b; stands(px - 13, UP - 3, 26, .7); g.translate(px, UP - 1 - Math.abs(step) * 1.2); g.rotate(step * .02); g.scale(k, k); g.drawImage(art, l, 0, wide, 400, -foot, -400, wide, 400); g.restore();
+    }
+    else { dancer(x - 13, UP - up, 60, true, 1, b, '#c9ccca', '#59666e'); dancer(x + 15, UP - 1.6 + up, 74, false, 1, b, '#2b3f5c', '#24364f'); rect([x + 9, UP - 75 + up, 13, 4], `rgba(240,240,232,${b})`); }
   }
 }
 function nightfall(spirit, x, y) {         // over the room and the players: the dark, with a hole in it where the scarf glows
@@ -2682,6 +2690,7 @@ function landing(spirit) {
   g.setLineDash([4, 3]); g.lineDashOffset = -turned * 7; g.strokeStyle = line; g.lineWidth = 4; path([[918, 74], [WINCH.x, 74], [WINCH.x, 104]]); g.strokeStyle = iron; g.lineWidth = 2; path([[918, 74], [WINCH.x, 74], [WINCH.x, 104]]); g.setLineDash([]);
   for (const x of [924, WINCH.x]) { g.fillStyle = iron; g.strokeStyle = line; g.lineWidth = 1.6; g.beginPath(); g.arc(x, 74, 5.5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(x, 74, 1.6, 0, 7); g.stroke(); }
   // the shelf
+  hangs(RACK.x, RACK.y, 126, 14, .5); hangs(WINCH.x - 13, WINCH.y - 13, 26, 26, .45);
   if (!storm('shelf', spirit, RACK.x, RACK.y - 45, 131.4, 64.7)) {
   g.fillStyle = wood[1]; g.strokeStyle = line; g.lineWidth = 1.8;
   for (const x of [RACK.x + 12, RACK.x + RACK.w - 14]) { g.beginPath(); g.moveTo(x, RACK.y + 7); g.lineTo(x, RACK.y + 34); g.quadraticCurveTo(x + 2, RACK.y + 12, x + 22, RACK.y + 7); g.closePath(); g.fill(); g.stroke(); }
@@ -2689,19 +2698,21 @@ function landing(spirit) {
   rect(RAIL, wood[0]); g.strokeRect(...RAIL); g.fillStyle = wood[2]; g.beginPath(); g.arc(RAIL[0] + 4, RAIL[1], 5, 0, 7); g.fill(); g.stroke();
   }
   // the trunk he packed for the sailor
-  const [tx, ty, tw, th] = TRUNK; g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(tx + tw / 2, ty + th, tw * .56, 5, 0, 0, 7); g.fill();
-  if (!storm('trunk', spirit, tx, UP - 55.6, tw, 55.6)) {
+  const [tx, ty, tw, th] = TRUNK; stands(tx - 4, UP - 8, tw + 10, .95);
+  if (!storm('trunk', spirit, tx, UP - 55.6, tw, 47.6)) {
   g.fillStyle = spirit ? '#5c7179' : '#5b3a24'; g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.roundRect(tx, ty, tw, th, 5); g.fill(); g.stroke();
   rect([tx + 1, ty + 18, tw - 2, 2.4], line); for (const x of [14, tw - 24]) { rect([tx + x, ty + 1, 10, th - 2], spirit ? '#879ba2' : '#8a5f35'); g.lineWidth = 1.2; g.strokeRect(tx + x, ty + 1, 10, th - 2); rect([tx + x + 1.5, ty + 21, 7, 7], spirit ? '#c3d0d2' : '#c09a4e'); }
   rect([tx + tw / 2 - 6, ty + 13, 12, 12], spirit ? '#c3d0d2' : '#c09a4e'); g.strokeRect(tx + tw / 2 - 6, ty + 13, 12, 12);
   for (const [x, y] of [[0, 0], [tw - 9, 0], [0, th - 9], [tw - 9, th - 9]]) { rect([tx + x, ty + y, 9, 9], spirit ? '#9db0b5' : '#a07c3f'); g.strokeRect(tx + x, ty + y, 9, 9); }
   }
   // the umbrella stand
+  stands(STAND.x - 15, UP - 18, 30, .8); g.save(); g.translate(0, -18);                      // it stands back a little
   if (!S.n) parasol(STAND.x + 1, 302, 0, Math.PI + .1, spirit);
   if (!storm('stand', spirit, STAND.x - 13, UP - 43, 26, 43)) {
   g.fillStyle = iron; g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(STAND.x - 13, 322); g.lineTo(STAND.x - 10, UP); g.lineTo(STAND.x + 10, UP); g.lineTo(STAND.x + 13, 322); g.closePath(); g.fill(); g.stroke();
   g.lineWidth = 1.2; for (const x of [-7, 0, 7]) path([[STAND.x + x, 326], [STAND.x + x * .8, UP - 3]]);
   }
+  g.restore();
   drapes(spirit);
   const down = 12 + v.drop * 164 + (S.n < 4 && v.wind > .3 && v.drop > .02 ? Math.sin(t * 31) * 2 : 0);                                      // the shutter rolls down in front of it all, and bangs in the wind
   g.save(); g.beginPath(); g.rect(826, 60, 92, 8 + down); g.clip();
@@ -2759,7 +2770,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['kid', 'girl', 'girl-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = async () => {                 // unpacked now, away from the game, so nothing has to be unpacked in the middle of a frame
     await i.decode().catch(() => {});
@@ -2771,6 +2782,32 @@ const THINGS = {                           // where each object sits on the thin
   clock: [0, 0, 250, 588], cupboard: [256, 0, 273, 441], table: [535, 0, 372, 208], door: [913, 0, 78, 322],
   bolt: [997, 0, 141, 61], board: [1144, 0, 219, 60], ladder: [1369, 0, 140, 654], crank: [1515, 0, 137, 74]
 };
+/* What makes an object stand in a room instead of on top of the picture: a soft shadow on the wall behind it, and one on the floor under it.
+   Each shadow is painted once and then only stretched, so it costs next to nothing. */
+const BACK = 30, soft = {};                // how far in front of its lower edge the floor goes on: furniture stands this far back, against the wall
+function shadow(kind, x, y, w, h, a) {     // x, y, w, h: the dark part. The soft edge spreads outside it
+  let c = soft[kind];
+  if (!c) {
+    c = soft[kind] = document.createElement('canvas'); c.width = c.height = 96; const q = c.getContext('2d');
+    if (kind === 'floor') { const f = q.createRadialGradient(48, 48, 6, 48, 48, 48); f.addColorStop(0, 'rgba(6,4,3,1)'); f.addColorStop(.55, 'rgba(6,4,3,.62)'); f.addColorStop(1, 'rgba(6,4,3,0)'); q.fillStyle = f; q.fillRect(0, 0, 96, 96); }
+    else { q.shadowColor = 'rgb(6,4,3)'; q.shadowBlur = 20; q.shadowOffsetX = 200; q.fillRect(-184, 16, 64, 64); }
+  }
+  g.save(); g.globalAlpha *= a; if (kind === 'floor') g.drawImage(c, x, y, w, h); else g.drawImage(c, x - w / 4, y - h / 4, w * 1.5, h * 1.5); g.restore();
+}
+const stands = (x, y, w, a = .75) => shadow('floor', x - w * .1, y - 6 - w * .02, w * 1.2, 12 + w * .04, a);         // x: its left side, y: where its feet are
+const hangs = (x, y, w, h, a = .4) => shadow('wall', x + 5, y + 5, w, h, a);
+function windingPost(x, y, floor, spirit) { // a crank needs something to be fixed to
+  const line = spirit ? '#0b1013' : '#140d08', iron = spirit ? ['#3b464b', '#66747a'] : ['#3c3833', '#6a6258'];
+  stands(x - 14, floor + 1, 28); g.lineJoin = 'round'; g.strokeStyle = line; g.lineWidth = 1.4;
+  g.fillStyle = iron[0]; g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x + 4, y); g.lineTo(x + 5, floor - 3); g.lineTo(x + 11, floor - 1); g.lineTo(x + 11, floor + 2); g.lineTo(x - 11, floor + 2); g.lineTo(x - 11, floor - 1); g.lineTo(x - 5, floor - 3); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = iron[1]; g.lineWidth = 1.2; path([[x - 2, y], [x - 2.6, floor - 4]]);
+}
+function wallPipe(a, spirit) {             // an iron pipe, with its shadow on the wall
+  const c = spirit ? ['#0b1013', '#48555b', '#78878d'] : ['#140d08', '#4d4740', '#7c7265'];
+  g.save(); g.lineJoin = 'round'; g.translate(2.5, 4); g.strokeStyle = 'rgba(6,4,3,.35)'; g.lineWidth = 6; path(a); g.translate(-2.5, -4);
+  g.strokeStyle = c[0]; g.lineWidth = 6; path(a); g.strokeStyle = c[1]; g.lineWidth = 3.8; path(a); g.translate(-.5, -1); g.strokeStyle = c[2]; g.lineWidth = .9; path(a); g.restore();
+}
+function bracket(x, y, spirit) { rect([x - 3, y - 4.6, 6, 9.2], spirit ? '#0b1013' : '#140d08'); rect([x - 1.9, y - 3.6, 3.8, 7.2], spirit ? '#5f6e74' : '#645b50'); }        // a bracket holding a pipe to the wall
 function thing(n, spirit, x, y, w, h) {    // draws an object, or says it couldn't
   const i = pic(spirit ? 'things-spirit' : 'things');
   if (i) g.drawImage(i, ...THINGS[n], x, y, w, h);
@@ -2797,13 +2834,22 @@ function backdrop(r, spirit) {
 function openings(spirit) {                // the thickness of the wall, seen through each open doorway
   for (const [x, y] of [[785, 205], [1585, 205], [1585, 545]]) {
     rect([x, y, 30, 155], spirit ? '#141d21' : '#1a1410');
-    rect([x, y, 3, 155], spirit ? '#4d5f67' : '#5a412c'); rect([x + 27, y, 3, 155], spirit ? '#4d5f67' : '#5a412c');
+    rect([x, y, 3, 155], spirit ? '#35424a' : '#4a3423'); rect([x + 27, y, 3, 155], spirit ? '#35424a' : '#4a3423');
   }
 }
 
+function furniture(l, spirit) {            // the cupboard stands against the wall, the table a step out from it
+  const feet = DOWN - (l.kind === 'cupboard' ? BACK : 12), tall = l.kind === 'cupboard';
+  if (tall) hangs(l.x, l.y + 6, l.w, feet - l.y - 26, .5);
+  else shadow('floor', l.x - 6, feet - 13, l.w + 12, 18, .6);
+  if (tall) stands(l.x - 4, feet, l.w + 8, .9); else for (const x of [l.x + 6, l.x + l.w - 6]) stands(x - 9, feet, 18, .7);
+  return thing(l.kind, spirit, l.x - 4, l.y, l.w + 8, feet - l.y);
+}
 function hungLadder(spirit, x) {           // in Chapter 1 its top is still up through the hatch, until it comes down
   g.save(); g.beginPath(); g.rect(x - 30, UP, 60, DOWN - UP); g.clip();
-  const drawn = thing('ladder', spirit, x - 22, ladderFeet() - (DOWN - UP), 44, DOWN - UP);
+  const feet = ladderFeet() - (S.k === 1 ? 0 : 14);
+  if (S.k > 1) for (const d of [-17, 17]) { rect([x + d + 4, UP, 5, 298], 'rgba(6,4,3,.24)'); stands(x + d - 7, feet, 14, .7); }
+  const drawn = thing('ladder', spirit, x - 22, feet - (DOWN - UP), 44, DOWN - UP);
   g.restore(); return drawn;
 }
 function aliveHouse(cx, cy, cw, ch) {
@@ -2824,13 +2870,13 @@ function aliveHouse(cx, cy, cw, ch) {
   }
   for (const l of standing()) {
     if (l.kind === 'hatch') { rect([l.x, l.y, l.w, 9], '#a5825a'); continue; }
-    if (thing(l.kind, false, l.x - 4, l.y, l.w + 8, DOWN - l.y)) continue;
+    if (furniture(l, false)) continue;
     if (l.kind === 'table') { rect([l.x, l.y, l.w, 12], '#8b6844'); rect([l.x + 10, l.y, 10, DOWN - l.y], '#745536'); rect([l.x + l.w - 20, l.y, 10, DOWN - l.y], '#745536'); continue; }
     rect([l.x, l.y, l.w, DOWN - l.y], '#745536'); rect([l.x - 4, l.y, l.w + 8, 10], '#8b6844');
     rect([l.x + l.w / 2 - 1, l.y + 18, 2, DOWN - l.y - 30], '#4d3722');
   }
   for (const s of solids) rect(s, '#2d241e');
-  for (const s of solids.slice(3, 7)) rect([s[0], s[1], s[2], 7], '#8a6b4b');                                // floorboards
+  for (const s of solids.slice(3, 7)) rect([s[0], s[1], s[2], 7], '#66492f');                                // floorboards
   rect(crack, '#3d3028');
   g.strokeStyle = '#120d0a'; g.lineWidth = 4; path(crackLine);
   boards(false); doorway(false); clock(false); looseHandle(false); guestBook(false);
@@ -2855,11 +2901,11 @@ function spiritHouse(cx, cy, cw, ch) {
   for (const x of ladders) { if (hungLadder(true, x)) continue; path([[x - 18, UP], [x - 18, DOWN]]); path([[x + 18, UP], [x + 18, DOWN]]); for (let y = UP + 24; y < DOWN; y += 28) path([[x - 18, y], [x + 18, y]]); }
   for (const l of standing()) {
     if (l.kind === 'hatch') { g.setLineDash([9, 7]); path([[l.x, l.y + 3], [l.x + l.w, l.y + 3]]); g.setLineDash([]); }
-    else if (thing(l.kind, true, l.x - 4, l.y, l.w + 8, DOWN - l.y)) continue;
+    else if (furniture(l, true)) continue;
     else if (l.kind === 'table') path([[l.x + 14, DOWN], [l.x + 14, l.y], [l.x, l.y], [l.x + l.w, l.y], [l.x + l.w - 14, l.y], [l.x + l.w - 14, DOWN]]);
     else { g.strokeRect(l.x, l.y, l.w, DOWN - l.y); path([[l.x + l.w / 2, l.y + 14], [l.x + l.w / 2, DOWN - 14]]); }
   }
-  g.strokeStyle = pic('hall-spirit') ? '#6d828a' : '#dee8de'; g.lineWidth = 3;
+  g.strokeStyle = pic('hall-spirit') ? '#46555c' : '#dee8de'; g.lineWidth = 3;
   for (const s of solids) { rect(s, '#172126'); }
   for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
   g.strokeRect(0, 60, W, 640);
@@ -2939,7 +2985,7 @@ function chalk(i, x, y) {
 }
 function boards(spirit) {
   if (S.k > 3) {                           // mended, once and for all
-    rect([882, UP, 636, 43], spirit ? '#172126' : '#2d241e'); rect([882, UP - (spirit ? 1.5 : 0), 636, spirit ? 3 : 7], spirit ? '#6d828a' : '#8a6b4b'); return;
+    rect([882, UP, 636, 43], spirit ? '#172126' : '#2d241e'); rect([882, UP - (spirit ? 1.5 : 0), 636, spirit ? 3 : 7], spirit ? '#46555c' : '#66492f'); return;
   }
   const gp = P.ghost;
   for (let i = 0; i < BOARDS; i++) {
@@ -3030,7 +3076,10 @@ function doorway(spirit) {
 function clock(spirit) {
   const { x, y } = HAND, line = spirit ? INK.true : '#2d1c11';
   const swing = S.k === 6 && S.n === 4 ? Math.sin(performance.now() / 480) : S.k === 1 && S.s === 3 && struck < SNAP ? Math.sin(performance.now() / 300) : 0, hour = (11 + handAt / 12) * Math.PI / 6, a = handAt * Math.PI / 6;
-  for (const [w, c] of spirit ? [[6, '#11191d'], [3, '#7f949a']] : [[6, '#1c130c'], [3, '#8f8d86']]) { g.lineWidth = w; g.strokeStyle = c; path([[x + 40, 300], [CRANK.x, 300], [CRANK.x, CRANK.y]]); }   // rod to the crank
+  wallPipe([[x + 40, 298], [CRANK.x, 298], [CRANK.x, CRANK.y]], spirit); for (const d of [84, 140]) bracket(x + d, 298, spirit);          // the rod to the crank
+  windingPost(CRANK.x, CRANK.y, 335, spirit);
+  hangs(x - 48, 92, 100, 214, .5); stands(x - 54, 329, 112, .9);
+  g.save(); g.translate(x, y); g.scale(.93, .93); g.translate(-x, -y);                       // it stands back against the wall
   if (thing('clock', spirit, x - 56, y - 75, 112, 265)) {
     const bx = x + Math.sin(swing * .2) * 72, by = y + 62 + Math.cos(swing * .2) * 72;
     g.strokeStyle = g.fillStyle = spirit ? '#93a7ab' : '#b8924e'; g.lineWidth = 2; path([[x, y + 62], [bx, by]]);
@@ -3042,12 +3091,19 @@ function clock(spirit) {
     clockHand(x, y - 4, a, 26, 2, asks ? '#a8642a' : spirit ? '#33434a' : '#2d1c11');
     if (asks) g.restore();
   } else plainClock(x, y, spirit, line, swing * .3, a);
+  g.restore();
   if (!handleOff()) crankHandle(CRANK.x, CRANK.y, turned, spirit);
   else {                                   // only the bare peg is left
     if (spirit && S.n === 2) warmth(CRANK.x, CRANK.y, 110, 90, .4 * breath());
     for (const [r, c] of spirit ? [[7, '#11191d'], [4.5, '#7f949a'], [2, '#33434a']] : [[7, '#1c130c'], [4.5, '#8f8d86'], [2, '#3a2c20']]) { g.fillStyle = c; g.beginPath(); g.arc(CRANK.x, CRANK.y, r, 0, 7); g.fill(); }
   }
-  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 22 + i * 22, y + 42, 5, 0, 7); g.fillStyle = i < S.s && struck < SNAP ? '#d9b36a' : 'rgba(0,0,0,.45)'; g.fill(); }
+  g.save(); g.translate(x, y); g.scale(.93, .93); g.translate(-x, -y);
+  for (let i = 0; i < 3; i++) {            // three small brass-rimmed windows under the dial: one lights up for each strike
+    const lit = (S.k === 1 ? i < S.s && struck < SNAP : S.k === 6 && S.n > 3), wx = x - 18 + i * 18, wy = y + 41.5;
+    g.beginPath(); g.arc(wx, wy, 3.9, 0, 7); g.fillStyle = spirit ? '#0b1013' : '#140d08'; g.fill(); g.beginPath(); g.arc(wx, wy, 3, 0, 7); g.fillStyle = spirit ? '#64737a' : '#7d6236'; g.fill();
+    g.beginPath(); g.arc(wx, wy, 2.1, 0, 7); g.fillStyle = lit ? '#f0c878' : spirit ? '#161e22' : '#1e140c'; g.fill(); if (lit) warmth(wx, wy, 26, 26, .8);
+  }
+  g.restore();
   const say = S.k > 1 || !S.f || S.s === 3 ? '' : S.c === 2 ? 'It heard one of you, then the other. Let go, then together.' : S.c === 3 ? 'It struck! Let go, and ask it again.' : S.c === 1 ? 'It’s moving. Hold on!' : '';
   if (say) note(say, x + 78, y + 92, 'left');
 }
@@ -3111,6 +3167,7 @@ function pose(sheet, c, i, p, o) {         // o: up, tilt, wide, tall
 }
 function drawKid(p, sheet, gone) {
   const t = performance.now() / 1000, n = gait.alive.n, breath = Math.sin(t * 2.1);
+  if (p.m < 2 && !gone) stands(p.x - 15, p.y - 2, 30, .7);
   g.save(); g.globalAlpha = gone ? .35 : 1;
   const tending = S.k === 2 && stove.grip > 0 && p.m === 0 && Math.abs(p.x - STOVE.x) < STOVE.r;                       // hands stay on the crank between one pull and the next
   if (act.alive === CRANK.id || act.alive === WINCH.id || tending) { pose(sheet, KID, 5, { ...p, f: (tending ? STOVE.x : S.k === 4 ? WINCH.x : CRANK.x) >= p.x ? 1 : -1 }, { tall: 1 + Math.sin(turned) * .02, tilt: tending ? stove.spin * .008 : 0 }); }
@@ -3123,6 +3180,7 @@ function drawKid(p, sheet, gone) {
 }
 function drawSpook(p, sheet, spirit, gone) {
   const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = ended() && struck > 0 && struck < (S.k > 1 ? 3 : SNAP);
+  const high = (p.y > UP + 1 ? DOWN : UP) - p.y; if (!gone && high < 90) stands(p.x - 14, p.y + high - 2, 28, .4 * (1 - high / 90));
   g.save(); g.globalAlpha = (gone ? .35 : 1) * (spirit ? 1 : .72);
   if (holding) pose(sheet, SPOOK, 2, { ...p, f: act.ghost === BOLT.id ? (BOLT.x - 12 >= p.x ? 1 : -1) : ((S.k === 3 ? (study.books[act.ghost - 20] || p).x + p.f : S.k === 4 ? CURTAIN.x : S.k === 2 ? (act.ghost === NOZZLE.id ? p.x + 1 : (PANS[act.ghost - 10] || p).x) : HAND.x) >= p.x ? 1 : -1) }, { up });
   else if (won) pose(sheet, SPOOK, 3, p, { up: up + Math.abs(Math.sin(t * 5)) * 6 });
@@ -3333,7 +3391,7 @@ setQuiet(muted);
 
 /* ---------- the loop ---------- */
 /* While the story page is up, get this chapter's pictures ready one at a time, so the room appears without a pause. */
-const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'], 5: ['dining-bare', 'chandelier', 'dancers', 'things'], 6: ['bedroom', 'dancers', 'things'] };
+const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'], 5: ['dining-bare', 'chandelier', 'dancers', 'things'], 6: ['bedroom', 'dancers', 'walkers', 'things'] };
 let warmed = { g: 0, list: [], at: 0 };
 const tray = document.createElement('canvas').getContext('2d');
 function warmUp(t) {
