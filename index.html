@@ -140,6 +140,7 @@ button:disabled{opacity:.5;cursor:default}
 .stage .shine{background:radial-gradient(circle at var(--px) var(--py),rgba(255,190,104,.27),rgba(240,160,70,.15) calc(var(--k)*90px),transparent calc(var(--k)*230px));mix-blend-mode:screen}
 .stage>.motes{inset:-300px 0 0;background-size:300px 300px;background-position:0 0;background-repeat:repeat;opacity:.6}
 #cast{position:absolute;left:0;top:var(--bar,50px);width:100%;height:calc(100% - var(--bar,50px));opacity:0;transition:opacity .6s}
+#opening.held *{animation-play-state:paused!important}
 #opening[data-page="4"] #cast{opacity:1;transition:none}
 #wisp{position:absolute;left:0;top:var(--bar,50px);width:0;height:0;opacity:0}
 #wisp::before,#wisp::after{content:"";position:absolute;border-radius:50%;inset:-90px;background:radial-gradient(circle,rgba(255,226,160,.55),rgba(240,180,90,.18) 38%,transparent 68%)}
@@ -1234,7 +1235,7 @@ function turnPage(now) {
   if (page.i !== S.i) page = { i: S.i, at: now, alive: true, ghost: true };             // a press left over from the last page doesn't count
   let pressed = false;
   for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
-  if ($('leaf').end) page.at = now;       // not while the guest book's page is still turning
+  if ($('leaf').end || scene() === 4 && castHolds()) page.at = now;       // not while the guest book is still open on top, or before whoever the chapter is about is ready
   const waited = (now - page.at) / 1000;
   if (signing() ? pen.n >= 1 : (pressed && waited > (held3() ? 4.6 : .6)) || waited > (scene() === 4 ? CAST_T + .1 : 2.6 + tale()[S.i][2].length * .062)) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
 }
@@ -1290,6 +1291,7 @@ function addLine(at) {                     // the newest line comes in at the bo
 }
 function showOpening() {
   const el = $('opening'), on = opening(), list = $('talk').firstElementChild;
+  if (on && S.i && $('leaf').end) $('leaf').end();                                              // the story has moved on without this screen's guest book
   if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
   if (!on) { list.at = -9; return; }                                                            // the words stay put while it fades out
   const touch = matchMedia('(pointer: coarse)').matches, who = names.ghost || 'your friend', put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
@@ -1325,16 +1327,24 @@ function castLight(k, u, L, w, h) {        // where the light is, and it's diffe
   else { const q = Math.cos(u * 15) * .75 * (1 - u * .7); a = [x + Math.sin(q) * tall * .5, top + tall * (-.14 + Math.cos(q) * .5)]; }                                            // swinging, like a pendulum running down
   const e = glide((u - .74) / .24); return [mix(mix(from, a[0], near), L.hx, e), mix(mix(h * .8, a[1], near), L.hy, e)];
 }
+const castArt = () => S.k === 1 ? [pic('kid'), pic(canChoose() ? 'girl-coat-moves' : 'kid')] : CAST[S.k].map(pic);
+function castHolds() {                     // the title page doesn't start until it can be seen, and its picture has arrived. After five seconds it goes on without
+  const t = performance.now(); if ($('leaf').end) { cast.since = 0; return true; }
+  if (castArt().every(i => i)) return false;
+  cast.since = cast.since || t; return t - cast.since < 5000;
+}
 function showCast(now) {
   const el = $('opening'), on = scene() === 4;
-  if (!on) { if (cast.on) { cast.on = false; cast.left = now; $('cast').style.opacity = ''; } if (cast.left && now - cast.left > 800) { cast.left = 0; $('cast').width = 1; } return; }       // let the big canvas go once it has faded
+  const hold = on && castHolds(); if (el.classList.contains('held') !== hold) el.classList.toggle('held', hold);
+  if (!on) { cast.since = 0; if (cast.on) { cast.on = false; cast.left = now; $('cast').style.opacity = ''; } if (cast.left && now - cast.left > 800) { cast.left = 0; $('cast').width = 1; } return; }       // let the big canvas go once it has faded
   const cv = $('cast'), w = vw, h = vh - topGap, r = Math.min(1.5, devicePixelRatio || 1), k = S.k;
   if (!cast.on || cast.k !== k) { cast.on = true; cast.k = k; cast.at = now; cast.dressed = 0; }
+  if (hold) cast.at = now;
   if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
-  const t = (now - cast.at) / 1000, L = castLayout(k, w, h), { x, foot, tall, right } = L, top = foot - tall, q = cv.getContext('2d'), still = calm.matches;
+  const art = castArt(), alone = !hold && !art.every(i => i), t = (now - cast.at) / 1000, L = castLayout(k, w, h); if (alone) { L.box = ['0px', '0px', '50%']; L.hx = w / 2; }
+  const { x, foot, tall, right } = L, top = foot - tall, q = cv.getContext('2d'), still = calm.matches;
   const [lx, ly] = k === 1 ? [L.hx, L.hy] : castLight(k, clamp(t / (CAST_T - .3), 0, 1), L, w, h);
   for (const [n, v] of [['--nl', L.box[0]], ['--nr', L.box[1]], ['--nt', L.box[2]], ['--hx', L.hx + 'px'], ['--hy', L.hy + 'px'], ['--wx', lx.toFixed(1) + 'px'], ['--wy', ly.toFixed(1) + 'px'], ['--wo', k === 1 ? '0' : glide(t / .5).toFixed(2)]]) if (el.style.getPropertyValue(n) !== v) el.style.setProperty(n, v);
-  const art = k === 1 ? [pic('kid'), pic(canChoose() ? 'girl-coat-moves' : 'kid')] : CAST[k].map(pic);
   q.setTransform(r, 0, 0, r, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, w, h); cv.style.opacity = 0; if (art.some(i => !i)) { cast.dressed = t; return; }
   const a = glide((t - Math.max(.45, cast.dressed)) / 1.5) * glide((CAST_T - .35 - t) / 1.2), go = still ? .5 : t / CAST_T, ease = still ? 0 : (1 - glide((t - .3) / 2.4)) * tall * .09 * (right ? 1 : -1);
   if (a <= 0) return;
