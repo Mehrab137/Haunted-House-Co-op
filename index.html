@@ -505,7 +505,7 @@ form input::placeholder{text-transform:none;color:#86775f}
     </div>
     <p id="err" role="alert" hidden></p>
   </div>
-  <div class="end"><button class="quiet" type="button"></button><p class="credits">Some sounds by <a href="https://freesound.org/people/johanwestling/sounds/460179/" target="_blank" rel="noopener">johanwestling</a>, <a href="https://freesound.org/people/klankbeeld/sounds/253202/" target="_blank" rel="noopener">klankbeeld</a> and <a href="https://freesound.org/people/Jagadamba/sounds/258053/" target="_blank" rel="noopener">Jagadamba</a> on Freesound, trimmed (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p></div>
+  <div class="end"><button class="quiet" type="button"></button><p class="credits">Some sounds by <a href="https://freesound.org/people/johanwestling/sounds/460179/" target="_blank" rel="noopener">johanwestling</a>, <a href="https://freesound.org/people/klankbeeld/sounds/253202/" target="_blank" rel="noopener">klankbeeld</a>, <a href="https://freesound.org/people/Jagadamba/sounds/258053/" target="_blank" rel="noopener">Jagadamba</a> and <a href="https://freesound.org/people/bbrocer/sounds/382654/" target="_blank" rel="noopener">bbrocer</a> on Freesound, trimmed (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p></div>
 </div>
 
 <div id="lobby" hidden>
@@ -3521,7 +3521,7 @@ const HITS = {                             // how loud each one is; a list means
   whoosh: [.16, 'ghost_whoosh'], chalk: [.35, 'chalk'], bolt: [.6, 'bolt'], door: [.4, 'door'], snap: [.7, 'wood_snap'],
   strike: [.6, 'clock_strike_once'], twelve: [.45, 'clock_strike_12'],
   tap: [.4, 'tap'], page: [.5, 'book_open'], quill: [.28, 'quill'], chime: [.34, 'chime'],
-  tick: [.9, 'clock_tick'], blow: [.6, 'candle_out'], waltz: [.8, 'waltz_last'], bell: [.6, 'coach_bell'], coach: [.7, 'coach'], steam: [.7, 'steam']
+  tick: [.9, 'clock_tick'], blow: [.6, 'candle_out'], waltz: [.8, 'waltz_last'], bell: [.6, 'coach_bell'], coach: [.7, 'coach'], steam: [.7, 'steam'], flutter: [.6, 'flutter']
 };
 let air = null, master = null, muted = store.get('quiet') === 'yes';
 const clips = {}, loops = {}, lastHit = {};
@@ -3572,12 +3572,6 @@ function hit(name, at, loud = 1) {         // at: where it happened. Online, thi
   const clip = clips['sounds/game/' + files[i]], me = mode === 'online' && net && P[net.role];
   const far = me && at ? clamp(1.15 - Math.hypot(at.x - me.x, at.y - me.y) / 1100, .12, 1) : 1;
   return clip ? start(clip, v * loud * far, files.length > 1 ? .94 + Math.random() * .12 : 1) : null;
-}
-function flutter() {                       // pages: a run of soft, quick wing beats that thins out
-  if (!air) return;
-  const long = 1.3, b = air.createBuffer(1, air.sampleRate * long, air.sampleRate), d = b.getChannelData(0), s = air.createBufferSource(), f = air.createBiquadFilter(), v = air.createGain();
-  for (let i = 0, low = 0; i < d.length; i++) { const t = i / air.sampleRate, beat = Math.sin(t * (62 - t * 16)); low += (Math.random() * 2 - 1 - low) * .2; d[i] = low * Math.max(0, beat) ** 2 * Math.min(1, t * 12) * (1 - t / long) ** 1.6; }
-  f.type = 'lowpass'; f.frequency.value = 1500; s.buffer = b; v.gain.value = .5; s.connect(f); f.connect(v); v.connect(master); s.start(air.currentTime + .1);
 }
 function wanted() {                        // how loud each loop should be right now. This is what makes the music follow the game
   if (!playing()) return { piano: .5, wind: .2 };
@@ -3675,7 +3669,7 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.breath && !was.breath) hit('blow');
   if (now.gust && !was.gust) hit('whoosh', CURTAIN, 2.2);
   if (now.sail && !was.sail) hit('whoosh', a, 1.6);
-  if (now.rackets > was.rackets) { hit('land', a, 1.1); flutter(); }
+  if (now.rackets > was.rackets) { hit('land', a, 1.1); hit('flutter', a); }
   if (now.bell > was.bell) hit('strike');
   if (now.last !== was.last && now.last > 0) { const h = hit(...(now.last < 13 ? ['strike', null, .62] : now.last === 13 ? ['waltz'] : now.last === 14 ? ['bell'] : ['coach'])); if (now.last > 12) ringing = h; }      // twelve strikes, the last bars of the waltz, and the coach
   if (now.struck > was.struck) ringing = hit(now.struck === 3 ? 'twelve' : 'strike');
