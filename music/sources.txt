@@ -13,6 +13,6 @@ always_playing.wav  ->  always_playing_loop
 tense.wav           ->  tense_loop
   "TenseStrings.wav" by MindlessTrails
   https://freesound.org/people/MindlessTrails/sounds/509542/
-menu.wav            ->  menu_loop
+menu.wav            ->  menu_loop, record_loop (made to sound like an old record)
   "Sleepy Upright Piano Seamless Loop" by blankie.rest
   https://freesound.org/people/blankie.rest/sounds/859607/

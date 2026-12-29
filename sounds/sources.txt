@@ -25,12 +25,23 @@ wood_snap.mp3  ->  wood_snap
   Changed: volume changed, saved as mp3
 
 
+CREDITED TO BE SAFE
+The licence page would not open on 29 December 2026. This maker's other sounds are Creative Commons 0.
+
+flutter.wav  ->  flutter
+  "Paper Fluttering.wav" by bbrocer
+  https://freesound.org/people/bbrocer/sounds/382654/
+  Changed: cut, volume changed, saved as mp3
+
+
 NO CREDIT NEEDED (Creative Commons 0)
 http://creativecommons.org/publicdomain/zero/1.0/
 
 footsteps.wav     ->  step_1, step_2, step_3
   Nox_Sound        https://freesound.org/people/Nox_Sound/sounds/533044/
-ladder.wav        ->  ladder_1, ladder_2, ladder_3
+ladder.wav        ->  ladder_1, ladder_2, ladder_3, ladder_down (with jump_land_1),
+                      handle_fall (with bolt, jump_land_1 and ghost_whoosh),
+                      shutter (with bolt, jump_land_1 and jump_land_2)
   MalMan35         https://freesound.org/people/MalMan35/sounds/344196/
 ghost_whoosh.mp3  ->  ghost_whoosh
   Mikes-MultiMedia https://freesound.org/people/Mikes-MultiMedia/sounds/349698/
@@ -49,6 +60,22 @@ wind.wav          ->  wind_loop
 quiet_room.wav    ->  quiet_room_loop
   franciscopcoutinho https://freesound.org/people/franciscopcoutinho/sounds/466123/
 
+book.wav          ->  book_open
+  exterminat       https://freesound.org/people/exterminat/sounds/164806/
+coach.wav         ->  coach
+  bruno.auzet      https://freesound.org/people/bruno.auzet/sounds/538438/
+bell.wav          ->  coach_bell
+  WebbFilmsUK      https://freesound.org/people/WebbFilmsUK/sounds/200318/
+quill.wav         ->  quill
+  Nickh69          https://freesound.org/people/Nickh69/sounds/507864/
+steam.wav         ->  steam
+  lukebacon        https://freesound.org/people/lukebacon/sounds/165195/
+(these five were checked on 29 December 2026)
+
+
+MADE FOR THIS GAME
+candle.wav        ->  candle_out
+  Generated with Gemini
 
 NOT USED IN THE GAME
 main_menu.mp3 (its licence is unknown, so keep it out of the public repo)
