@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Haunted House</title>
+<title>A Minute to Midnight</title>
+<meta name="description" content="A two-player puzzle game. One of you is human, the other is a ghost, and the party has been stuck just before midnight for a hundred years.">
+<meta property="og:title" content="A Minute to Midnight">
+<meta property="og:description" content="A two-player puzzle game. One of you is human, the other is a ghost, and the party has been stuck just before midnight for a hundred years.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mehrab137.github.io/Haunted-House-Co-op/art/menu.webp">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Fell;src:url(fonts/im-fell-english-sc.woff2) format("woff2");font-display:swap}
 @font-face{font-family:FellItalic;src:url(fonts/im-fell-english-italic.woff2) format("woff2");font-display:swap}
@@ -128,12 +134,13 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .stage .gloom{background:linear-gradient(transparent 45%,rgba(12,9,7,.55)),radial-gradient(circle at var(--px) var(--py),transparent calc(var(--lit)*.12),rgba(12,9,7,.42) calc(var(--lit)*.5),rgba(12,9,7,.74) calc(var(--lit)*1.02))}
 .stage .shine{background:radial-gradient(circle at var(--px) var(--py),rgba(255,190,104,.27),rgba(240,160,70,.15) calc(var(--k)*90px),transparent calc(var(--k)*230px));mix-blend-mode:screen}
 .stage>.motes{inset:-300px 0 0;background-size:300px 300px;background-position:0 0;background-repeat:repeat;opacity:.6}
+#cast{position:absolute;left:0;top:var(--bar,50px);width:100%;height:calc(100% - var(--bar,50px));opacity:0;transition:opacity .6s}
+#opening[data-page="4"] #cast{opacity:1;transition:none}
 #wisp{position:absolute;left:0;top:var(--bar,50px);width:0;height:0;opacity:0}
 #wisp::before,#wisp::after{content:"";position:absolute;border-radius:50%;inset:-90px;background:radial-gradient(circle,rgba(255,226,160,.55),rgba(240,180,90,.18) 38%,transparent 68%)}
 #wisp::after{inset:-9px;background:radial-gradient(circle,#fffbe8 22%,rgba(255,232,170,.85) 45%,transparent 72%)}
-@keyframes stray{0%{opacity:0;transform:translate(-6vw,86vh)}12%{opacity:1}35%{transform:translate(24vw,58vh)}60%{transform:translate(66vw,68vh)}82%{transform:translate(61vw,30vh)}100%{opacity:1;transform:translate(50vw,24vh)}}
-@keyframes land{0%{opacity:1;transform:translate(50vw,24vh)}55%{opacity:1;transform:translate(calc(var(--px)*.55 + 30vw),calc(var(--py) + 14vh))}85%{opacity:1;transform:translate(var(--px),var(--py))}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(3)}}
-#name{position:absolute;left:0;right:0;top:50%;translate:0 -46%;padding:0 20px;opacity:0;transition:opacity .7s;font:400 clamp(38px,7.4vw,104px)/1.02 Fell,Georgia,serif;color:#efd9a6;text-shadow:0 0 46px rgba(224,162,74,.5);text-wrap:balance;pointer-events:none}
+@keyframes land{0%{opacity:1;transform:translate(var(--hx,50vw),var(--hy,24vh))}55%{opacity:1;transform:translate(calc(var(--px)*.55 + var(--hx,50vw)*.5),calc(var(--py) + 14vh))}85%{opacity:1;transform:translate(var(--px),var(--py))}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(3)}}
+#name{position:absolute;left:var(--nl,0);right:var(--nr,0);top:var(--nt,50%);translate:0 -46%;padding:0 20px;opacity:0;transition:opacity .7s;font:400 clamp(38px,7.4vw,104px)/1.02 Fell,Georgia,serif;color:#efd9a6;text-shadow:0 0 46px rgba(224,162,74,.5);text-wrap:balance;pointer-events:none}
 #name small{display:block;margin-bottom:.35em;font:clamp(20px,2.6vw,34px)/1.2 FellItalic,Georgia,serif;color:#c79a4c}
 #name svg{display:block;width:min(340px,60vw);margin:.28em auto 0;overflow:visible;fill:none;stroke:#c79a4c;stroke-width:1.6}
 #opening[data-page="4"] #name{opacity:1}#opening[data-page="4"] .view{transition:none}
@@ -143,7 +150,7 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @media (prefers-reduced-motion:no-preference){
 #opening[data-page="4"] #name>*{animation:loom 1.7s .5s cubic-bezier(.2,.7,.3,1) backwards}#opening[data-page="4"] #name b{animation-delay:1.1s}
 #opening[data-page="4"] #name path{stroke-dasharray:1;animation:draw 1.4s 1.8s ease-out backwards}
-#opening[data-page="4"] #wisp{animation:stray 4.2s cubic-bezier(.4,.1,.4,1) forwards}
+#opening[data-page="4"] #wisp{opacity:var(--wo,0);transform:translate(var(--wx,0),var(--wy,0))}
 #opening:not([data-ch="1"])[data-page="5"] #wisp{animation:land 1.9s cubic-bezier(.45,0,.4,1) forwards}
 #opening[data-page="5"] .stage{animation:lean 26s 1s ease-out both}.stage .shine{animation:lamp 5s infinite}}
 @keyframes lean{to{transform:scale(1.07)}}
@@ -401,6 +408,7 @@ form input::placeholder{text-transform:none;color:#86775f}
 <div id="opening" data-page="0">
   <div class="view far"></div><div class="view near"></div><div class="rain"></div>
   <div class="stage"><div class="room1"></div><div class="room2"></div><div class="gloom"></div><div class="shine"></div><div class="motes"></div></div>
+  <canvas id="cast" aria-hidden="true"></canvas>
   <div id="wisp"></div>
   <div id="name" aria-hidden="true"><small></small><b style="display:block;font-weight:400"></b><svg viewBox="0 0 340 20"><path pathLength="1" d="M170 10C150-6 138 22 120 10S60 8 0 10"/><path pathLength="1" d="M170 10C190-6 202 22 220 10S280 8 340 10"/></svg></div>
   <p id="chapter"></p>
@@ -489,7 +497,7 @@ form input::placeholder{text-transform:none;color:#86775f}
     </svg>
   </div>
   <div class="front">
-    <h1><span>Welcome to</span>Haunted House</h1>
+    <h1>A Minute to Midnight</h1>
     <div class="items" id="home">
       <button class="item" id="create" type="button">Create a room<small>Play co-op with a friend online</small></button>
       <button class="item" id="toJoin" type="button">Join a room<small>Your friend has a code for you</small></button>
@@ -1215,6 +1223,7 @@ const scene = () => S.i < DONE ? tale()[S.i][0] : -1, signing = () => scene() ==
 const TURN = 8;                            // what act holds while someone presses Use during the opening
 let pen, page, tapped = false;             // pen: how much of the name is written, 0 to 1
 const held3 = () => scene() === 3 && tale()[S.i][1] === '';      // the book has just been signed: nobody can hurry past the silence
+const CAST_T = 6.2;                         // how long a chapter's title page lasts (s)
 const opening = () => playing() && S.i < DONE;
 function turnPage(now) {
   if (page.i !== S.i) page = { i: S.i, at: now, alive: true, ghost: true };             // a press left over from the last page doesn't count
@@ -1222,7 +1231,7 @@ function turnPage(now) {
   for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
   if ($('leaf').end) page.at = now;       // not while the guest book's page is still turning
   const waited = (now - page.at) / 1000;
-  if (signing() ? pen.n >= 1 : (pressed && waited > (held3() ? 4.6 : .6)) || waited > (scene() === 4 ? 4.4 : 2.6 + tale()[S.i][2].length * .062)) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
+  if (signing() ? pen.n >= 1 : (pressed && waited > (held3() ? 4.6 : .6)) || waited > (scene() === 4 ? CAST_T + .1 : 2.6 + tale()[S.i][2].length * .062)) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
 }
 function write(dt) {                       // the name goes on while the ghost player holds the key, and stays if they let go
   const on = act.ghost === TURN;
@@ -1291,6 +1300,81 @@ function showOpening() {
   if (list.at !== S.i) addLine(S.i);
   $('ink').style.clipPath = `inset(-20% ${100 - pen.n * 103}% -30% -5%)`;
   put($('turn'), held3() ? '' : !signing() ? (touch ? 'Tap to go on' : 'E to go on') : pen.n >= 1 ? '' : mine ? (touch ? 'Press and hold to sign' : `Hold ${key} to sign`) : `Waiting for ${who} to sign`);
+}
+/* ---------- the title pages ----------
+   Whoever the chapter is about steps out of the dark, each with something of their own, while the little light finds its own way past them. */
+const cast = { on: false, at: 0, dressed: 0 };
+function castLayout(k, w, h) {
+  const wide = w > 700 && w > h * 1.05, right = k === 3 || k === 5, tall = (k === 5 ? .8 : .96) * (wide ? h : Math.min(h * .62, w * (k === 5 ? 1.05 : 1.35)));
+  if (k === 1) return { wide, right, tall: Math.min(h * .4, w * .62), x: w / 2, foot: h * .93, hx: w / 2, hy: h * .13, box: ['0px', '0px', wide ? '38%' : '34%'] };
+  const x = wide ? w * (right ? (k === 5 ? .73 : .76) : k === 6 ? .21 : .24) : w / 2, foot = wide ? h * .1 + tall : h * .36 + tall, hx = wide ? w * (right ? k === 5 ? .26 : .31 : .68) : w / 2;
+  return { wide, right, tall, x, foot, hx, hy: h * (wide ? .2 : .09), box: wide ? right ? ['2%', k === 5 ? '50%' : '40%', '50%'] : [k === 6 ? '43%' : '38%', '2%', '50%'] : ['0px', '0px', '23%'] };
+}
+function castLight(k, u, L, w, h) {        // where the light is, and it's different every time
+  const { x, foot, tall } = L, top = foot - tall, s = L.right ? -1 : 1, from = L.right ? -.05 * w : 1.05 * w, near = glide(u / .3), mix = (a, b, e) => a + (b - a) * e;
+  let a;
+  if (k === 2) { const v = clamp((u - .22) / .5, 0, 1); a = [x + s * tall * (.2 + Math.sin(v * 9) * .07 * (1 + v)), top + tall * mix(.4, -.02, v)]; }                             // carried up on the steam
+  else if (k === 3) a = [x - tall * (.24 - .1 * Math.cos(u * 7)), top + tall * (.3 + .07 * Math.sin(u * 17))];                                                                  // bobbing, like a boat
+  else if (k === 4) a = [x + s * tall * (.3 + .13 * Math.sin(u * 15)), top + tall * (.24 + .15 * Math.cos(u * 15) * Math.sin(u * 5))];                                             // tumbled about by the wind
+  else if (k === 5) a = [x + Math.cos(u * 14) * tall * .5, top + tall * (.36 + .13 * Math.sin(u * 14))];                                                                         // waltzing round the two of them
+  else { const q = Math.cos(u * 15) * .75 * (1 - u * .7); a = [x + Math.sin(q) * tall * .5, top + tall * (-.14 + Math.cos(q) * .5)]; }                                            // swinging, like a pendulum running down
+  const e = glide((u - .74) / .24); return [mix(mix(from, a[0], near), L.hx, e), mix(mix(h * .8, a[1], near), L.hy, e)];
+}
+function showCast(now) {
+  const el = $('opening'), on = scene() === 4;
+  if (!on) { if (cast.on) { cast.on = false; cast.left = now; $('cast').style.opacity = ''; } if (cast.left && now - cast.left > 800) { cast.left = 0; $('cast').width = 1; } return; }       // let the big canvas go once it has faded
+  const cv = $('cast'), w = vw, h = vh - topGap, r = Math.min(1.5, devicePixelRatio || 1), k = S.k;
+  if (!cast.on || cast.k !== k) { cast.on = true; cast.k = k; cast.at = now; cast.dressed = 0; }
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  const t = (now - cast.at) / 1000, L = castLayout(k, w, h), { x, foot, tall, right } = L, top = foot - tall, q = cv.getContext('2d'), still = calm.matches;
+  const [lx, ly] = k === 1 ? [L.hx, L.hy] : castLight(k, clamp(t / (CAST_T - .3), 0, 1), L, w, h);
+  for (const [n, v] of [['--nl', L.box[0]], ['--nr', L.box[1]], ['--nt', L.box[2]], ['--hx', L.hx + 'px'], ['--hy', L.hy + 'px'], ['--wx', lx.toFixed(1) + 'px'], ['--wy', ly.toFixed(1) + 'px'], ['--wo', k === 1 ? '0' : glide(t / .5).toFixed(2)]]) if (el.style.getPropertyValue(n) !== v) el.style.setProperty(n, v);
+  const art = k === 1 ? [pic('kid'), pic(canChoose() ? 'girl-coat-moves' : 'kid')] : CAST[k].map(pic);
+  q.setTransform(r, 0, 0, r, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, w, h); cv.style.opacity = 0; if (art.some(i => !i)) { cast.dressed = t; return; }
+  const a = glide((t - Math.max(.45, cast.dressed)) / 1.5) * glide((CAST_T - .35 - t) / 1.2), go = still ? .5 : t / CAST_T, ease = still ? 0 : (1 - glide((t - .3) / 2.4)) * tall * .09 * (right ? 1 : -1);
+  if (a <= 0) return;
+  cv.style.opacity = a.toFixed(3);        // the whole picture fades as one, so nothing shows through anybody
+  const put = (i, px, py, high, tilt = 0, flip = 1) => { const m = i.naturalWidth / i.naturalHeight * high; q.save(); q.translate(px, py); q.rotate(tilt); q.scale(flip, 1); q.drawImage(i, -m / 2, -high, m, high); q.restore(); };
+  const breath = still ? 1 : 1 + Math.sin(t * 2.1) * .004, blob = (bx, by, rad, c) => { const f = q.createRadialGradient(bx, by, 0, bx, by, rad); f.addColorStop(0, `rgba(${c})`); f.addColorStop(1, `rgba(${c.replace(/[^,]+$/, '0')})`); q.fillStyle = f; q.fillRect(bx - rad, by - rad, rad * 2, rad * 2); };
+  q.save();
+  if (k === 1) {                           // two friends, running through the rain
+    const flash = still ? 0 : Math.max(0, 1 - Math.abs(t - 2.3) / .45); blob(w * .5, foot - tall * .3, Math.max(w * .42, tall), `120,142,160,${(.2 + flash * .3).toFixed(3)}`);
+    const s = tall / 301, run = still ? .5 : go;
+    [humanLook() === 'girl' ? 0 : 1, humanLook() === 'girl' ? 1 : 0].forEach((n, i) => {          // the one who will stay human runs in front
+      const px = w * (.2 + run * .52) + (i ? 1 : -1) * tall * .24, pace = (t * 2.3 + i * .4) % 1, f = still ? 1 : pace < .36 ? 1 : pace < .5 ? 0 : pace < .86 ? 2 : 0, up = still ? 0 : Math.abs(Math.sin((pace + .07) * Math.PI * 2)) * tall * .035;
+      q.save(); q.translate(px, foot - up); q.rotate(.07); q.drawImage(art[n], f * KID.w, 0, KID.w, KID.h, -KID.w / 2 * s, -KID.feet * s, KID.w * s, KID.h * s); q.restore();
+      if (!still) for (let d = 0; d < 3; d++) { const v = (t * 2.1 + d / 3 + i * .5) % 1; q.globalAlpha = (1 - v) * .5; q.fillStyle = '#c6d4dc'; q.beginPath(); q.arc(px - v * tall * .3 + d * 6, foot - Math.sin(v * Math.PI) * tall * .09, tall * .009, 0, 7); q.fill(); q.globalAlpha = 1; }
+    });
+    q.strokeStyle = 'rgba(206,220,228,.4)'; q.lineWidth = 1.4; q.beginPath();
+    for (let i = 0; i < 190; i++) { const v = still ? i * .37 % 1 : (t * (1.5 + i % 5 * .16) + i * .6180) % 1, rx = (i * 271.7 % (w + 200)) - v * 60, ry = v * h * 1.05, len = 18 + i % 4 * 8; q.moveTo(rx, ry); q.lineTo(rx - len * .12, ry + len); } q.stroke();
+    const g2 = q.createLinearGradient(0, foot - 4, 0, h); g2.addColorStop(0, 'rgba(21,18,15,0)'); g2.addColorStop(1, 'rgba(21,18,15,.9)'); q.fillStyle = g2; q.fillRect(0, foot - 4, w, h); q.restore(); return;
+  }
+  const s = right ? -1 : 1, px = x + ease;
+  blob(x, top + tall * .35, tall * .75, { 2: '196,112,48,.3', 3: '70,104,140,.34', 4: '96,112,126,.34', 5: '206,150,80,.32', 6: '150,120,84,.32' }[k]);
+  if (k === 6) {                           // her clock, a minute short
+    const cx = x + tall * (L.wide ? .2 : .1), cy = top + tall * .23, rad = tall * .29; q.strokeStyle = 'rgba(226,196,140,.42)'; q.fillStyle = 'rgba(226,196,140,.07)'; q.lineWidth = tall * .008; q.beginPath(); q.arc(cx, cy, rad, 0, 7); q.fill(); q.stroke();
+    q.lineWidth = tall * .004; q.beginPath(); q.arc(cx, cy, rad * .93, 0, 7); q.stroke(); q.fillStyle = 'rgba(226,196,140,.62)'; q.font = `${rad * .2}px Fell,Georgia,serif`; q.textAlign = 'center'; q.textBaseline = 'middle';
+    'XII I II III IV V VI VII VIII IX X XI'.split(' ').forEach((n, i) => { const b = i * Math.PI / 6; q.fillText(n, cx + Math.sin(b) * rad * .79, cy - Math.cos(b) * rad * .79); });
+    const hand = (b, l, m) => { q.strokeStyle = 'rgba(236,208,152,.7)'; q.lineWidth = m; q.lineCap = 'round'; q.beginPath(); q.moveTo(cx, cy); q.lineTo(cx + Math.sin(b) * l, cy - Math.cos(b) * l); q.stroke(); }, twitch = still ? 0 : Math.max(0, 1 - (t % 1) / .16) * .05;
+    hand(-.03, rad * .5, tall * .011); hand(-.105 + twitch, rad * .84, tall * .007);            // it tries, and it slips back
+  }
+  if (k === 5) {                           // one slow turn, swaying in time
+    const v = still ? 0 : Math.sin(t * Math.PI * 2 / BAR / 2), m = tall * .285;
+    put(art[1], px + m + v * tall * .02, foot, tall, v * .02); put(art[0], px - m + v * tall * .02, foot, tall * .95, v * .026);
+  } else put(art[0], px, foot, tall * breath, still ? 0 : k === 3 ? Math.sin(t * 1.5) * .012 : Math.sin(t * 1.1) * .005);
+  const dark = q.createRadialGradient(lx, ly, tall * .08, lx, ly, tall * .95); dark.addColorStop(0, 'rgba(21,18,15,0)'); dark.addColorStop(1, `rgba(21,18,15,${still ? .15 : .6})`);
+  q.globalCompositeOperation = 'source-atop'; q.fillStyle = dark; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'source-over';                 // lit from wherever the light is
+  if (!still) {
+    if (k === 2) for (let i = 0; i < 9; i++) { const v = (t * .27 + i / 9) % 1, sx = x + tall * (.19 + Math.sin(v * 5 + i * 1.7) * .035 + (i % 3 - 1) * .035), sy = top + tall * (.41 - v * .5); blob(sx, sy, tall * (.03 + v * .075), `240,226,200,${(Math.sin(v * Math.PI) * .2).toFixed(3)}`); }
+    if (k === 3) { const sheet = pic('papers'); if (sheet) for (let i = 0; i < 7; i++) { const v = (t * .13 + i * .143 + .1) % 1, [l, tp, m, n] = TORN[i % 6], z = tall / 1100 * (.75 + i % 3 * .22), sx = x + tall * (((i * .37) % 1 - .42) * .95 + Math.sin(v * 8 + i * 2) * .04), sy = v * h * 1.05 - 20; q.save(); q.globalAlpha = .9 * Math.min(1, v * 6, (1 - v) * 5); q.translate(sx, sy); q.rotate(Math.sin(v * 8 + i * 2 + 1) * .5); q.scale(z, z * (.55 + .45 * Math.abs(Math.cos(v * 9 + i)))); q.drawImage(sheet, l, tp, m, n, -m / 2, -n / 2, m, n); q.restore(); } }
+    if (k === 4) {
+      q.lineCap = 'round'; for (let i = 0; i < 9; i++) { const v = (t * (.42 + i % 3 * .1) + i * .23) % 1, sx = -w * .2 + v * w * 1.4, sy = h * (.08 + i * .1), m = w * .16; q.strokeStyle = `rgba(206,220,226,${(Math.sin(v * Math.PI) * .2).toFixed(3)})`; q.lineWidth = 1.6; q.beginPath(); q.moveTo(sx - m, sy); q.bezierCurveTo(sx - m * .5, sy - 14, sx - m * .3, sy + 14, sx, sy); q.stroke(); }
+      for (let i = 0; i < 13; i++) { const v = (t * (.3 + i % 4 * .07) + i * .177) % 1, sx = -40 + v * (w + 80), sy = h * ((i * .29) % .9 + .05) + Math.sin(v * 13 + i) * 30, z = tall * (.011 + i % 3 * .004); q.save(); q.translate(sx, sy); q.rotate(v * 16 + i); q.scale(1, .35 + .65 * Math.abs(Math.sin(v * 14 + i))); q.fillStyle = ['#8a4f2a', '#a8702f', '#6b4a2c'][i % 3]; q.beginPath(); q.moveTo(-z * 1.5, 0); q.quadraticCurveTo(0, -z * 1.2, z * 1.5, 0); q.quadraticCurveTo(0, z * 1.2, -z * 1.5, 0); q.fill(); q.restore(); }
+    }
+    if (k === 5) for (let i = 0; i < 16; i++) { const v = (t * .16 + i / 16) % 1; blob(x + tall * ((i * .618 % 1 - .5) * 1.3 + Math.sin(v * 5 + i) * .03), top + tall * (.95 - v * .95), tall * (.008 + i % 3 * .004), `255,214,140,${(Math.sin(v * Math.PI) * .8).toFixed(3)}`); }
+    if (k === 6) for (let i = 0; i < 12; i++) { const v = i * .083 + t * .02; blob(x + tall * ((i * .618 % 1 - .5) * 1.1), top + tall * (v % 1), tall * .006, '236,214,170,.4'); }                       // dust, hardly moving
+  }
+  q.globalAlpha = 1; q.globalCompositeOperation = 'destination-out'; const low = q.createLinearGradient(0, h * .72, 0, h); low.addColorStop(0, 'rgba(0,0,0,0)'); low.addColorStop(1, '#000'); q.fillStyle = low; q.fillRect(0, h * .72, w, h * .28); q.restore();
 }
 $('opening').addEventListener('pointerdown', () => { tapped = true; });
 for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => { tapped = false; });
@@ -3096,9 +3180,10 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
 
 /* ---------- the pictures ----------
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
+const CAST = { 2: ['cast-cook'], 3: ['cast-sailor'], 4: ['cast-gentleman'], 5: ['cast-bride', 'cast-groom'], 6: ['cast-grandmother'] };
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['guest-book', 'kid', 'girl-coat', 'girl-coat-moves', 'kid-table', 'girl-coat-table', 'kid-dance', 'girl-coat-dance', 'spook-dance', 'gramophone', 'gramophone-spirit', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', 'guests', 'papers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['guest-book', 'kid', 'girl-coat', 'girl-coat-moves', 'kid-table', 'girl-coat-table', 'kid-dance', 'girl-coat-dance', 'spook-dance', 'gramophone', 'gramophone-spirit', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', 'guests', 'papers', ...Object.values(CAST).flat(), ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = async () => {                 // unpacked now, away from the game, so nothing has to be unpacked in the middle of a frame
     await i.decode().catch(() => {});
@@ -3830,7 +3915,7 @@ function frame(t) {
   if (mode === 'online') { slide(net, Date.now(), dt); tell(net, Date.now(), false); }
   if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
   animate(dt); walked(dt); tags(); speak(dt); showSpeaker(); showOpening(); listen(dt);
-  if (opening() && $('opening').classList.contains('on')) { warmUp(t); return; }  // the story page covers everything, so there's nothing to draw behind it
+  if (opening() && $('opening').classList.contains('on')) { showCast(t); warmUp(t); return; }  // the story page covers everything, so there's nothing to draw behind it
   g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
   for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
 }
