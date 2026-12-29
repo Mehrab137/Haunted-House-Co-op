@@ -3520,8 +3520,8 @@ const HITS = {                             // how loud each one is; a list means
   step: [.3, 'step_1', 'step_2', 'step_3'], land: [.4, 'jump_land_1', 'jump_land_2'], rung: [.3, 'ladder_1', 'ladder_2', 'ladder_3'],
   whoosh: [.16, 'ghost_whoosh'], chalk: [.35, 'chalk'], bolt: [.6, 'bolt'], door: [.4, 'door'], snap: [.7, 'wood_snap'],
   strike: [.6, 'clock_strike_once'], twelve: [.45, 'clock_strike_12'],
-  tap: [.4, 'tap'], page: [.3, 'book_open'], quill: [.28, 'quill'], chime: [.34, 'chime'],
-  tick: [.9, 'clock_tick'], blow: [.6, 'candle_out'], waltz: [.8, 'waltz_last'], bell: [.6, 'coach_bell'], coach: [.7, 'coach']
+  tap: [.4, 'tap'], page: [.5, 'book_open'], quill: [.28, 'quill'], chime: [.34, 'chime'],
+  tick: [.9, 'clock_tick'], blow: [.6, 'candle_out'], waltz: [.8, 'waltz_last'], bell: [.6, 'coach_bell'], coach: [.7, 'coach'], steam: [.7, 'steam']
 };
 let air = null, master = null, muted = store.get('quiet') === 'yes';
 const clips = {}, loops = {}, lastHit = {};
@@ -3632,11 +3632,11 @@ function listen(dt) {                      // spots what has just changed, and p
   if (now.page === 1 && was.page === 0) hit('door');
   if (now.page === 1.8 && was.page === 1.5) hit('page');                    // the cover opens
   if (now.page === 3 && was.page === 2) hit('whoosh');
-  if (now.page === 2 && now.ink > was.ink) hit('chalk');                                                              // the pen scratching
+  if (now.page === 2 && now.ink > was.ink) hit('quill', null, 1.6);                                                              // the pen scratching
   if (now.snapped && !was.snapped) { if (ringing) ringing.stop(); ringing = null; hit('snap'); hit('bolt'); hit('land'); }     // the chimes are cut short
   if (now.freed && !was.freed) hit('whoosh');
   if (now.tug && !was.tug) hit('bolt', BELL, .6);
-  if (now.boils > was.boils) { hit('whoosh', STOVE, 2.5); hit('whoosh', NOZZLE, 2); hit('snap', STOVE); hit('bolt', PANS[1]); }
+  if (now.boils > was.boils) { hit('steam', NOZZLE); hit('snap', STOVE); hit('bolt', PANS[1]); }
   if (S.k === 1 && now.dragged !== was.dragged && act.alive === TABLE.id) hit('rung', a, .8);
   if (now.down && !was.down && S.k === 1) { hit('door', a); hit('land', a, 1.6); }
   if (S.k === 1) {                         // the handle: out of the wall, along the boards, onto the cupboard, and back again

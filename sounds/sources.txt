@@ -49,6 +49,22 @@ wind.wav          ->  wind_loop
 quiet_room.wav    ->  quiet_room_loop
   franciscopcoutinho https://freesound.org/people/franciscopcoutinho/sounds/466123/
 
+book.wav          ->  book_open
+  exterminat       https://freesound.org/people/exterminat/sounds/164806/
+coach.wav         ->  coach
+  bruno.auzet      https://freesound.org/people/bruno.auzet/sounds/538438/
+bell.wav          ->  coach_bell
+  WebbFilmsUK      https://freesound.org/people/WebbFilmsUK/sounds/200318/
+quill.wav         ->  quill
+  Nickh69          https://freesound.org/people/Nickh69/sounds/507864/
+steam.wav         ->  steam
+  lukebacon        https://freesound.org/people/lukebacon/sounds/165195/
+(these five were checked on 29 December 2026)
+
+
+MADE FOR THIS GAME
+candle.wav        ->  candle_out
+  Generated with Gemini
 
 NOT USED IN THE GAME
 main_menu.mp3 (its licence is unknown, so keep it out of the public repo)
