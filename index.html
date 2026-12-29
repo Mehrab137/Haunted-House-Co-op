@@ -150,36 +150,40 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #opening[data-page="0"] .far{opacity:1}#opening:not([data-page="0"],[data-page="4"]) .near{opacity:1}
 #opening .rain{position:absolute;inset:-160px 0 0;opacity:0;background:repeating-linear-gradient(98deg,transparent 0 37px,rgba(222,232,222,.13) 37px 38px,transparent 38px 61px,rgba(222,232,222,.08) 61px 62px);-webkit-mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px);mask:repeating-linear-gradient(#000 0 46px,transparent 74px 160px)}
 #opening[data-page="0"] .rain{opacity:1}
-/* the guest book: the cover and one loose page swing open on the spine, and the writing is on the pages underneath.
+/* the guest book, painted. The picture is eight equal boxes: 0 closed, 1 open, 2 the cover on its own, 3 its inside and one loose page, 4 to 7 a page turning.
+   The spine is down the middle of every box, so the cover and the loose page can swing open on it. Then one more page turns, drawing by drawing, and the ink comes up.
    Scenes: 1.5 closed on the table, 1.8 opening and open, 2 signing, 3 signed */
-#book{display:none;position:relative;flex:none;width:min(800px,96%,calc((100vh - var(--bar,50px) - 270px)*1.5));aspect-ratio:1.5;container-type:inline-size;perspective:1700px;color:#4d3d2c;font-family:FellItalic,Georgia,serif;text-align:left}
+#book{display:none;position:relative;flex:none;width:min(900px,106%,calc((100vh - var(--bar,50px) - 205px)*1.28));margin:-4% 0 -2%;aspect-ratio:1.28;container-type:inline-size;perspective:2000px;color:#4d3d2c;font-family:FellItalic,Georgia,serif;text-align:left}
 #opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #book{display:block;animation:lay .8s cubic-bezier(.2,.9,.3,1)}
 @keyframes lay{from{opacity:0;transform:translateY(46px) scale(.94)}}
-.tome{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(14deg) translateX(0) rotateZ(0deg);transition:transform 1.7s cubic-bezier(.5,0,.2,1)}
-[data-page="1.5"] .tome{transform:rotateX(20deg) translateX(-25%) rotateZ(-2deg)}
-.tome::before{content:"";position:absolute;inset:3% -1% -5% 49%;background:rgba(0,0,0,.6);filter:blur(16px);transform:translateZ(-3px);transition:left 1.7s cubic-bezier(.5,0,.2,1)}
-#opening:not([data-page="1.5"]) .tome::before{left:-1%}
+.tome{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(9deg);transition:transform 1.7s cubic-bezier(.5,0,.2,1)}
+[data-page="1.5"] .tome{transform:rotateX(14deg) translateX(-23%) rotateZ(-2deg)}
+.tome::before{content:"";position:absolute;inset:20% 5% 0 52%;background:rgba(0,0,0,.62);filter:blur(16px);transform:translateZ(-3px);transition:left 1.7s cubic-bezier(.5,0,.2,1)}
+[data-page]:not([data-page="1.5"])>:is(#book,.spread) .tome::before{left:5%}
 .tome>div{position:absolute;top:0;left:50%;width:50%;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
-.tome svg{position:absolute;inset:0;width:100%;height:100%}
-.tome .flip{transform:scaleX(-1)}
+.art{position:absolute;inset:0;background:url(art/guest-book.webp) calc(var(--h)*100%/7) 0/800% 200%}      /* --h: which half box */
+.tome>.shut,.tome>.turning{left:0;width:100%;background:url(art/guest-book.webp) 0 0/400% 200%;pointer-events:none}
+[data-page]:not([data-page="1.5"]) .shut{visibility:hidden}
+.turning{transform:translateZ(5px);visibility:hidden}
+[data-page="1.8"] .turning{animation:turning .74s 1.95s step-end}
+@keyframes turning{0%{visibility:visible;background-position:0 100%}20%{visibility:visible;background-position:33.333% 100%}44%{visibility:visible;background-position:66.667% 100%}66%{visibility:visible;background-position:100% 100%}100%{visibility:hidden}}
+.tome .sheet{opacity:1;transition:opacity .7s}[data-page="1.5"] .tome .sheet{opacity:0;transition:none}[data-page="1.8"] .tome .sheet{transition:opacity .9s 2.6s}
 .leaf{transition:transform 1.7s cubic-bezier(.5,0,.2,1);transform:translateZ(0) rotateY(-180deg)}
 .leaf.first{transition-duration:1.5s;transition-delay:.45s;transform:translateZ(2px) rotateY(-180deg)}
 [data-page="1.5"] .leaf{transform:translateZ(4px) rotateY(0deg)}[data-page="1.5"] .leaf.first{transform:translateZ(2px) rotateY(0deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{transform:rotateY(180deg)}
-.gilt{position:absolute;inset:0 0 0 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;font:400 6.4cqw/.95 Fell,Georgia,serif;color:#c79a4c;text-align:center;text-shadow:0 1px 0 #2a0f0c,0 -1px 0 rgba(255,226,160,.25)}
-.gilt i{font:2.3cqw/1 FellItalic,Georgia,serif;color:#a8813f}
-.sheet{position:absolute;inset:10% 15% 12% 12%;display:flex;flex-direction:column;justify-content:space-between;font-size:max(3.1cqw,11.5px);line-height:1.16}
-.back .sheet{inset:10% 12% 12% 15%}
+.gilt{position:absolute;inset:13% 26% 10% 6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;font:400 5cqw/.95 Fell,Georgia,serif;color:#c79a4c;text-align:center;text-shadow:0 1px 0 #2a0f0c,0 -1px 0 rgba(255,226,160,.25)}
+.gilt i{font:1.9cqw/1 FellItalic,Georgia,serif;color:#a8813f}
+.sheet{position:absolute;inset:21.5% 27.5% 17% 13%;display:flex;flex-direction:column;justify-content:space-between;font-size:max(2.75cqw,11px);line-height:1.16}
+.back .sheet{inset:21.5% 13% 17% 27.5%}
 /* each guest has their own ink and their own hand, a little off the straight. The rule under each entry is printed */
 .sheet p{margin:0;display:flex;flex-direction:column;gap:.2em;padding-bottom:.75em;color:var(--hand,#3a2616);text-shadow:0 0 .7px currentColor;text-wrap:balance;border-bottom:1px solid rgba(120,92,56,.38)}
 .sheet p>small{align-self:flex-end;font-size:.86em;opacity:.78;rotate:-1.2deg}
 .sheet p:nth-child(1){--hand:#3b2740}.sheet p:nth-child(2){--hand:#5a2418}
 .back .sheet p:nth-child(1){--hand:#2c2a4a}.back .sheet p:nth-child(2){--hand:#4a2412;letter-spacing:.015em}.back .sheet p:nth-child(3){--hand:#26201c}
-.sheet .line{font-size:max(4.3cqw,20px);line-height:1.05;white-space:nowrap;gap:0;padding-bottom:.3em}
+.sheet .line{font-size:max(3.9cqw,17px);line-height:1.05;white-space:nowrap;gap:0;padding-bottom:.3em}
 .sheet .line span{align-self:flex-start}
-.half{align-items:center;justify-content:center;color:#806a4b;text-align:center}
-@media (max-width:560px){#book{aspect-ratio:1.12;width:min(96%,calc((100vh - var(--bar,50px) - 270px)*1.12))}}
 #ink{color:#1d1712;transition:color 1.4s,text-shadow 1.4s}
 #opening[data-page="3"] #ink{color:#b07a1e;text-shadow:0 0 14px rgba(217,179,106,.9)}
 .sheet .line .more{font-size:.6em;line-height:1.3;align-self:flex-start;color:#5b3a22;opacity:0;rotate:none}
@@ -208,7 +212,7 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 @keyframes pop{from{opacity:0;transform:scale(.8) translateY(14px)}}
 @media (max-height:480px){.say canvas,.say.guest canvas{width:52px}#opening{padding-bottom:6px;gap:6px}.bubble{padding:7px 14px 9px}}
 /* a phone on its side: the book on the left, the talking on the right */
-@media (max-height:480px) and (min-width:561px){#book{width:min(58%,calc((100vh - var(--bar,50px) - 46px)*1.5));margin:auto auto auto 0}#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #talk{position:absolute;right:10px;bottom:34px;width:40%;height:60%}.say{max-width:100%}}
+@media (max-height:480px) and (min-width:561px){#book{width:min(60%,calc((100vh - var(--bar,50px) + 6px)*1.28));margin:auto auto auto -10px}#opening:is([data-page="1.5"],[data-page="1.8"],[data-page="2"],[data-page="3"]) #talk{position:absolute;right:10px;bottom:34px;width:40%;height:60%}.say{max-width:100%}}
 @media (prefers-reduced-motion:reduce){.say,.aside,.slip{animation:none}.bubble i{animation:none;opacity:1}}
 #turn{position:relative;margin:0;font-size:16px;color:#d9b36a;min-height:1.5em}
 #chapter{position:relative;margin:0;font:400 clamp(17px,2vw,22px)/1.2 Fell,Georgia,serif;color:#d9b36a}
@@ -352,15 +356,13 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 /* the same guest book as in the story opens on both names before a chapter begins */
 #leaf{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse 62vw 62vh at 50% 50%,#3a271a,#1c1410 62%,#110d0b);cursor:pointer;animation:appear .45s;transition:opacity .7s}
 #leaf.done{opacity:0;pointer-events:none}
-#leaf .spread{position:relative;width:min(860px,92vw,calc(74vh*1.5));aspect-ratio:1.5;container-type:inline-size;perspective:1700px;color:#4d3d2c;font-family:FellItalic,Georgia,serif;animation:lay .9s cubic-bezier(.2,.9,.3,1)}
-#leaf .leaf{transition-duration:1.9s}#leaf .leaf.first{transition-duration:1.6s;transition-delay:.55s}
-#leaf[data-page="1.8"] .tome::before{left:-1%}
+#leaf .spread{position:relative;width:min(980px,106vw,calc(94vh*1.28));aspect-ratio:1.28;container-type:inline-size;perspective:2000px;color:#4d3d2c;font-family:FellItalic,Georgia,serif;animation:lay .9s cubic-bezier(.2,.9,.3,1)}
 #leaf .sheet{justify-content:center;align-items:center;gap:.5em;text-align:center}
-#leaf small{align-self:center;font-size:max(2.7cqw,12px);color:#816a4c}
-#leaf b{max-width:92%;font-weight:400;font-size:max(6cqw,24px);line-height:1.2;color:#1d1712;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#leaf small{align-self:center;font-size:max(2.4cqw,11px);color:#816a4c}
+#leaf b{max-width:100%;font-weight:400;font-size:max(4.4cqw,17px);line-height:1.2;color:#1d1712;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #leaf b+small+b{color:#33485c}
 #leaf hr{width:46%;margin:.5em 0;border:0;border-top:1px solid rgba(120,92,56,.5)}
-@media (prefers-reduced-motion:reduce){#menu.gone #bg{transform:none}#lobby :is(.book,.soul,img,.house){transition-duration:.01s;translate:none!important}#leaf .spread{animation:none}#leaf .leaf,#leaf .tome{transition:none}#lobby .go #ready.yes{animation:none}}
+@media (prefers-reduced-motion:reduce){#menu.gone #bg{transform:none}#lobby :is(.book,.soul,img,.house){transition-duration:.01s;translate:none!important}#leaf .spread{animation:none}#leaf .leaf,#leaf .tome,.tome .sheet{transition:none!important}.turning{animation:none!important}#lobby .go #ready.yes{animation:none}}
 @media (prefers-reduced-motion:no-preference){#opening[data-page="0"] .rain{animation:rain .55s linear infinite}.lamp{animation:lamp 5s infinite}.drift{animation:drift 5s ease-in-out infinite alternate}.breathe{animation:breathe 4s ease-in-out infinite}}
 @keyframes rain{to{transform:translate(-22px,160px)}}
 @keyframes lamp{0%,100%,46%,54%{opacity:1}50%{opacity:.72}78%{opacity:.88}}
@@ -402,32 +404,11 @@ form input::placeholder{text-transform:none;color:#86775f}
   <div id="wisp"></div>
   <div id="name" aria-hidden="true"><small></small><b style="display:block;font-weight:400"></b><svg viewBox="0 0 340 20"><path pathLength="1" d="M170 10C150-6 138 22 120 10S60 8 0 10"/><path pathLength="1" d="M170 10C190-6 202 22 220 10S280 8 340 10"/></svg></div>
   <p id="chapter"></p>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <filter id="hide" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .02  0 0 0 0 .01  1.5 0 0 0 -.5"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-      <filter id="aged" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="5" seed="9"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .35  0 0 0 0 .16  .9 0 0 0 -.4"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-      <linearGradient id="paper"><stop offset="0" stop-color="#7d6845"/><stop offset=".035" stop-color="#ab976f"/><stop offset=".13" stop-color="#dccda9"/><stop offset=".34" stop-color="#efe5cb"/><stop offset=".7" stop-color="#ebdfc2"/><stop offset="1" stop-color="#d3c197"/></linearGradient>
-      <radialGradient id="burnt" cx=".45" cy=".5" r=".75"><stop offset=".62" stop-color="#8a6a3a" stop-opacity="0"/><stop offset="1" stop-color="#7a5628" stop-opacity=".5"/></radialGradient>
-      <radialGradient id="leather" cx=".55" cy=".4" r=".8"><stop offset="0" stop-color="#74342a"/><stop offset="1" stop-color="#3d1814"/></radialGradient>
-      <symbol id="board" viewBox="0 0 400 520" preserveAspectRatio="none"><path d="M0 5H386Q398 5 398 17V503Q398 515 386 515H0Z" fill="url(#leather)" stroke="#1b0b08" stroke-width="3"/><path d="M0 5H386Q398 5 398 17V503Q398 515 386 515H0Z" filter="url(#hide)"/></symbol>
-      <symbol id="leafage" viewBox="0 0 400 520" preserveAspectRatio="none">
-        <g stroke="#7d6843" stroke-width=".8"><path d="M0 38C50 14 200 16 388 26V503C200 493 50 491 0 512Z" fill="#c4b189"/><path d="M0 36C50 12 200 14 385 24V500C200 490 50 488 0 510Z" fill="#e0d2ae"/><path d="M0 34C50 10 200 12 382 22V497C200 487 50 485 0 507Z" fill="#c9b78f"/><path d="M0 32C50 8 200 10 379 20V494C200 484 50 482 0 504Z" fill="#e4d7b5"/><path d="M0 30C50 6 200 8 376 18V491C200 481 50 479 0 501Z" fill="#cdbb94"/></g>
-        <g id="top"><path d="M0 28C50 4 200 6 373 16C376 120 370 260 374 330C376 400 371 450 373 488C200 478 50 476 0 498Z" fill="url(#paper)" stroke="#6d5836" stroke-width="1.2"/><path d="M0 28C50 4 200 6 373 16V488C200 478 50 476 0 498Z" filter="url(#aged)"/><path d="M0 28C50 4 200 6 373 16V488C200 478 50 476 0 498Z" fill="url(#burnt)"/></g>
-      </symbol>
-      <symbol id="loose" viewBox="0 0 400 520" preserveAspectRatio="none"><use href="#top"/></symbol>
-      <symbol id="cover" viewBox="0 0 400 520" preserveAspectRatio="none">
-        <use href="#board" width="400" height="520"/><path d="M0 5H30V515H0Z" fill="rgba(0,0,0,.28)"/><path d="M31 6V514" stroke="#1b0b08" stroke-width="3"/><path d="M35 6V514" stroke="rgba(255,190,150,.16)" stroke-width="2"/>
-        <g fill="none" stroke="#b98b41"><rect x="58" y="34" width="314" height="452" stroke-width="3.5"/><rect x="68" y="44" width="294" height="432" stroke-width="1.2"/></g>
-        <g fill="none" stroke="#b98b41" stroke-width="2"><path id="curl" d="M76 100C76 70 92 54 124 54M84 96C96 92 106 82 106 66M84 62C94 62 100 68 100 78C100 84 90 84 90 77"/><use href="#curl" transform="matrix(-1 0 0 1 430 0)"/><use href="#curl" transform="matrix(1 0 0 -1 0 520)"/><use href="#curl" transform="matrix(-1 0 0 -1 430 520)"/><path d="M150 172H280M150 352H280" /><path d="M215 160L223 172L215 184L207 172ZM215 340L223 352L215 364L207 352Z" fill="#b98b41"/></g>
-        <g fill="#8d7340" stroke="#2a1c0c" stroke-width="2"><path d="M398 5V52L350 5ZM398 515V468L350 515Z"/></g>
-        <path d="M0 5H398V515H0Z" fill="#cbbd9c" opacity=".1"/>
-      </symbol>
-    </defs>
-  </svg>
   <div id="book">
     <div class="tome">
+      <div class="shut"></div>
       <div>
-        <svg><use href="#board"/></svg><svg><use href="#leafage"/></svg>
+        <div class="art" style="--h:3"></div>
         <div class="sheet">
           <p>I can't stay long. My coach is at midnight.<small>The sailor</small></p>
           <p>Just one more dance!<small>The bride and groom</small></p>
@@ -435,8 +416,8 @@ form input::placeholder{text-transform:none;color:#86775f}
         </div>
       </div>
       <div class="leaf first">
-        <div class="face"><svg><use href="#loose"/></svg><div class="sheet half">Guests of the house</div></div>
-        <div class="face back"><svg class="flip"><use href="#leafage"/></svg>
+        <div class="face"><div class="art" style="--h:7"></div></div>
+        <div class="face back"><div class="art" style="--h:2"></div>
           <div class="sheet">
             <p>Welcome. Stay as long as you like.<small>Grandmother</small></p>
             <p>Supper at midnight, SHARP!<small>Cook</small></p>
@@ -445,9 +426,10 @@ form input::placeholder{text-transform:none;color:#86775f}
         </div>
       </div>
       <div class="leaf">
-        <div class="face"><svg><use href="#cover"/></svg><div class="gilt">Guest<br>Book<i>all are welcome</i></div></div>
-        <div class="face back"><svg class="flip"><use href="#board"/></svg></div>
+        <div class="face"><div class="art" style="--h:5"></div><div class="gilt">Guest<br>Book<i>all are welcome</i></div></div>
+        <div class="face back"><div class="art" style="--h:6"></div></div>
       </div>
+      <div class="turning"></div>
     </div>
   </div>
   <div id="talk" role="log"><div></div></div>
@@ -588,9 +570,11 @@ form input::placeholder{text-transform:none;color:#86775f}
 </div>
 
 <div id="leaf" data-page="1.5" hidden aria-hidden="true"><div class="spread"><div class="tome">
-  <div><svg><use href="#board"/></svg><svg><use href="#leafage"/></svg><div class="sheet"><small>The human</small><b></b><small>and the ghost</small><b></b></div></div>
-  <div class="leaf first"><div class="face"><svg><use href="#loose"/></svg></div><div class="face back"><svg class="flip"><use href="#leafage"/></svg><div class="sheet"><small>Tonight’s guests</small><hr><small></small></div></div></div>
-  <div class="leaf"><div class="face"><svg><use href="#cover"/></svg><div class="gilt">Guest<br>Book<i>all are welcome</i></div></div><div class="face back"><svg class="flip"><use href="#board"/></svg></div></div>
+  <div class="shut"></div>
+  <div><div class="art" style="--h:3"></div><div class="sheet"><small>The human</small><b></b><small>and the ghost</small><b></b></div></div>
+  <div class="leaf first"><div class="face"><div class="art" style="--h:7"></div></div><div class="face back"><div class="art" style="--h:2"></div><div class="sheet"><small>Tonight’s guests</small><hr><small></small></div></div></div>
+  <div class="leaf"><div class="face"><div class="art" style="--h:5"></div><div class="gilt">Guest<br>Book<i>all are welcome</i></div></div><div class="face back"><div class="art" style="--h:6"></div></div></div>
+  <div class="turning"></div>
 </div></div></div>
 
 <div id="win" hidden>
@@ -1986,7 +1970,7 @@ function turnLeaf() {
   const later = (f, ms) => { clearTimeout(leafTime); leafTime = setTimeout(f, ms); };
   el.dataset.page = 1.5; el.classList.remove('done'); el.hidden = false;
   el.end = () => { el.end = null; el.classList.add('done'); later(() => { el.hidden = true; }, 750); };
-  later(() => { el.dataset.page = 1.8; hit('page'); later(() => el.end && el.end(), 3300); }, 850);
+  later(() => { el.dataset.page = 1.8; hit('page'); later(() => el.end && el.end(), 4600); }, 850);
 }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, k => { if (!k.repeat && $('leaf').end) { $('leaf').end(); k.stopPropagation(); } }, true);
 function tags() {                          // each half says who it belongs to and which room they're in
@@ -2983,7 +2967,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['kid', 'girl-coat', 'girl-coat-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', 'guests', 'papers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['guest-book', 'kid', 'girl-coat', 'girl-coat-moves', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', 'guests', 'papers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = async () => {                 // unpacked now, away from the game, so nothing has to be unpacked in the middle of a frame
     await i.decode().catch(() => {});
