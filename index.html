@@ -2138,7 +2138,6 @@ function kitchen(spirit) {
   // the gauge: steam climbs it, and one, two or three flames mark the heats
   const sheet = parts(spirit), gx = 1832, top = sheet ? 547 : 538, tall = sheet ? 86 : 98, half = sheet ? 7.8 : 5, yAt = h => top + tall * (1 - h);
   const goal = S.n === 3 ? clamp((stove.since - .4) * 1.5, 0, 1) : 0, near = goal * clamp((stove.show - .35) / .6, 0, 1);      // once the pans are done, the top of the gauge is what counts
-  hangs(gx - 12, 532, 24, 112, .5); hangs(gx + 14, 551, 38, 58, .35);
   g.save(); g.translate(Math.sin(t * 47) * near * near * 2.6, Math.sin(t * 61) * near * near * 1.2);
   if (!sheet) rect([gx - 8, top - 5, 16, tall + 10], spirit ? '#4d5f67' : '#4a3526');
   rect([gx - half, top, half * 2, tall], spirit ? '#172126' : '#1c140f');
@@ -2221,7 +2220,6 @@ function strap(x, spirit, gone, tug) {     // a rusty band under the bell, bolte
 const PIPE = [[1722, 504], [1722, 416], [1729, 409], [1977, 409], [1984, 416], [1984, 430]];
 function steamPipe(spirit, t) {            // from the stove, along the ceiling, to a spout that turns
   const line = spirit ? '#10181c' : '#17110d', iron = spirit ? ['#46575e', '#7d9197'] : ['#3b3632', '#756a5f'], hot = clamp((stove.show - .75) * 4, 0, 1), shake = hot * Math.sin(t * 51) * .9;
-  hangs(1717, 420, 11, 78, .4); hangs(1730, 404, 250, 11, .4);
   g.save(); g.translate(shake * .4, shake); g.lineJoin = 'round'; g.lineCap = 'butt';
   if (pic(spirit ? 'kitchen-extras-spirit' : 'kitchen-extras')) {
     const k = .11, bend = [250 * k, 257 * k], run = 40;
@@ -2259,7 +2257,6 @@ function steamJet(spirit) {                // the burst itself. A pot about to b
 }
 function lunchTin(spirit) {                // the young sailor's sandwiches, still waiting on a shelf with his ship's time on them
   const line = spirit ? '#10181c' : '#1c120b', x = 1962, y = 566;
-  hangs(x - 22, y - 17, 48, 26, .45);
   rect([x - 24, y, 48, 5], spirit ? '#465359' : '#5e4128'); g.strokeStyle = line; g.lineWidth = 1.3; g.strokeRect(x - 24, y, 48, 5);
   for (const d of [-17, 17]) path([[x + d, y + 5], [x + d, y + 13]]);
   if (extra('tin', spirit, x - 22, y - 21.6, 34, 21.8, 0, .735)) {
@@ -2375,7 +2372,7 @@ function passage(spirit) {                 // the gap in the tall bookcase
 function nook(spirit) {                    // the hole in the wall with the luggage tag, and the cord it was tied to
   const { x, y } = TAG, line = spirit ? '#10181c' : '#1c120b', out = S.n ? Math.min(1, study.since * 3 + (S.n > 1 ? 1 : 0)) : 0, tug = act.alive === CORD.id ? 12 + Math.sin(performance.now() / 40) * 1.5 : 0;
   const art = pic(spirit ? 'study-extras-spirit' : 'study-extras');
-  g.lineJoin = 'round'; hangs(x - 19, y - 15, 38, 31, .4);
+  g.lineJoin = 'round';
   if (art) g.drawImage(art, 0, 0, 400, 347, x - 20, y - 17.4, 40, 34.7);
   else {
   rect([x - 17, y - 13, 34, 26], spirit ? '#0f171b' : '#17100b');
@@ -2690,7 +2687,6 @@ function landing(spirit) {
   g.setLineDash([4, 3]); g.lineDashOffset = -turned * 7; g.strokeStyle = line; g.lineWidth = 4; path([[918, 74], [WINCH.x, 74], [WINCH.x, 104]]); g.strokeStyle = iron; g.lineWidth = 2; path([[918, 74], [WINCH.x, 74], [WINCH.x, 104]]); g.setLineDash([]);
   for (const x of [924, WINCH.x]) { g.fillStyle = iron; g.strokeStyle = line; g.lineWidth = 1.6; g.beginPath(); g.arc(x, 74, 5.5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(x, 74, 1.6, 0, 7); g.stroke(); }
   // the shelf
-  hangs(RACK.x, RACK.y, 126, 14, .5); hangs(WINCH.x - 13, WINCH.y - 13, 26, 26, .45);
   if (!storm('shelf', spirit, RACK.x, RACK.y - 45, 131.4, 64.7)) {
   g.fillStyle = wood[1]; g.strokeStyle = line; g.lineWidth = 1.8;
   for (const x of [RACK.x + 12, RACK.x + RACK.w - 14]) { g.beginPath(); g.moveTo(x, RACK.y + 7); g.lineTo(x, RACK.y + 34); g.quadraticCurveTo(x + 2, RACK.y + 12, x + 22, RACK.y + 7); g.closePath(); g.fill(); g.stroke(); }
@@ -2698,7 +2694,7 @@ function landing(spirit) {
   rect(RAIL, wood[0]); g.strokeRect(...RAIL); g.fillStyle = wood[2]; g.beginPath(); g.arc(RAIL[0] + 4, RAIL[1], 5, 0, 7); g.fill(); g.stroke();
   }
   // the trunk he packed for the sailor
-  const [tx, ty, tw, th] = TRUNK; stands(tx - 4, UP - 8, tw + 10, .95);
+  const [tx, ty, tw, th] = TRUNK; 
   if (!storm('trunk', spirit, tx, UP - 55.6, tw, 47.6)) {
   g.fillStyle = spirit ? '#5c7179' : '#5b3a24'; g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.roundRect(tx, ty, tw, th, 5); g.fill(); g.stroke();
   rect([tx + 1, ty + 18, tw - 2, 2.4], line); for (const x of [14, tw - 24]) { rect([tx + x, ty + 1, 10, th - 2], spirit ? '#879ba2' : '#8a5f35'); g.lineWidth = 1.2; g.strokeRect(tx + x, ty + 1, 10, th - 2); rect([tx + x + 1.5, ty + 21, 7, 7], spirit ? '#c3d0d2' : '#c09a4e'); }
@@ -2706,7 +2702,7 @@ function landing(spirit) {
   for (const [x, y] of [[0, 0], [tw - 9, 0], [0, th - 9], [tw - 9, th - 9]]) { rect([tx + x, ty + y, 9, 9], spirit ? '#9db0b5' : '#a07c3f'); g.strokeRect(tx + x, ty + y, 9, 9); }
   }
   // the umbrella stand
-  stands(STAND.x - 15, UP - 18, 30, .8); g.save(); g.translate(0, -18);                      // it stands back a little
+  g.save(); g.translate(0, -18);                      // it stands back a little
   if (!S.n) parasol(STAND.x + 1, 302, 0, Math.PI + .1, spirit);
   if (!storm('stand', spirit, STAND.x - 13, UP - 43, 26, 43)) {
   g.fillStyle = iron; g.strokeStyle = line; g.lineWidth = 2; g.beginPath(); g.moveTo(STAND.x - 13, 322); g.lineTo(STAND.x - 10, UP); g.lineTo(STAND.x + 10, UP); g.lineTo(STAND.x + 13, 322); g.closePath(); g.fill(); g.stroke();
@@ -2784,7 +2780,7 @@ const THINGS = {                           // where each object sits on the thin
 };
 /* What makes an object stand in a room instead of on top of the picture: a soft shadow on the wall behind it, and one on the floor under it.
    Each shadow is painted once and then only stretched, so it costs next to nothing. */
-const BACK = 30, soft = {};                // how far in front of its lower edge the floor goes on: furniture stands this far back, against the wall
+const BACK = 30, soft = {}; let onto = null;               // how far in front of its lower edge the floor goes on: furniture stands this far back, against the wall
 function shadow(kind, x, y, w, h, a) {     // x, y, w, h: the dark part. The soft edge spreads outside it
   let c = soft[kind];
   if (!c) {
@@ -2792,13 +2788,20 @@ function shadow(kind, x, y, w, h, a) {     // x, y, w, h: the dark part. The sof
     if (kind === 'floor') { const f = q.createRadialGradient(48, 48, 6, 48, 48, 48); f.addColorStop(0, 'rgba(6,4,3,1)'); f.addColorStop(.55, 'rgba(6,4,3,.62)'); f.addColorStop(1, 'rgba(6,4,3,0)'); q.fillStyle = f; q.fillRect(0, 0, 96, 96); }
     else { q.shadowColor = 'rgb(6,4,3)'; q.shadowBlur = 20; q.shadowOffsetX = 200; q.fillRect(-184, 16, 64, 64); }
   }
-  g.save(); g.globalAlpha *= a; if (kind === 'floor') g.drawImage(c, x, y, w, h); else g.drawImage(c, x - w / 4, y - h / 4, w * 1.5, h * 1.5); g.restore();
+  const q = onto || g; q.save(); q.globalAlpha *= a; if (kind === 'floor') q.drawImage(c, x, y, w, h); else q.drawImage(c, x - w / 4, y - h / 4, w * 1.5, h * 1.5); q.restore();
 }
 const stands = (x, y, w, a = .75) => shadow('floor', x - w * .1, y - 6 - w * .02, w * 1.2, 12 + w * .04, a);         // x: its left side, y: where its feet are
 const hangs = (x, y, w, h, a = .4) => shadow('wall', x + 5, y + 5, w, h, a);
+function stillShadows(r) {                 // everything that never moves. These become part of the room's own picture, so they cost nothing while playing
+  if (r === 'bedroom') { hangs(HAND.x - 48, 92, 100, 214, .5); stands(HAND.x - 54, 329, 112, .9); stands(CRANK.x - 14, 336, 28); }
+  if (r === 'dining' && S.k !== 5) { const l = ledges.find(l => l.kind === 'cupboard'), feet = DOWN - BACK; hangs(l.x, l.y + 6, l.w, feet - l.y - 26, .5); stands(l.x - 4, feet, l.w + 8, .9); }
+  if (r === 'kitchen' && S.k === 2) { stands(STOVE.x - 14, 671, 28); hangs(1820, 532, 24, 112, .5); hangs(1846, 551, 38, 58, .35); hangs(1940, 549, 48, 26, .45); hangs(1717, 420, 11, 78, .4); hangs(1730, 404, 250, 11, .4); }
+  if (r === 'study' && S.k === 3) hangs(TAG.x - 19, TAG.y - 15, 38, 31, .4);
+  if (r === 'landing' && S.k === 4) { hangs(RACK.x, RACK.y, 126, 14, .5); hangs(WINCH.x - 13, WINCH.y - 13, 26, 26, .45); stands(TRUNK[0] - 4, UP - 8, TRUNK[2] + 10, .95); stands(STAND.x - 15, UP - 18, 30, .8); }
+}
 function windingPost(x, y, floor, spirit) { // a crank needs something to be fixed to
   const line = spirit ? '#0b1013' : '#140d08', iron = spirit ? ['#3b464b', '#66747a'] : ['#3c3833', '#6a6258'];
-  stands(x - 14, floor + 1, 28); g.lineJoin = 'round'; g.strokeStyle = line; g.lineWidth = 1.4;
+  g.lineJoin = 'round'; g.strokeStyle = line; g.lineWidth = 1.4;
   g.fillStyle = iron[0]; g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x + 4, y); g.lineTo(x + 5, floor - 3); g.lineTo(x + 11, floor - 1); g.lineTo(x + 11, floor + 2); g.lineTo(x - 11, floor + 2); g.lineTo(x - 11, floor - 1); g.lineTo(x - 5, floor - 3); g.closePath(); g.fill(); g.stroke();
   g.strokeStyle = iron[1]; g.lineWidth = 1.2; path([[x - 2, y], [x - 2.6, floor - 4]]);
 }
@@ -2819,16 +2822,17 @@ function backdrop(r, spirit) {
   if (!i || r.x > seen.x + seen.w || r.x + 800 < seen.x || r.y > seen.y + seen.h || r.y + 300 < seen.y) return true;     // out of sight
   const m = g.getTransform(), w = Math.round(800 * m.a), h = Math.round(300 * m.d), c = walls.get(i) || {};
   if (!walls.has(i)) walls.set(i, c);
-  if (c.w !== w) { c.w = w; c.still = 0; }                                                    // the view is moving in or out: paint it afresh
+  if (c.w !== w || c.k !== S.k) { c.w = w; c.k = S.k; c.still = 0; }                                                    // the view is moving in or out: paint it afresh
   else if (++c.still === 4) {              // it has settled, so keep a copy at exactly this size. Copying it is far less work than resizing it sixty times a second
     c.copy = c.copy || document.createElement('canvas'); c.copy.width = w; c.copy.height = h;
     const q = c.copy.getContext('2d', { alpha: false }); q.imageSmoothingQuality = 'high'; q.drawImage(i, 0, 0, w, h);
+    q.setTransform(m.a, 0, 0, m.d, -r.x * m.a, -r.y * m.d); onto = q; stillShadows(r.pic); onto = null; q.setTransform(1, 0, 0, 1, 0, 0);
   }
   if (c.still >= 4) {                      // only the part in sight, straight onto the screen's own pixels
     const x = Math.round(r.x * m.a + m.e), y = Math.round(r.y * m.d + m.f), k = m.a, ax = Math.max(0, Math.floor((seen.x - r.x) * k) - 12), ay = Math.max(0, Math.floor((seen.y - r.y) * k) - 12), bx = Math.min(w, Math.ceil((seen.x + seen.w - r.x) * k) + 12), by = Math.min(h, Math.ceil((seen.y + seen.h - r.y) * k) + 12);
     if (bx > ax && by > ay) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(c.copy, ax, ay, bx - ax, by - ay, x + ax, y + ay, bx - ax, by - ay); g.restore(); }
   }
-  else g.drawImage(i, r.x, r.y, 800, 300);
+  else { g.drawImage(i, r.x, r.y, 800, 300); stillShadows(r.pic); }
   return true;
 }
 function openings(spirit) {                // the thickness of the wall, seen through each open doorway
@@ -2840,9 +2844,8 @@ function openings(spirit) {                // the thickness of the wall, seen th
 
 function furniture(l, spirit) {            // the cupboard stands against the wall, the table a step out from it
   const feet = DOWN - (l.kind === 'cupboard' ? BACK : 12), tall = l.kind === 'cupboard';
-  if (tall) hangs(l.x, l.y + 6, l.w, feet - l.y - 26, .5);
-  else shadow('floor', l.x - 6, feet - 13, l.w + 12, 18, .6);
-  if (tall) stands(l.x - 4, feet, l.w + 8, .9); else for (const x of [l.x + 6, l.x + l.w - 6]) stands(x - 9, feet, 18, .7);
+  if (!tall) shadow('floor', l.x - 6, feet - 13, l.w + 12, 18, .6);
+  if (!tall) for (const x of [l.x + 6, l.x + l.w - 6]) stands(x - 9, feet, 18, .7);
   return thing(l.kind, spirit, l.x - 4, l.y, l.w + 8, feet - l.y);
 }
 function hungLadder(spirit, x) {           // in Chapter 1 its top is still up through the hatch, until it comes down
@@ -3078,7 +3081,6 @@ function clock(spirit) {
   const swing = S.k === 6 && S.n === 4 ? Math.sin(performance.now() / 480) : S.k === 1 && S.s === 3 && struck < SNAP ? Math.sin(performance.now() / 300) : 0, hour = (11 + handAt / 12) * Math.PI / 6, a = handAt * Math.PI / 6;
   wallPipe([[x + 40, 298], [CRANK.x, 298], [CRANK.x, CRANK.y]], spirit); for (const d of [84, 140]) bracket(x + d, 298, spirit);          // the rod to the crank
   windingPost(CRANK.x, CRANK.y, 335, spirit);
-  hangs(x - 48, 92, 100, 214, .5); stands(x - 54, 329, 112, .9);
   g.save(); g.translate(x, y); g.scale(.93, .93); g.translate(-x, -y);                       // it stands back against the wall
   if (thing('clock', spirit, x - 56, y - 75, 112, 265)) {
     const bx = x + Math.sin(swing * .2) * 72, by = y + 62 + Math.cos(swing * .2) * 72;
