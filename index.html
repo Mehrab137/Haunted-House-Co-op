@@ -1011,11 +1011,11 @@ const dancing = () => S.k === 5 && S.n > 0 && S.n < 6 && ball.since < MOVE, hois
 const glide = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, during = (t, a, b, e = .4) => glide((t - a) / e) * glide((b - t) / e);
 /* One moment of a move. gap: how far out from the middle, on their own side. lean: to the right, in radians. turn: how far round they've spun. lift: off the floor. */
 function moment(n, role, t) {
-  const human = role === 'alive', w = Math.PI * 2 / BAR, m = { gap: 19, lean: 0, turn: 1, lift: 0, drift: 0, near: human ? 1 : 0, pose: 'hold' };
-  if (n === 1) { const k = Math.sin(w * (t - .45)); m.drift = k * 15; m.lean = k * .17; m.lift = Math.abs(k) * 2.5; }                                                    // sway
+  const human = role === 'alive', w = Math.PI * 2 / BAR, m = { gap: 19, lean: 0, turn: 1, lift: 0, drift: 0, near: human ? 1 : 0, pose: 'hold', deep: 0 };
+  if (n === 1) { const k = Math.sin(w * (t - .45)); m.drift = k * 15; m.lean = k * .17; m.lift = Math.abs(k) * 2.5; m.deep = Math.abs(k); m.pose = 'sway'; }                                                    // sway
   if (n === 2) { const a = glide((t - .5) / 2.3) * Math.PI * 4 + (human ? 0 : Math.PI); m.gap = 21 * Math.cos(a) * (human ? 1 : -1); m.near = human ? Math.sin(a) : 0; m.turn = Math.cos(a * 1.5 + (human ? 0 : Math.PI / 2)); m.lift = 2 + 2 * Math.sin(w * t); m.pose = 'twirl'; if (t < .5 || t > 2.8) m.turn = 1; }      // round each other, and round themselves
-  if (n === 3) { const k = human ? during(t, .5, 1.9) : during(t, .75, 2.6, .5); m.gap = 34; m.lean = k * (human ? .42 : .75); m.pose = 'bow'; }          // the ghost's goes on rather too long
-  if (n === 4) { const k = during(t, .55, 2.5, .55); m.gap = human ? 17 + k * 2 : 17 + k * 6; m.lean = k * (human ? .24 : -1.05); m.lift = human ? 0 : -k * 5 + Math.sin(t * 9) * k; m.pose = 'dip'; }      // the human holds on tight
+  if (n === 3) { const k = human ? during(t, .5, 1.9) : during(t, .75, 2.6, .5); m.gap = 34; m.lean = k * (human ? .42 : .75); m.deep = k; m.pose = 'bow'; }          // the ghost's goes on rather too long
+  if (n === 4) { const k = human ? during(t, 1.75, 2.85, .3) : during(t, .5, 1.75, .35), hold = human ? during(t, .5, 1.75, .35) : during(t, 1.75, 2.85, .3); m.gap = 18 + k * 4; m.lean = k * -.75 + hold * .1; m.lift = human ? 0 : -k * 3; m.deep = k; m.pose = 'dip'; }      // the ghost leans right back while the human holds on, then they swap
   if (n === 5) { const spin = t < 1.35; m.gap = spin ? 20 : 27; m.turn = spin && t > .4 ? Math.cos((t - .4) / .95 * Math.PI * 4) : 1; m.lift = Math.sin(clamp((t - 1.3) / .55, 0, 1) * Math.PI) * 24; m.pose = spin ? 'twirl' : 'finish'; }
   return m;
 }
@@ -1024,7 +1024,7 @@ function footwork(role, t) {
   const v = ball, human = role === 'alive', from = v.start[role], side = v.start.alive[0] <= v.start.ghost[0] ? human ? -1 : 1 : human ? 1 : -1;
   const m = moment(S.n, role, t), e = glide(t / .45) * glide((MOVE - t) / .5), into = t < .3, away = t > MOVE - .35;
   const lean = (S.n > 2 ? m.lean * -side : m.lean) * e;                                         // bows and dips lean along the line between them
-  return { ...m, x: from[0] + (MIDDLE + side * m.gap + m.drift - from[0]) * e, y: from[1] + (DOWN - from[1]) * e - m.lift * e, f: away ? side : -side, lean, step: into || away };
+  return { ...m, x: from[0] + (MIDDLE + side * m.gap + m.drift - from[0]) * e, y: from[1] + (DOWN - from[1]) * e - m.lift * e, f: away ? side : -side, lean, deep: m.deep * e, step: into || away };
 }
 let ball;
 const newBall = () => ({ start: { alive: [MIDDLE - 95, DOWN], ghost: [MIDDLE + 95, DOWN] }, n: S.n, since: S.n ? 99 : 0, th: 0, w: 0, drop: S.n > 4 ? 50 : 0, pulls: 0, on: false, rest: 0, tug: 0, fly: 0, from: null, riding: false, boing: 0, bounces: 0, fill: 0, lit: S.n });
@@ -2822,9 +2822,17 @@ function lookingGlass(spirit) {
   if (ended() && struck < 1) warmth(x, y, 260, 260, 1 - struck);
 }
 /* The dance, in pictures. The figure turns by getting narrower, and shows its back halfway round. */
-const DANCERS = { alive: { hold: 5, twirl: 0, bow: 5, dip: 5, finish: 3, back: 4 }, ghost: { hold: 3, twirl: 0, bow: 0, dip: 3, finish: 3, back: 0 } };
+const SPIN = { w: 400, h: 330, feet: 316 }, FLOAT = { w: 400, h: 330, feet: 290 };       // drawn: 0 hold, 1 step, 2 back view, 3 bow, 4 dip, 5 finish
+const SCARF = [[-8.4, -38.2, 3.3, -31.6, 15.4, -38.9], [-7.5, -38.7, 4.4, -31.6, 16.0, -38.9], [-12.1, -39.1, -0.4, -31.2, 11.2, -39.1], [-2.6, -44.8, 7.0, -30.8, 19.8, -36.0], [-20.2, -37.1, -6.2, -33.4, 2.0, -45.3], [-12.1, -43.5, -0.4, -35.2, 11.2, -43.5]];      // where the scarf runs in each ghost picture, for the warm threads
+const DRAWN = { hold: 0, sway: 1, twirl: 0, bow: 3, dip: 4, finish: 5 };
+const DANCERS = { alive: { hold: 5, sway: 5, twirl: 0, bow: 5, dip: 5, finish: 3, back: 4 }, ghost: { hold: 3, sway: 3, twirl: 0, bow: 0, dip: 3, finish: 3, back: 0 } };
 function figure(role, d) {
-  const human = role === 'alive', sheet = human ? pic(humanLook() === 'girl' ? 'girl-coat-moves' : 'kid') : pic('spook'); if (!sheet) return;
+  const human = role === 'alive', drawn = pic(human ? humanLook() === 'girl' ? 'girl-coat-dance' : 'kid-dance' : 'spook-dance');
+  if (drawn && !(d.step && human)) {       // the picture does the bowing and leaning, so the body only helps it along
+    const back = d.turn < 0 && (d.pose === 'twirl' || d.pose === 'finish'), going = DRAWN[d.pose], i = back ? 2 : going === 1 || going > 2 && going < 5 ? d.deep > .38 ? going : 0 : going, own = i === 3 || i === 4;
+    g.save(); pose(drawn, human ? SPIN : FLOAT, i, { x: d.x, y: d.y, f: d.f }, { tilt: d.lean * d.f * (own ? .22 : going > 2 && going < 5 ? .45 : 1), wide: Math.max(.45, Math.abs(d.turn)), tall: own ? 1.03 - d.deep * .04 : 1 }); if (!human) threads(SCARF[i]); g.restore(); return;
+  }
+  const sheet = human ? pic(humanLook() === 'girl' ? 'girl-coat-moves' : 'kid') : pic('spook'); if (!sheet) return;
   const back = d.turn < 0, i = back && d.pose === 'twirl' ? DANCERS[role].back : DANCERS[role][d.pose];
   g.save(); pose(sheet, human ? KID : SPOOK, d.step && human ? STEPS[Math.floor(d.x / 14) & 3] : i, { x: d.x, y: d.y, f: d.f }, { tilt: d.lean * d.f, wide: (back ? -1 : 1) * Math.max(.42, Math.abs(d.turn)) }); if (!human) threads(); g.restore();
 }
@@ -2833,9 +2841,17 @@ const PLAYER = { x: 1404, y: DOWN - 24 };
 function recordPlayer(spirit) {
   const { x, y } = PLAYER, t = performance.now() / 1000, playing = !opening(), beat = playing && !calm.matches ? Math.max(0, 1 - (t % BEAT) / .22) : 0, line = spirit ? '#10181c' : '#1a100a';
   const c = spirit ? { wood: '#46555c', dark: '#2c3a41', top: '#5d6f77', brass: '#a9babd', deep: '#5f737b', lip: '#d8e4e4', disc: '#141c20' } : { wood: '#6b4226', dark: '#43281a', top: '#8a5a34', brass: '#c0903f', deep: '#6d4a1e', lip: '#ecc983', disc: '#15100e' };
+  const art = pic(spirit ? 'gramophone-spirit' : 'gramophone');
   stands(x - 25, y, 50, .9);
   g.save(); g.translate(x, y); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = line; g.lineWidth = 1.8;
   const slab = (px, py, w, h, fill, q = 1.5) => { g.fillStyle = fill; g.beginPath(); g.roundRect(px, py, w, h, q); g.fill(); g.stroke(); };
+  if (art) {                               // the horn swells a little on every beat, from where it joins
+    const h = 104, k = h / 480, w = 233 * k, cut = 172, grow = 1 + beat * .035;
+    g.drawImage(art, 0, cut, 233, 480 - cut, -w / 2, (cut - 480) * k, w, (480 - cut) * k);
+    g.drawImage(art, 0, 0, 233, cut, -w / 2 * grow, (cut - 480) * k - cut * k * grow, w * grow, cut * k * grow + .3);
+    const spin = playing ? t * 8.2 : 1; g.strokeStyle = spirit ? 'rgba(190,210,214,.5)' : 'rgba(255,226,180,.38)'; g.lineWidth = .8;
+    for (const e of [0, Math.PI]) { g.beginPath(); g.ellipse(-.3, -61.5, 9, 1.6, 0, spin + e, spin + e + .7); g.stroke(); }
+  } else {
   for (const d of [-1, 1]) { g.fillStyle = c.dark; g.beginPath(); g.moveTo(d * 17, -34); g.quadraticCurveTo(d * 23, -16, d * 19, 0); g.lineTo(d * 15, 0); g.quadraticCurveTo(d * 18, -16, d * 12, -34); g.closePath(); g.fill(); g.stroke(); }
   slab(-19, -14, 38, 3, c.dark); slab(-24, -38, 48, 5, c.top);                                   // a little table with a shelf
   slab(-19, -52, 38, 14, c.wood, 2); g.strokeStyle = c.dark; g.lineWidth = 1; g.strokeRect(-14.5, -48.5, 29, 7); g.strokeStyle = line; g.lineWidth = 1.8; slab(-21, -54, 42, 3, c.top);
@@ -2850,6 +2866,7 @@ function recordPlayer(spirit) {
   g.fillStyle = c.deep; g.beginPath(); g.ellipse(-22.5, -83.5, 7, 20.2, -.226, 0, 7); g.fill(); g.stroke(); g.fillStyle = line; g.globalAlpha = .55; g.beginPath(); g.ellipse(-20.5, -83, 3.6, 12, -.226, 0, 7); g.fill(); g.globalAlpha = 1;
   g.strokeStyle = c.lip; g.lineWidth = 1.1; g.beginPath(); g.ellipse(-22.5, -83.5, 7, 20.2, -.226, 1.4, 4.4); g.stroke(); g.restore();
   g.strokeStyle = line; g.lineWidth = 3; path([[15, -56], [10, -60], [3, -57]]); g.strokeStyle = c.lip; g.lineWidth = 1.3; path([[15, -56], [10, -60], [3, -57]]);      // the arm, with its needle down
+  }
   if (playing) for (let i = 0, n = 1 + Math.min(5, S.n); i < n; i++) {                            // notes, drifting out over the floor
     const u = (t * .24 + i / n) % 1, a = Math.sin(u * Math.PI) * (spirit ? .75 : .8), nx = -34 - u * 62, ny = -88 - u * 34 + Math.sin(t * 2 + i * 2) * 5, k = .8 + (i % 2) * .25;
     g.save(); g.translate(nx, ny); g.rotate(Math.sin(t * 1.6 + i) * .2); g.scale(k, k); g.globalAlpha = a; g.fillStyle = g.strokeStyle = spirit ? '#e2ecea' : '#ffdf9e'; g.lineWidth = 1.4;
@@ -2880,7 +2897,7 @@ function place5(role, spirit) {            // where the other player should stan
   if (q.up) { g.setLineDash([3, 5]); g.strokeStyle = `rgba(${c},.45)`; path([[0, 8], [0, DOWN - q.y - 4]]); g.setLineDash([]); }
   if (!on) {                               // a faint picture of them there, trying out the move that comes next
     const u = (ball.since % (MOVE + .5)), m = moment(S.n + 1, role, u < MOVE ? u : 0), side = q.x < spot(role === 'alive' ? 'ghost' : 'alive').x ? -1 : 1, e = glide(u / .4) * glide((MOVE - u) / .4);
-    g.save(); g.globalAlpha = .42 * a; figure(role, { x: m.drift * e, y: 2 - Math.max(0, m.lift) * e, f: -side, turn: m.turn, lean: (S.n > 1 ? m.lean * -side : m.lean) * e, pose: m.pose }); g.restore();
+    g.save(); g.globalAlpha = .42 * a; figure(role, { x: m.drift * e, y: 2 - Math.max(0, m.lift) * e, f: -side, turn: m.turn, lean: (S.n > 1 ? m.lean * -side : m.lean) * e, deep: m.deep * e, pose: m.pose }); g.restore();
   }
   const w = role === 'alive' ? 'Your friend' : q.up ? 'Your friend, up here' : 'Your friend'; g.restore();
   { g.save(); g.globalAlpha = .9; g.font = '14px FellItalic,Georgia,serif'; g.textAlign = 'center'; g.lineWidth = 3.4; g.strokeStyle = 'rgba(14,11,9,.75)'; const y = q.y - (on ? q.up ? 82 : 92 : 80), say = on ? 'Just right. Stay there' : w; g.strokeText(say, q.x, y); g.fillStyle = `rgb(${c})`; g.fillText(say, q.x, y); g.restore(); }      // seen by the other player, who can say so
@@ -3081,7 +3098,7 @@ const portraits = [[640, 130], [1010, 120], [1890, 130], [300, 470], [1840, 475]
    Everything still works without them: whatever hasn't loaded is drawn as a plain shape. */
 const pics = {};
 const pic = n => pics[n] && pics[n].ready ? pics[n] : null;
-for (const n of ['guest-book', 'kid', 'girl-coat', 'girl-coat-moves', 'kid-table', 'girl-coat-table', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', 'guests', 'papers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
+for (const n of ['guest-book', 'kid', 'girl-coat', 'girl-coat-moves', 'kid-table', 'girl-coat-table', 'kid-dance', 'girl-coat-dance', 'spook-dance', 'gramophone', 'gramophone-spirit', 'spook', 'things', 'things-spirit', 'kitchen-parts', 'kitchen-parts-spirit', 'kitchen-extras', 'kitchen-extras-spirit', 'study-parts', 'study-parts-spirit', 'study-extras', 'study-extras-spirit', 'landing-parts', 'landing-parts-spirit', 'landing-bare', 'landing-bare-spirit', 'dining-bare', 'dining-bare-spirit', 'chandelier', 'dancers', 'walkers', 'guests', 'papers', ...rooms.flatMap(r => [r.pic, r.pic + '-spirit'])]) {
   const i = pics[n] = new Image();
   i.onload = async () => {                 // unpacked now, away from the game, so nothing has to be unpacked in the middle of a frame
     await i.decode().catch(() => {});
@@ -3552,9 +3569,9 @@ function drawKid(p, sheet, gone) {
   else pose(sheet, KID, 0, p, { tall: 1 + breath * .014, wide: 1 - breath * .006 });                            // breathing: the boots stay put
   g.restore();
 }
-function threads() {                       // one warm thread in the scarf for each picture that can rest
+function threads(at = [-11, -39, 0, -31, 11.5, -39]) {                       // one warm thread in the scarf for each picture that can rest
   const warm = S.k < 2 ? 0 : S.k - 2 + (struck > THREAD() + 2.2);
-  for (let i = 0; i < warm; i++) { g.lineWidth = 1.8; g.strokeStyle = i % 2 ? '#8a5a34' : '#c98a4a'; g.beginPath(); g.moveTo(-9, -31 + i * 3.2); g.quadraticCurveTo(1, -23 + i * 3.2, 11, -30 + i * 3.2); g.stroke(); }
+  for (let i = 0; i < warm; i++) { const y = i * 1.9; g.lineWidth = 1.2; g.strokeStyle = i % 2 ? '#a5673a' : '#dc9a52'; g.beginPath(); g.moveTo(at[0], at[1] + y); g.quadraticCurveTo(at[2], at[3] + y, at[4], at[5] + y); g.stroke(); }
 }
 function drawSpook(p, sheet, spirit, gone) {
   const t = performance.now() / 1000, up = 5 - Math.sin(t * 1.9) * 3.5, holding = act.ghost > 0, won = ended() && struck > 0 && struck < (S.k > 1 ? 3 : SNAP);
@@ -3778,11 +3795,11 @@ setQuiet(muted);
 
 /* ---------- the loop ---------- */
 /* While the story page is up, get this chapter's pictures ready one at a time, so the room appears without a pause. */
-const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'], 5: ['dining-bare', 'chandelier', 'dancers', 'things'], 6: ['bedroom', 'dancers', 'walkers', 'guests', 'papers', 'things'] };
+const PLACES = { 1: ['hall', 'dining', 'things'], 2: ['kitchen', 'kitchen-parts', 'kitchen-extras', 'things'], 3: ['study', 'study-parts', 'study-extras', 'things'], 4: ['landing-bare', 'landing-parts', 'things'], 5: ['dining-bare', 'chandelier', 'dancers', 'gramophone', 'things'], 6: ['bedroom', 'dancers', 'walkers', 'guests', 'papers', 'things'] };
 let warmed = { g: 0, list: [], at: 0 };
 const tray = document.createElement('canvas').getContext('2d');
 function warmUp(t) {
-  if (warmed.g !== S.g) { warmed = { g: S.g, at: t + 900, list: [...PLACES[S.k].flatMap(n => [n, n + '-spirit']), 'spook', 'kid', 'girl-coat-moves', ...(S.k === 1 ? ['kid-table', 'girl-coat-table'] : [])] }; tray.canvas.width = 1700; tray.canvas.height = 1100; }
+  if (warmed.g !== S.g) { warmed = { g: S.g, at: t + 900, list: [...PLACES[S.k].flatMap(n => [n, n + '-spirit']), 'spook', 'kid', 'girl-coat-moves', ...(S.k === 1 ? ['kid-table', 'girl-coat-table'] : S.k === 5 ? ['kid-dance', 'girl-coat-dance', 'spook-dance'] : [])] }; tray.canvas.width = 1700; tray.canvas.height = 1100; }
   if (t < warmed.at || !warmed.list.length) return;
   warmed.at = t + 160;
   const i = pic(warmed.list.shift()); if (i) tray.drawImage(i, 0, 0);
