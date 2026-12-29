@@ -25,12 +25,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--rust);outline-o
 button.main{background:var(--rust);border-color:var(--rust);color:#fff6e6}
 button.main:hover{background:#7a3420}
 button:disabled{opacity:.5;cursor:default}
-kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;padding:3px 6px;margin-right:2px;background:#f6efdf}
-.ctl{display:flex;gap:4px 16px;flex-wrap:wrap;flex:1;min-width:0}
-.ctl span{white-space:nowrap}
-.tag{position:fixed;background:var(--card);padding:4px 10px 5px;border-radius:3px;font-size:14px;line-height:1.3;pointer-events:none}
-.tag b{margin-right:7px;overflow-wrap:anywhere}
-.tag span{color:var(--soft)}
+/* on the play screen: each player's name on a small wooden plaque, and their keys beside it until they know them */
+.hud{position:fixed;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;pointer-events:none;--brass:196,160,103;--wood:linear-gradient(#3b281a,#23160d);--key:linear-gradient(#e0c48e,#ad8748);--cut:#160e09;--word:#efe4cb;--dim:#c9ad7c}
+.hud.cold{--brass:141,165,190;--wood:linear-gradient(#2c3b45,#18232a);--key:linear-gradient(#c3d3e0,#8099ae);--cut:#0f171c;--word:#dfe8ee;--dim:#a3b8c6}
+.ctl{display:flex;gap:7px 15px;flex-wrap:wrap;min-width:0;opacity:0;transform:translateY(-5px);transition:opacity .7s,transform .7s;font:17px/1 FellItalic,Georgia,serif;color:var(--word);text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8)}
+.ctl.on{opacity:1;transform:none}
+.ctl span{white-space:nowrap;transition:opacity .5s}.ctl .done{opacity:.42}
+.ctl kbd{display:inline-block;min-width:21px;margin-right:4px;padding:3px 6px 4px;border-radius:4px;text-align:center;font:14px/1 Fell,Georgia,serif;color:#2a1b10;background:var(--key);box-shadow:0 2px 0 var(--cut);text-shadow:none}
+.tag{position:relative;max-width:100%;padding:5px 17px 6px;border-radius:4px;background:var(--wood);box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 3px rgba(var(--brass),.2),0 0 0 1px rgba(var(--brass),.42),0 3px 9px rgba(0,0,0,.55);line-height:1.15;color:var(--word)}
+.tag::before,.tag::after{content:"";position:absolute;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:rgba(var(--brass),.75);box-shadow:0 1px 1px #000}.tag::before{left:6px}.tag::after{right:6px}
+.tag b{margin-right:8px;overflow-wrap:anywhere;font:400 17px/1.1 Fell,Georgia,serif;letter-spacing:.02em}
+.tag span{font:15px/1.1 FellItalic,Georgia,serif;color:var(--dim)}
 /* the storyteller: one line at a time, in the strip under each room */
 .line1{position:fixed;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center;font:clamp(18px,1.75vw,25px)/1.12 FellItalic,Georgia,serif;color:#f0e6cf;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .45s}
 .line1.on{opacity:1}
@@ -390,16 +395,19 @@ form input{flex:1;min-width:0;border:1px solid var(--ink);background:#f6efdf;bor
 form input::placeholder{text-transform:none;color:#86775f}
 .card form button{width:auto}
 #err{margin:14px 0 0;color:var(--rust)}
-#bar{position:fixed;left:0;right:0;top:0;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:7px 10px 7px 14px;background:var(--card);font-size:15px}
-#bar button{padding:4px 11px}
-#status{flex:1;min-width:150px}
-#bar.two #ctlalive{flex:0 0 calc(50% - 21px)}
-#bar .quiet{margin-left:auto}
-#code{font-weight:700;letter-spacing:.09em;user-select:text;-webkit-user-select:text}
+#bar{position:fixed;right:0;top:0;display:flex;gap:7px;padding:8px 9px 8px 4px;pointer-events:none}
+#bar button{pointer-events:auto;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;color:#d8c194;background:linear-gradient(#3b281a,#23160d);box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 0 0 1px rgba(196,160,103,.42),0 3px 9px rgba(0,0,0,.5);font:19px/1 Fell,Georgia,serif;opacity:.78;transition:opacity .2s,color .2s}
+#bar button:hover,#bar button:focus-visible{opacity:1;color:#fff0cf}#bar button:focus-visible{outline:2px solid #e8c37a;outline-offset:3px}
+#bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#bar .mute{color:#8f7f63}
+@media (pointer:coarse){#bar button{width:42px;height:42px}#bar #help{display:none}}
+#notice{position:fixed;left:50%;top:54px;translate:-50% 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;width:max-content;max-width:calc(100vw - 20px);padding:9px 18px 10px;border-radius:5px;background:linear-gradient(#3b281a,#23160d);box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 0 0 1px rgba(196,160,103,.5),0 8px 26px rgba(0,0,0,.6);font:18px/1.2 FellItalic,Georgia,serif;color:#efe4cb;text-align:center}
+#code{font:400 21px/1 Fell,Georgia,serif;color:#f0cf8e;letter-spacing:.12em;user-select:text;-webkit-user-select:text}
+#notice button{padding:5px 12px;border-color:rgba(196,160,103,.6);font-size:16px;color:#f0cf8e}#notice button:hover{background:rgba(196,160,103,.18)}
 #pads{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
 #pads div{display:flex;gap:8px}
 #pads .use{font-size:17px}
-#pads button{pointer-events:auto;width:58px;height:58px;padding:0;font-size:24px;background:rgba(233,223,200,.82);touch-action:none}
+#pads button{pointer-events:auto;width:58px;height:58px;padding:0;font-size:23px;color:#e6cf9f;border:0;border-radius:9px;background:linear-gradient(rgba(66,46,30,.9),rgba(35,22,13,.9));box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 1px rgba(196,160,103,.5),0 3px 9px rgba(0,0,0,.5);touch-action:none}#pads button:active{color:#fff3d6;background:#6b4a2c}
+#pads .use{font-family:Fell,Georgia,serif}
 </style>
 </head>
 <body>
@@ -444,18 +452,15 @@ form input::placeholder{text-transform:none;color:#86775f}
   <p id="turn"></p>
 </div>
 
+<div class="hud" id="hudalive"><div class="tag" id="tagalive" hidden><b></b><span></span></div><div class="ctl" id="ctlalive"></div></div>
+<div class="hud cold" id="hudghost"><div class="tag" id="tagghost" hidden><b></b><span></span></div><div class="ctl" id="ctlghost"></div></div>
+<div id="notice" hidden><span id="status" role="status"></span><span id="code"></span><button id="copy" type="button">Copy link</button></div>
 <div id="bar" hidden>
-  <span id="status" role="status"></span>
-  <span id="code"></span>
-  <button id="copy" type="button">Copy link</button>
-  <div class="ctl" id="ctlalive"></div>
-  <div class="ctl" id="ctlghost"></div>
-  <button class="quiet" type="button"></button>
-  <button id="leave" type="button">Leave</button>
+  <button id="help" type="button" title="Show the keys (H)" aria-label="Show the keys">?</button>
+  <button class="quiet icon" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9.200c1.300 1.700 1.300 3.900 0 5.600M18.300 6.700c2.700 3.200 2.700 7.400 0 10.600"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+  <button id="leave" type="button" title="Leave" aria-label="Leave the game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H5.500v16H13M10 12h10M16.500 8.500L20 12l-3.500 3.500"/></svg></button>
 </div>
 
-<div class="tag" id="tagalive" hidden><b></b><span></span></div>
-<div class="tag" id="tagghost" hidden><b></b><span></span></div>
 <div class="line1" id="linealive" role="status"></div>
 <div class="line1" id="lineghost" role="status"></div>
 
@@ -1705,6 +1710,7 @@ const letGo = () => Object.values(held).forEach(h => Object.assign(h, noKeys));
 addEventListener('keydown', e => {
   const k = KEYS[e.code];
   if (mode === 'lobby') return lobbyKey(e);
+  if (e.code === 'KeyH' && playing() && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) askKeys();
   if (!k || !mode || !$('win').hidden || e.target.tagName === 'BUTTON' && k[1] === 'use' || e.metaKey || e.ctrlKey || e.altKey) return;
   held[k[0]][k[1]] = true; e.preventDefault();
 });
@@ -2063,18 +2069,15 @@ function showLobby() {
 }
 function toLobby() {
   mode = 'lobby'; letGo();
-  $('win').hidden = $('bar').hidden = $('pads').hidden = true; $('err').hidden = true; $('lobbyLeave').lastChild.textContent = 'Leave'; $('bookTitle').textContent = 'Choose your guest'; net.starting = false; tell1('');
+  $('win').hidden = $('bar').hidden = $('notice').hidden = $('pads').hidden = true; $('err').hidden = true; $('lobbyLeave').lastChild.textContent = 'Leave'; $('bookTitle').textContent = 'Choose your guest'; net.starting = false; tell1('');
   $('roomCode').textContent = net.code; $('copyRoom').textContent = canLink ? 'Copy link' : 'Copy code';
   showLobby(); showSetup(false);
 }
 function showStatus() {                    // the code shows only while someone is missing; after that, just the controls
   if (mode === 'lobby') return showLobby();
   const n = net, on = mode === 'online' && n, together = !on || (n.up && n.friend && !n.away);
-  $('bar').classList.toggle('two', mode === 'local' && innerWidth > 760);
-  $('status').hidden = together;
+  $('notice').hidden = together; $('status').hidden = together;
   $('code').hidden = $('copy').hidden = !on || n.friend || !n.up;
-  $('ctlalive').hidden = !(mode === 'local' || (on && together && n.role === 'alive'));
-  $('ctlghost').hidden = !(mode === 'local' || (on && together && n.role === 'ghost'));
   if (on) $('status').textContent = !n.up ? 'Connection lost, trying again…' : n.friend ? 'Your friend has switched to something else.'
     : n.seen ? 'Your friend dropped out. Their place is saved.' : 'Waiting for your friend. Send them the code.';
   size();
@@ -2083,13 +2086,32 @@ function controls(role) {
   const local = mode === 'local', a = ['A', 'D', 'W', 'S', 'E'], b = ['\u2190', '\u2192', '\u2191', '\u2193', 'Enter'];
   const k = local ? (role === 'alive' ? a : b) : a, ghost = role === 'ghost';
   const rows = [[k[0] + ' ' + k[1], 'move'], [k[2], ghost ? 'float up' : 'jump, climb'], [k[3], ghost ? 'sink' : 'climb down'], [k[4], ghost ? 'hold, mark' : 'hold']];
-  if (!local) rows.push(['', 'or arrows and Enter']);
   $('ctl' + role).replaceChildren(...rows.map(([keys, what]) => {
     const s = document.createElement('span');
     keys.split(' ').filter(Boolean).forEach(x => { const e = document.createElement('kbd'); e.textContent = x; s.append(e); });
-    s.append(' ' + what); return s;
+    s.append(what); return s;
   }));
 }
+/* The keys stay up until their player has tried them, come back when somebody is stuck for a long time, and whenever H or the ? is pressed. */
+const tried = { alive: {}, ghost: {} }, keysUp = { alive: 0, ghost: 0 };
+let asked = 0;
+const WAYS = [['left', 'right'], ['up'], ['down'], ['use']];
+function showKeys(now) {
+  const see = playing() && !opening() && !ended() && $('notice').hidden && $('pads').hidden && !(S.k === 5 && dancing());
+  for (const r of ['alive', 'ghost']) {
+    const mine = see && (mode === 'local' || net && net.role === r && net.up), el = $('ctl' + r), my = tried[r], k = mode !== 'local' ? anyKeys() : r === 'alive' ? held.wasd : held.arrows;
+    if (my.g !== S.g) { my.g = S.g; keysUp[r] = 0; }
+    if (mine) {
+      if (!keysUp[r]) keysUp[r] = now + 7000;                                               // a reminder at the start of every chapter
+      WAYS.forEach((w, i) => { if (!my[i] && w.some(x => k[x])) { my[i] = true; keysUp[r] = Math.max(keysUp[r], now + 1600); } });
+    }
+    const wait = stuck[r][stage(r)], on = !!mine && (now < asked || now < keysUp[r] || !(my[0] && my[1] && my[3]) || wait > STUCK && wait < STUCK + 14);
+    if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
+    [...el.children].forEach((e, i) => { const d = !!my[i] && now > asked && !(wait > STUCK); if (e.classList.contains('done') !== d) e.classList.toggle('done', d); });
+  }
+}
+const askKeys = () => { const t = performance.now(); asked = asked > t ? 0 : t + 9000; };
+$('help').onclick = () => { askKeys(); $('help').blur(); };
 function play(m) {
   mode = m; letGo(); clearTimeout(sliding);
   if (document.activeElement) document.activeElement.blur();
@@ -2126,6 +2148,7 @@ function tags() {                          // each half says who it belongs to a
     if (t.firstChild.textContent !== who) t.firstChild.textContent = who;
     if (t.lastChild.textContent !== where) t.lastChild.textContent = where;
   }
+  showKeys(performance.now());
   $('pads').style.visibility = opening() ? 'hidden' : '';
   const won = playing() && ended() && chapterOver();
   if ($('win').hidden === won) {
@@ -2158,7 +2181,7 @@ function toMenu(msg) {
   resetRound(newRound('alive'));
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   if ($('menu').hidden || $('menu').inert) panel('home');
-  showMenu(); $('win').hidden = true; $('bar').hidden = $('pads').hidden = true;
+  showMenu(); $('win').hidden = true; $('bar').hidden = $('notice').hidden = $('pads').hidden = true;
   $('err').hidden = !msg; $('err').textContent = msg || '';
   size();
 }
@@ -2250,18 +2273,18 @@ const cv = $('c'), g = cv.getContext('2d');
 let vw = 0, vh = 0, topGap = 0, lowGap = 0;
 function size() {
   const d = Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(5.2e6 / (innerWidth * innerHeight))));      // as sharp as the screen, up to a limit: a huge screen would be four times the work
-  vw = innerWidth; vh = innerHeight; topGap = $('bar').hidden ? 0 : $('bar').offsetHeight;
+  vw = innerWidth; vh = innerHeight; topGap = 0;
   lowGap = $('pads').hidden ? 0 : 84;
   $('speaker').style.bottom = lowGap + 'px'; $('opening').style.paddingTop = topGap + 14 + 'px'; $('opening').style.setProperty('--bar', topGap + 'px');
   halves().forEach(([r, x, y, w, h]) => {
-    Object.assign($('tag' + r).style, { left: x + 8 + 'px', top: y + 8 + 'px', maxWidth: w - 16 + 'px' });
+    Object.assign($('hud' + r).style, { left: x + 11 + 'px', top: y + 10 + 'px', width: w - 22 - (y < 1 && x + w > vw - 9 ? 132 : 0) + 'px' });       // room for the corner buttons
     Object.assign($('line' + r).style, { left: x + 'px', top: y + h - strip(w) + 'px', width: w + 'px', height: strip(w) + 'px' });
   });
   cv.width = Math.round(vw * d); cv.height = Math.round(vh * d); g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingQuality = 'high';
 }
 addEventListener('resize', size);
 function halves() {
-  const h = vh - topGap - lowGap, gap = 6;
+  const h = vh - topGap - lowGap, gap = 4;
   if (vw >= h) { const w = (vw - gap) / 2; return [['alive', 0, topGap, w, h], ['ghost', w + gap, topGap, w, h]]; }
   const k = (h - gap) / 2; return [['alive', 0, topGap, vw, k], ['ghost', 0, topGap + k + gap, vw, k]];
 }
@@ -2280,6 +2303,46 @@ function roomOf(role) {                    // a little stickiness at each edge, 
   const col = clamp(Math.floor(p.x / 800), 0, 2);
   if (c.col === undefined || (col !== c.col && Math.abs(p.x - 800 * Math.max(col, c.col)) > 14) || Math.abs(col - c.col) > 1) c.col = col;
   return rooms[(c.up ? 0 : 3) + c.col];
+}
+/* Above the room, a boarded ceiling going up into the dark. Below it, the panelled front of the floor. Both are cut from the painted landing, once. */
+const trims = {}, ABOVE_ROOM = 150, BELOW_ROOM = 90;
+function trim(spirit) {
+  const art = pic(spirit ? 'landing-bare-spirit' : 'landing-bare'); if (!art) return null;
+  const key = spirit ? 'cold' : 'warm'; if (trims[key]) return trims[key];
+  const make = (h, f) => { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = ROOM.w * 2; c.height = h * 2; q.scale(2, 2); f(q); return c; }, k = art.naturalWidth / 800, ink = spirit ? '16,24,29' : '20,14,10', W2 = ROOM.w, mid = W2 / 2;
+  const fade = (q, y0, y1, h) => { q.globalCompositeOperation = 'destination-out'; const f = q.createLinearGradient(0, y0, 0, y1); f.addColorStop(0, '#000'); f.addColorStop(.35, 'rgba(0,0,0,.72)'); f.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = f; q.fillRect(0, 0, W2, h); };
+  const up = make(ABOVE_ROOM, q => {
+    const H = ABOVE_ROOM;
+    q.save(); q.translate(0, H); q.scale(1, -1); q.drawImage(art, 0, 259 * k, 800 * k, 40 * k, 0, 0, W2, H); q.restore();          // the floorboards, turned over
+    q.fillStyle = `rgba(${ink},.42)`; q.fillRect(0, 0, W2, H);
+    const wood = spirit ? ['#3c4d56', '#2a3840', '#141c21'] : ['#4a3221', '#33220f', '#150d07'];
+    for (const at of [-.92, -.55, -.18, .18, .55, .92]) {                                       // beams, running out over your head
+      const x0 = mid + at * W2 * .5, x1 = mid + at * W2 * .5 * 2.1, a = 7, b = 19; q.beginPath(); q.moveTo(x0 - a, H); q.lineTo(x1 - b, 0); q.lineTo(x1 + b, 0); q.lineTo(x0 + a, H); q.closePath(); q.fillStyle = wood[1]; q.fill();
+      const s = at < 0 ? 1 : -1; q.beginPath(); q.moveTo(x0 + s * a, H); q.lineTo(x1 + s * b, 0); q.lineTo(x1 + s * (b - 9), 0); q.lineTo(x0 + s * (a - 3.5), H); q.closePath(); q.fillStyle = wood[0]; q.fill();
+      q.strokeStyle = wood[2]; q.lineWidth = 1.4; for (const e of [-1, 1]) { q.beginPath(); q.moveTo(x0 + e * a, H); q.lineTo(x1 + e * b, 0); q.stroke(); }
+    }
+    const y = H - 62, bar = q.createLinearGradient(0, y, 0, y + 17); bar.addColorStop(0, wood[1]); bar.addColorStop(.7, wood[0]); bar.addColorStop(1, wood[2]); q.fillStyle = `rgba(${ink},.5)`; q.fillRect(0, y + 17, W2, 7); q.fillStyle = bar; q.fillRect(0, y, W2, 17); q.strokeStyle = wood[2]; q.lineWidth = 1.4; q.strokeRect(-3, y, W2 + 6, 17);      // and one across them
+    const near = q.createLinearGradient(0, H - 26, 0, H); near.addColorStop(0, `rgba(${ink},0)`); near.addColorStop(1, `rgba(${ink},.7)`); q.fillStyle = near; q.fillRect(0, H - 26, W2, 26);
+    fade(q, 0, H * .92, H);
+  });
+  const down = make(BELOW_ROOM, q => {
+    q.drawImage(art, 130 * k, 174 * k, 640 * k, 78 * k, 0, 0, W2, 84); q.fillStyle = `rgba(${ink},.5)`; q.fillRect(0, 0, W2, BELOW_ROOM);
+    fade(q, 74, 0, BELOW_ROOM);
+  });
+  return trims[key] = { up, down };
+}
+function surround(spirit, c, deep) {
+  const t = trim(spirit); if (!t) return;
+  if (seen.y < c.y - 1) g.drawImage(t.up, c.x, c.y - ABOVE_ROOM, ROOM.w, ABOVE_ROOM + .5);
+  if (seen.y + seen.h > c.y + deep + 1) g.drawImage(t.down, c.x, c.y + deep - .5, ROOM.w, BELOW_ROOM);
+}
+function cornice(spirit) {                 // the moulding where the wall meets the ceiling
+  const r = roomOf(spirit ? 'ghost' : 'alive'), x = r.x - 15, y = r.y - 10; if (S.k === 1 && r.y > 60) return;                   // in the first chapter there are holes up there
+  if (S.k === 2) rect([2064, UP + 26, 72, 17], spirit ? '#172126' : '#2d241e');
+  const c = spirit ? ['#1b262c', '#4a5d67', '#33434b', '#5f7480', '#0f171b'] : ['#1f140c', '#5c4029', '#3d2919', '#77553a', '#120b06'];
+  rect([x, y, ROOM.w, 16], c[2]); rect([x, y, ROOM.w, 3], c[1]); rect([x, y + 3, ROOM.w, 1], c[4]); rect([x, y + 10, ROOM.w, 3], c[3]); rect([x, y + 13, ROOM.w, 2], c[1]); rect([x, y + 15, ROOM.w, 1.4], c[4]);
+  g.fillStyle = c[0]; for (let i = 5; i < ROOM.w; i += 10) g.fillRect(x + i, y + 5, 5, 4);
+  const f = g.createLinearGradient(0, y + 16, 0, y + 32); f.addColorStop(0, 'rgba(0,0,0,.42)'); f.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = f; g.fillRect(x, y + 16, ROOM.w, 16);
 }
 function half(role, x, y, w, h, dt) {
   const p = P[role], spirit = role === 'ghost', room = roomOf(role), c = cams[role], tall = h - strip(w);
@@ -2300,6 +2363,7 @@ function half(role, x, y, w, h, dt) {
   rect([x, y, w, h], spirit ? '#11191d' : '#17120e');
   g.save(); g.beginPath(); g.rect(x, y, w, tall); g.clip();
   g.translate(x, y); g.scale(z, z); g.translate(-seen.x + shudder(), -seen.y + shudder(1));
+  surround(spirit, c, deep);
   g.beginPath(); g.rect(c.x, c.y, ROOM.w, deep); g.clip();                                   // nothing outside the window shows
   (spirit ? spiritHouse : aliveHouse)(c.x, c.y, ROOM.w, deep);
   if (spirit && home6()) { g.save(); g.globalAlpha = home6(); aliveHouse(c.x, c.y, ROOM.w, deep); g.restore(); }       // the ghost's half turns into the real house
@@ -2398,7 +2462,6 @@ function kitchen(spirit) {
   const line = spirit ? '#dee8de' : '#2d1c11', t = performance.now() / 1000, gold = '#d9b36a';
   const [dx, dy, dw, dh] = SHUT[2][0];
   if (!thing('door', spirit, dx + 1, dy, dw - 2, dh)) rect([dx + 3, dy, dw - 6, dh], spirit ? '#26343a' : '#99704a');
-  rect([SHUT[2][1][0], UP, 60, 40], spirit ? '#172126' : '#2d241e');
   // the crank on the stove
   wallPipe([[1766, STOVE.y], [STOVE.x, STOVE.y]], spirit); windingPost(STOVE.x, STOVE.y, 670, spirit);
   g.save(); g.translate(STOVE.x, STOVE.y); g.rotate(turned); if (!thing('crank', spirit, -13, -13, 50, 27)) { g.lineWidth = 6; path([[0, 0], [24, 0]]); } g.restore();
@@ -2582,7 +2645,7 @@ function studyRoom(spirit) {
   const t = performance.now() / 1000, line = spirit ? '#141c20' : '#1c120b', [dx, dy, dw, dh] = SHUT[3][0], art = pic(spirit ? 'study-spirit' : 'study');
   const sheet = pic(spirit ? 'study-parts-spirit' : 'study-parts'), put = ([x, y, w, h], tx, ty) => g.drawImage(sheet, x, y, w, h, tx, ty, w / 9, h / 9);
   if (!thing('door', spirit, dx + 1, dy, dw - 2, dh)) rect([dx + 3, dy, dw - 6, dh], spirit ? '#26343a' : '#99704a');
-  rect([2070, UP, 60, 40], spirit ? '#172126' : '#2d241e'); 
+  rect([2066, UP, 68, 41], spirit ? '#172126' : '#2d241e'); if (spirit) rect([2066, UP - 1.5, 68, 3], '#46555c'); 
   if (sheet) put(STUDY.hatch, 2070, UP - 2.4); else { rect([2072, UP + 1, 56, 7], spirit ? '#4d5f67' : '#6b4c30'); rect([2095, UP + 3, 10, 3], line); }
   if (art) {
     const k = art.naturalWidth / 800, copy = (x, y, w, h, tx, ty) => g.drawImage(art, x * k, y * k, w * k, h * k, 1600 + tx, 60 + ty, w, h);
@@ -3299,7 +3362,7 @@ function aliveHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(3, 7)) rect([s[0], s[1], s[2], 7], '#66492f');                                // floorboards
   rect(crack, '#3d3028');
   g.strokeStyle = '#120d0a'; g.lineWidth = 4; path(crackLine);
-  boards(false); doorway(false); clock(false); looseHandle(false); guestBook(false);
+  boards(false); cornice(false); doorway(false); clock(false); looseHandle(false); guestBook(false);
   if (S.k === 2) kitchen(false);
   if (S.k === 3) studyRoom(false);
   if (S.k === 4) landing(false);
@@ -3330,7 +3393,7 @@ function spiritHouse(cx, cy, cw, ch) {
   for (const s of solids.slice(4)) g.strokeRect(s[0], s[1], s[2], s[3]);
   g.strokeRect(0, 60, W, 640);
   if (S.k === 1) crackLight(); else { g.strokeStyle = '#0c1215'; g.lineWidth = 4; path(crackLine); }
-  boards(true); doorway(true); clock(true); looseHandle(true); guestBook(true);
+  boards(true); cornice(true); doorway(true); clock(true); looseHandle(true); guestBook(true);
   if (S.k === 2) kitchen(true);
   if (S.k === 3) studyRoom(true);
   if (S.k === 4) landing(true);
@@ -3916,7 +3979,7 @@ function frame(t) {
   if (mode === 'local' || net.isHost) if (judge(Date.now()) && net) net.room.child('state').set(S).catch(() => {});
   animate(dt); walked(dt); tags(); speak(dt); showSpeaker(); showOpening(); listen(dt);
   if (opening() && $('opening').classList.contains('on')) { showCast(t); warmUp(t); return; }  // the story page covers everything, so there's nothing to draw behind it
-  g.fillStyle = '#e9dfc8'; g.fillRect(0, 0, vw, vh);
+  g.fillStyle = '#080605'; g.fillRect(0, 0, vw, vh);
   for (const [r, x, y, w, h] of halves()) half(r, x, y, w, h, dt);
 }
 let grumble = '';
