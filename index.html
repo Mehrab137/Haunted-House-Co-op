@@ -1066,7 +1066,7 @@ const TRUNK = [1136, 306, 116, 54], RACK = { x: 1286, y: 150, w: 116 }, RAIL = [
 const SLIPS = .55, GRIP = 2.7, REST = 1.4, NOTCH = 1300;                    // how long the ghost can hold on and has to rest (seconds), and how long one notch of the shutter takes (ms)
 let gale;                                  // wind: how hard it blows, 0 to 1. grip: what the ghost has left. auto: seconds the storm still has hold of the umbrella
                                            // Only for show: shut how far the curtain is drawn, drop how far the shutter is down, open the umbrella, leaves
-const newGale = () => ({ wind: 1, grip: 1, tired: 0, auto: 0, flown: false, used: false, shut: 0, drop: 0, open: 0, leaves: Array.from({ length: 22 }, (_, i) => ({ x: 900 + i * 31, y: UP - 2, a: i, v: .75 + (i * .618 % 1) * .5 })) });
+const newGale = () => ({ wind: 1, grip: 1, tired: 0, auto: 0, blown: 0, slid: 0, flown: false, used: false, shut: 0, drop: 0, open: 0, leaves: Array.from({ length: 22 }, (_, i) => ({ x: 900 + i * 31, y: UP - 2, a: i, v: .75 + (i * .618 % 1) * .5 })) });
 const onRack = p => p.y <= RACK.y + 1 && p.x > RACK.x - 16 && p.x < RAIL[0];
 const sheltered = (x, y) => y > TRUNK[1] + 8 && x > TRUNK[0] + TRUNK[2] - 4 && x < TRUNK[0] + TRUNK[2] + 72;
 const windOn = p => S.k === 4 && !sheltered(p.x, p.y) ? gale.wind : 0;
@@ -1079,6 +1079,8 @@ function tendGale(dt) {
   } else { v.tired = Math.max(0, v.tired - dt); v.grip = Math.min(1, v.grip + dt / REST); }
   v.wind = toward(v.wind, storm && !holding ? 1 : 0, dt * (holding ? 5 : 2.4));
   v.auto = Math.max(0, v.auto - dt);
+  if (!opening() && (v.blown || !S.n && a.f < 0 && windOn(a) > .5)) v.blown += dt;             // the first time they lean into it, and get nowhere
+  if (v.slid || holding && v.grip < SLIPS) v.slid += dt;                                       // the first time the curtain gets away
   if (S.n === 1 && !v.flown && windOn(a) > .5) { v.flown = true; v.auto = 2.3; }
   if (S.n > 1) v.flown = true;
   if (a.holding === BROLLY.id && !v.auto) v.used = true;
@@ -1429,10 +1431,12 @@ const ASIDES = { 2: { 3: [.6, 5.2, 'The Cook', 'Splendid! Now the bell. Oh. Who 
 } };     // said in the middle of a chapter, when n gets there
 const CRACKED = [[.15, 6.8, 'ghost', 'Stop! Step back. I go right through the rotten ones. Let me feel for the solid ones.']];
 const FELL = [[.9, 3.5, 'human', 'That one was solid a minute ago!'], [3.8, 7.2, 'ghost', 'It was. Then the house shook. Oh! Look what you landed on.']];
+const BLOWN = [.35, 4.2, 'human', 'Oh no, it\u2019s too windy! I can\u2019t move!'], SLID = [0, 2.6, 'ghost', 'It\u2019s slipping!'];
 const GONE = [[4.3, 6.9, 'human', 'Oh no! The handle fell off!'], [7.1, 9.6, 'ghost', 'Let\u2019s find it!']];     // once they've heard it land
 let sinceCrack = 0, sinceFall = 0;         // seconds, for the first two
 const FICKLE = [.3, 4.4, 'The Cook', 'Ah. That one never could make up its mind.'];
 function aside() {
+  if (S.k === 4 && !ended()) return gale.slid && gale.slid < SLID[1] ? SLID : !S.n && gale.blown > BLOWN[0] && gale.blown < BLOWN[1] ? BLOWN : null;
   if (S.k === 1) { const [t, list] = sinceFall && S.n === 1 ? [sinceFall, FELL] : S.n === 1 ? [loose, GONE] : !S.n && !S.f ? [sinceCrack, CRACKED] : [0, []]; return list.find(x => t > x[0] && t < x[1]) || null; }
   if (S.k === 2 && S.n === 2 && S.f) return stove.changed > FICKLE[0] && stove.changed < FICKLE[1] ? FICKLE : null; let a = !ended() && (ASIDES[S.k] || {})[S.n]; const t = S.k === 6 ? night.since : S.k === 5 ? ball.since : S.k === 3 ? study.since : stove.since; if (a && a[0].length) a = a.find(x => t < x[1]); return a && t > a[0] && t < a[1] ? a : null; }
 function showSpeaker() {
@@ -3521,7 +3525,7 @@ const LOOPS = {                            // file, exact length in seconds, how
 };
 const HITS = {                             // how loud each one is; a list means pick a different one each time
   step: [.3, 'step_1', 'step_2', 'step_3'], land: [.4, 'jump_land_1', 'jump_land_2'], rung: [.3, 'ladder_1', 'ladder_2', 'ladder_3'], ladder: [.75, 'ladder_down'],
-  whoosh: [.16, 'ghost_whoosh'], chalk: [.35, 'chalk'], bolt: [.6, 'bolt'], falls: [.8, 'handle_fall'], door: [.4, 'door'], snap: [.7, 'wood_snap'],
+  whoosh: [.16, 'ghost_whoosh'], chalk: [.35, 'chalk'], bolt: [.6, 'bolt'], falls: [.8, 'handle_fall'], shutter: [.85, 'shutter'], door: [.4, 'door'], snap: [.7, 'wood_snap'],
   strike: [.6, 'clock_strike_once'], twelve: [.45, 'clock_strike_12'],
   tap: [.4, 'tap'], page: [.5, 'book_open'], quill: [.28, 'quill'], chime: [.34, 'chime'],
   tick: [.9, 'clock_tick'], blow: [.6, 'candle_out'], waltz: [.8, 'waltz_last'], bell: [.6, 'coach_bell'], coach: [.7, 'coach'], steam: [.7, 'steam'], flutter: [.6, 'flutter']
@@ -3666,7 +3670,7 @@ function listen(dt) {                      // spots what has just changed, and p
     else hit('strike', LETTER, .3);
   }
   else if (now.pans > was.pans && now.pans < 4) S.k === 4 ? hit(was.pans ? 'bolt' : 'chalk', was.pans ? WINCH : STAND) : hit('strike', PANS[1], .3);
-  if (S.k === 4 && now.pans === 4 && was.pans < 4) { hit('door', CURTAIN, 2); hit('land', CURTAIN, 2); }
+  if (S.k === 4 && now.pans === 4 && was.pans < 4) hit('shutter');
   if (now.slips && !was.slips) { hit('rung', CURTAIN, 1.6); hit('whoosh', CURTAIN, 1.2); }
   if (now.home5 && !was.home5) hit('strike', GLASS, .3); else if (now.now5 && !was.now5 && !ready()) hit('rung', RING, .8);
   if (now.breath && !was.breath) hit('blow');

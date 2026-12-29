@@ -40,7 +40,8 @@ http://creativecommons.org/publicdomain/zero/1.0/
 footsteps.wav     ->  step_1, step_2, step_3
   Nox_Sound        https://freesound.org/people/Nox_Sound/sounds/533044/
 ladder.wav        ->  ladder_1, ladder_2, ladder_3, ladder_down (with jump_land_1),
-                      handle_fall (with bolt, jump_land_1 and ghost_whoosh)
+                      handle_fall (with bolt, jump_land_1 and ghost_whoosh),
+                      shutter (with bolt, jump_land_1 and jump_land_2)
   MalMan35         https://freesound.org/people/MalMan35/sounds/344196/
 ghost_whoosh.mp3  ->  ghost_whoosh
   Mikes-MultiMedia https://freesound.org/people/Mikes-MultiMedia/sounds/349698/
