@@ -95,16 +95,15 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 .panel{width:min(400px,100%)}
 .panel h2{font:400 30px/1.1 Fell,Georgia,serif;margin:0 0 14px}
 .panel .field{color:#cfc5ae}
-.panel input,.foot input{color:var(--ink)}
-.panel button,.foot button,.room button{border-color:#cfc5ae;color:#efe6d0}
-.panel button:hover,.foot button:hover,.room button:hover{background:rgba(239,230,208,.14)}
+.panel input{color:var(--ink)}
+.panel button{border-color:#cfc5ae;color:#efe6d0}
+.panel button:hover{background:rgba(239,230,208,.14)}
 .panel button.main{background:var(--rust);border-color:var(--rust);color:#fff6e6}
 .panel button.main:hover{background:#a64a2c}
 .row{display:flex;gap:10px;margin-top:14px}
 .end{position:relative;z-index:2;display:flex;align-items:center;gap:8px 18px;padding:12px clamp(22px,6.5vw,110px) calc(16px + env(safe-area-inset-bottom))}
 .end .quiet{flex:none;font-size:18px;padding:8px 16px;border-color:#8d8370;color:#efe6d0;background:rgba(23,21,18,.55)}.end .quiet:hover{background:rgba(239,230,208,.14)}
 .credits{margin:0;font-size:12px;line-height:1.4;color:#b3a994}.credits a{color:#cfc5ae}
-@media (max-height:480px){.foot .credits{display:none}}
 #menu #err{color:#ffc9a8;margin:0;max-width:46ch}
 /* Each chapter opens with a conversation: framed faces and speech bubbles, over the room it happens in. Chapter 1 stops at the guest book to sign it */
 #opening{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:60px 18px 18px;background:#15120f;color:#efe6d0;text-align:center;opacity:0;visibility:hidden;overflow:hidden;transition:opacity .9s,visibility .9s;touch-action:none;cursor:pointer}
@@ -211,147 +210,167 @@ kbd{font:700 13px/1 Georgia,serif;border:1px solid var(--ink);border-radius:3px;
 #turn{position:relative;margin:0;font-size:16px;color:#d9b36a;min-height:1.5em}
 #chapter{position:relative;margin:0;font:400 clamp(17px,2vw,22px)/1.2 Fell,Georgia,serif;color:#d9b36a}
 #opening[data-ch="1"] #chapter{display:none}
-/* The setup screen: the real house on the left, the ghost house on the right, and one line down the middle where they meet.
-   --mid   the middle column      --cx  how far each character stands from their edge of the screen
-   --foot  the strip at the bottom --base from the bottom of the screen up to their feet      --hh  the height of the room picture */
-#lobby{--mid:clamp(270px,25vw,350px);--cx:calc((100vw - var(--mid))/4);--foot:64px;--base:224px;--hh:calc((100vh - var(--base))/.93);--slide:1.15s cubic-bezier(.45,.05,.2,1) .12s;position:fixed;inset:0;color:#efe6d0;overflow:hidden}
-@supports (height:100dvh){#lobby{--hh:calc((100dvh - var(--base))/.93)}}
-.side,.side:hover{background:#1a120d}
-.side{position:absolute;top:0;bottom:0;left:0;width:50%;border:0;border-radius:0;padding:0;color:#efe6d0;text-align:center;overflow:hidden;transition:translate var(--slide),filter .3s;filter:brightness(.5) saturate(.7)}
-.side.on,.side.on:hover,.sofa .side,.sofa .side:hover{filter:none}
-.side:hover{filter:brightness(.8)}
-.side:disabled{opacity:1}
-.side:focus-visible{outline-offset:-6px;outline-color:#d9b36a}
-#sideGhost,#sideGhost:hover{left:50%;--cx:calc(50vw - (100vw - var(--mid))/4);background:#10171b}
-/* the hall, placed so the picture hangs above the character and the floor is under their feet */
-.house{position:absolute;inset:0 0 auto;height:var(--hh);overflow:hidden;background:url(art/hall.webp) min(0px,calc(var(--cx) - .863*var(--hh))) 0/auto 100% no-repeat}
-#sideGhost .house{background-image:url(art/hall-spirit.webp)}
-.house::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 84%,#1a120d),radial-gradient(circle at var(--cx) 46%,rgba(255,178,84,.3),transparent 46%)}
-#sideGhost .house::after{background:linear-gradient(transparent 84%,#10171b),radial-gradient(circle at var(--cx) 46%,rgba(176,220,240,.24),transparent 46%)}
-/* dust in the lamplight on one side, cold sparks rising on the other */
-.motes{position:absolute;inset:-300px 0 0;opacity:.75;background:radial-gradient(circle at 40px 60px,#ffd591 1.5px,transparent 2.6px),radial-gradient(circle at 190px 210px,rgba(255,213,145,.7) 1.2px,transparent 2.4px),radial-gradient(circle at 250px 110px,rgba(255,213,145,.5) 2px,transparent 3.6px);background-size:300px 300px}
-#sideGhost .motes{background-image:radial-gradient(circle at 60px 90px,#dff4ff 1.6px,transparent 3.4px),radial-gradient(circle at 210px 30px,rgba(200,235,250,.7) 1.2px,transparent 2.6px),radial-gradient(circle at 140px 240px,rgba(200,235,250,.55) 2.2px,transparent 5px)}
-.mist{position:absolute;left:-30%;right:-30%;bottom:0;height:30%;opacity:.55;background:radial-gradient(38% 46% at 24% 60%,rgba(205,228,238,.55),transparent),radial-gradient(34% 40% at 58% 48%,rgba(205,228,238,.42),transparent),radial-gradient(30% 44% at 84% 64%,rgba(205,228,238,.5),transparent)}
-.side .body{position:absolute;left:var(--cx);bottom:var(--base);width:0;height:calc(var(--hh)*.54);display:flex;justify-content:center;transition:translate 1.1s .55s cubic-bezier(.3,.6,.4,1),opacity .7s .55s}
-#sideGhost .body{bottom:calc(var(--base) + var(--hh)*.035);height:calc(var(--hh)*.5)}
-.side .body>*{flex:none;height:100%;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 6px 7px rgba(0,0,0,.45))}
-#sideGhost .body>*{filter:drop-shadow(0 0 16px rgba(190,228,245,.55))}
-.side img[hidden],.side img:not([hidden])+svg{display:none}
-@keyframes breathe{50%{transform:scale(.994,1.014)}}
-.side .who{position:absolute;left:0;width:calc(var(--cx)*2);top:calc(100% - var(--base) + 8px);transition:opacity .5s .9s}
-#sideGhost .who{left:auto;right:0;width:calc((100vw - var(--mid))/2)}
-.side strong{display:block;font:400 clamp(26px,3.2vw,44px)/1 Fell,Georgia,serif}
-.side em{display:block;font:15px/1.3 Georgia,serif;color:#cfc5ae;margin-top:3px}
-/* the line where the two houses meet */
-#seam{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#f4ead2;box-shadow:0 0 14px 2px rgba(244,234,210,.55);pointer-events:none;transition:opacity .4s .75s}
-/* names, and boy or girl for whoever plays the human */
-.pick{position:absolute;bottom:calc(var(--foot) + 8px);width:calc((100vw - var(--mid))/2);left:0;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:0 14px;transition:opacity .5s .95s,translate .5s .95s}
-.pick.ghost{left:auto;right:0}
-.pick .field{flex:0 1 210px;color:#cfc5ae}
-#lobby:not(.sofa) .pick .field,#lobby.sofa :is(#toks,.code,#ready,#say,.foot .field){display:none}
-.looks{display:flex;gap:8px}
-.looks button{display:flex;align-items:center;gap:8px;height:44px;padding:0 13px 0 4px;font-size:16px;border-color:#8d8370;color:#efe6d0;background:rgba(23,21,18,.6)}
-.looks button:hover{background:rgba(23,21,18,.9)}
-.looks i{width:36px;height:36px;border-radius:2px;background:#6b4a3e 50% 3%/88% no-repeat}
-.looks button[aria-pressed=true]{background:#d9b36a;border-color:#d9b36a;color:#2b2420}
-/* the middle: the room code, where to start from, and Start */
-.room{position:absolute;left:50%;top:0;bottom:var(--foot);width:var(--mid);margin-left:calc(var(--mid)/-2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 6px 10px;text-align:center;isolation:isolate;pointer-events:none;transition:opacity .5s .85s,translate .5s .85s}
-.room>*{pointer-events:auto}
-.room::before{content:"";position:absolute;z-index:-1;inset:-8% -12%;background:radial-gradient(closest-side,rgba(17,14,12,.84) 30%,rgba(17,14,12,.56) 62%,transparent)}
-.sofa .room{justify-content:center}
-.sofa .room::before{inset:auto -34%;top:50%;height:min(520px,96%);transform:translateY(-50%)}
-.room p{margin:0;font-size:15px;color:#a99f8a}
-#roomCode{font:400 clamp(28px,3.6vw,48px)/1.1 Georgia,serif;letter-spacing:.07em;margin:0 0 8px;user-select:text;-webkit-user-select:text}
-.code button{padding:6px 13px;font-size:15px}
-.start{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
-#from{display:flex;flex-direction:column;align-items:center;width:100%}
-#from[hidden]{display:none}
-.room #from button{border:0;background:none;padding:5px 12px;font:400 clamp(22px,2vw,27px)/1.2 Fell,Georgia,serif;color:#b9ae97;transition:color .16s}
-.room #from button:hover{color:#fff7e2}
-.room #from button[aria-pressed=true]{color:#fff7e2;text-decoration:underline #d9b36a 2px;text-underline-offset:6px}
-#saves{display:grid;grid-template-rows:0fr;width:100%;visibility:hidden;opacity:0;transition:grid-template-rows .35s,opacity .3s,visibility .35s}
-#saves.open{grid-template-rows:1fr;visibility:visible;opacity:1}
-#saves>div{overflow:hidden;min-height:0;display:flex;flex-direction:column;align-items:center}
-.room #saves button{font:19px/1.2 FellItalic,Georgia,serif;padding:4px 14px 5px;border-radius:3px;color:#cfc5ae}
-.room #saves button:first-child{margin-top:8px}
-.room #saves button[aria-pressed=true]{background:#d9b36a;color:#2b2420;text-decoration:none}
-.go{display:flex;justify-content:center;gap:10px;width:100%}
-.room .go button{padding:12px 20px;font-size:18px;background-color:rgba(23,21,18,.6);white-space:nowrap}
-.room .go #start{background:var(--rust);border-color:#c9714d;color:#fff6e6}
-.room .go #start:hover:not(:disabled){background:#a64a2c}
-.sofa .go #start{font:400 clamp(26px,2.3vw,32px)/1 Fell,Georgia,serif;padding:15px 30px 18px}
-#toks{position:absolute;inset:0;pointer-events:none;transition:opacity .5s .85s}
-.tok{position:absolute;top:186px;left:50%;width:min(256px,calc(var(--mid) - 8px));transform:translateX(-50%);transition:left .3s ease-out,top .3s ease-out;background:var(--card);color:var(--ink);border-radius:3px;padding:8px 40px 9px;text-align:center;pointer-events:auto}
-.tok+.tok{top:258px}
-.tok.alive,.tok+.tok.alive{left:var(--cx);top:22px}.tok.ghost,.tok+.tok.ghost{left:calc(100% - var(--cx));top:22px}      /* on a side, up out of the way of the faces */
-.tok.alive+.tok.alive,.tok.ghost+.tok.ghost{top:94px}
-.tok b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
-.tok span{font-size:14px;color:var(--soft)}
-.tok.ready{background:#d9b36a}.tok.ready span{color:var(--ink);font-weight:700}
-.tok.empty{background:rgba(17,14,12,.6);border:1px dashed #8d8370;color:#cfc5ae}.tok.empty span{color:#a99f8a}
-.tok button{position:absolute;top:0;bottom:0;width:36px;padding:0;border:0;border-radius:3px;font-size:17px}
-.tok button:first-of-type{left:0}.tok button:last-of-type{right:0}
-.tok button:disabled{opacity:.22}
-.foot{position:absolute;left:0;right:0;bottom:0;height:var(--foot);display:flex;align-items:center;gap:8px 14px;padding:0 20px env(safe-area-inset-bottom);background:linear-gradient(transparent,rgba(14,11,9,.8));transition:opacity .5s .85s}
-.foot>button{flex:none;padding:7px 16px;background:rgba(23,21,18,.55)}
-.foot .field{flex:0 1 250px;display:flex;align-items:center;gap:9px;color:#cfc5ae;white-space:nowrap}
-.foot .field input{margin:0;min-width:0;padding:6px 10px}
-.foot .credits{flex:1;text-align:right}
-.room #say{min-height:1.4em;color:#efe6d0;text-shadow:0 1px 4px #000}
-/* Coming in from the landing page: its picture moves towards the front door while the two houses slide in and meet. Going back plays it the other way */
+/* The setup screen, "The Guest Book": whoever you'll be stands in the hall on the left, and the book is on the right.
+   --cx  where they stand    --base  from the bottom of the stage up to their feet    --sh  the stage's height    --hh  the height of the room picture */
+#lobby{--gold:#c4a067;--paper:#e8dec8;--blue:#8da5be;--walnut:28,23,20;--cx:27.5vw;--base:112px;--sh:100vh;--hh:calc((var(--sh) - var(--base))/.93);--tint:var(--gold);position:fixed;inset:0;color:var(--paper);background:#1c1714;overflow:hidden;transition:opacity .7s}
+@supports (height:100dvh){#lobby{--sh:100dvh}}
+#lobby.ghostly{--tint:var(--blue)}
+#lobby button{border-color:rgba(196,160,103,.4);color:var(--paper)}
+#lobby :is(button,input):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hallway{position:absolute;inset:0 0 auto;height:var(--sh);overflow:hidden}
+.house{position:absolute;inset:0 0 auto;height:var(--hh);background:url(art/hall.webp) min(0px,calc(var(--cx) - .863*var(--hh))) 0/auto 100% no-repeat;transition:opacity .35s}
+.house.cold{background-image:url(art/hall-spirit.webp);opacity:0}
+.ghostly .house.cold{opacity:1}
+.sofa .house.cold{opacity:1;-webkit-mask:linear-gradient(90deg,transparent calc(var(--cx) - 3vw),#000 calc(var(--cx) + 3vw));mask:linear-gradient(90deg,transparent calc(var(--cx) - 3vw),#000 calc(var(--cx) + 3vw))}
+.hallway::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 34vw 62vh at var(--cx) 48%,transparent 40%,rgba(var(--walnut),.5)),linear-gradient(transparent calc(var(--hh)*.84),#1c1714 calc(var(--hh)*.995))}
+.soul{position:absolute;z-index:1;left:var(--cx);bottom:var(--base);width:0;height:calc(var(--hh)*.62);display:flex;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.soul.cold{height:calc(var(--hh)*.56);bottom:calc(var(--base) + var(--hh)*.03)}
+#lobby:not(.ghostly) .soul.warm,.ghostly .soul.cold,.sofa .soul{opacity:1;visibility:visible}
+.soul::before{content:"";position:absolute;left:calc(var(--hh)*-.24);width:calc(var(--hh)*.48);height:calc(var(--hh)*.07);bottom:calc(var(--hh)*-.032);background:radial-gradient(closest-side,rgba(12,8,5,.78),rgba(12,8,5,.4) 55%,transparent)}
+.soul.cold::before{bottom:calc(var(--hh)*-.062);opacity:.6}
+.soul::after{content:"";position:absolute;z-index:-1;inset:-12% calc(var(--hh)*-.42);background:radial-gradient(closest-side,rgba(255,190,104,.24),transparent)}
+.soul.cold::after{background:radial-gradient(closest-side,rgba(170,205,235,.34),transparent)}
+.soul img{position:absolute;bottom:0;height:100%;width:auto;max-width:none;transform-origin:50% 100%;transition:opacity .3s}
+.soul.cold img{opacity:.93}
+.soul img.off{opacity:0}
+.sofa .soul{height:calc(var(--hh)*.54);left:calc(var(--cx) - 10.5vw)}.sofa .soul.cold{height:calc(var(--hh)*.48);left:calc(var(--cx) + 10.5vw)}
+@keyframes breathe{50%{transform:scale(.996,1.009)}}
+.role{position:absolute;z-index:1;left:var(--cx);bottom:54px;width:20em;margin:0 0 0 -10em;text-align:center;opacity:0;transition:opacity .3s}
+.role b{display:block;font:400 clamp(21px,2vw,28px)/1.1 Fell,Georgia,serif;color:var(--gold)}.role.cold b{color:#a9bfd6}
+.role span{font:clamp(15px,1.25vw,18px)/1.2 FellItalic,Georgia,serif;color:#d3c8b0}
+#lobby:not(.ghostly) .role.warm,.ghostly .role.cold,.sofa .role{opacity:1}
+.sofa .role{left:calc(var(--cx) - 10.5vw)}.sofa .role.cold{left:calc(var(--cx) + 10.5vw)}
+/* the book: dark walnut that grows out of the shadows on that side of the room */
+.book{position:absolute;inset:0 0 0 auto;width:47%;padding:clamp(14px,3.4vh,42px) clamp(22px,4.2vw,84px) clamp(12px,2.6vh,32px) 9vw;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.9vh,22px);background:linear-gradient(90deg,transparent,rgba(var(--walnut),.72) 15%,rgba(var(--walnut),.93) 34%,rgba(var(--walnut),.96));transition:translate .8s cubic-bezier(.2,.7,.2,1),opacity .6s}
+.book>*{position:relative;max-width:560px;width:100%}
+.cap{margin:0 0 6px;font:700 11px/1.3 Georgia,serif;letter-spacing:.17em;text-transform:uppercase;color:#a8987c}
+.book header .cap{color:var(--gold);margin:0 0 2px}
+.book h2{margin:0;font:400 clamp(28px,4.6vh,42px)/1.05 Fell,Georgia,serif;color:var(--paper)}
+.looks{display:flex;gap:12px}
+#lobby .card3{position:relative;flex:1;height:clamp(92px,16.5vh,150px);padding:0;overflow:hidden;border:1px solid rgba(196,160,103,.24);border-radius:3px;background:linear-gradient(#3a2b22,#211915);transition:border-color .2s,box-shadow .25s,filter .25s;filter:saturate(.62) brightness(.66)}
+#lobby .card3.cold{background:linear-gradient(#34434f,#1a2127)}
+.card3 i{position:absolute;inset:0 0 22px;background:50% 0/auto 100% no-repeat}
+.card3 span{position:absolute;inset:auto 0 0;padding:5px 0 5px;font:400 17px/1.05 Fell,Georgia,serif;background:rgba(var(--walnut),.86)}
+.card3 svg{position:absolute;top:7px;right:7px;width:19px;height:19px;padding:3px;border-radius:50%;background:var(--gold);fill:none;stroke:#241a13;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;scale:.6;transition:opacity .2s,scale .2s}
+#lobby .card3:hover{filter:saturate(.85) brightness(.88);border-color:rgba(196,160,103,.55)}
+#lobby .card3[aria-pressed=true]{filter:none;border-color:var(--gold);box-shadow:0 0 20px rgba(224,164,84,.24),inset 0 0 0 1px rgba(196,160,103,.35)}
+#lobby .card3.cold[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 20px rgba(141,165,190,.3),inset 0 0 0 1px rgba(141,165,190,.35)}.card3.cold svg{background:var(--blue)}
+.card3[aria-pressed=true] svg{opacity:1;scale:1}
+.sign{display:flex;gap:18px}
+.sign label{flex:1;min-width:0;position:relative}
+.sign input{display:block;width:100%;height:clamp(38px,5.6vh,46px);padding:2px 12px 0 38px;border:0;border-bottom:1px solid var(--tint);border-radius:3px 3px 0 0;background:rgba(57,43,34,.6);color:var(--paper);font:21px/1 FellItalic,Georgia,serif;user-select:text;-webkit-user-select:text;transition:box-shadow .2s,background .2s}
+.sign input::placeholder{color:#988a72;opacity:1}
+#lobby .sign input:focus{outline:0;background:rgba(74,56,43,.72);box-shadow:0 1px 0 var(--tint),0 6px 18px -6px var(--tint)}
+.sign svg{position:absolute;left:9px;bottom:clamp(8px,1.4vh,12px);width:20px;height:20px;pointer-events:none;fill:none;stroke:var(--tint);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sofa .sign{--tint:var(--gold)}.sofa .sign .cold{--tint:var(--blue)}
+.skills{display:flex;gap:6px 0;--tint:var(--gold)}
+.skills.cold{--tint:var(--blue)}
+.skills span{flex:1;display:flex;align-items:center;gap:9px;font:15px/1.15 Georgia,serif;color:#d3c8b0}
+.skills svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--tint);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sofa .both{display:flex;gap:18px}.sofa .skills{flex:1}.sofa .skills span{flex-direction:column;gap:3px;text-align:center;font-size:13px}
+#lobby:not(.ghostly):not(.sofa) .skills.cold,.ghostly .skills.warm{display:none}
+#lobby:not(.sofa) .solo2,.sofa .solo1{display:none!important}
+.party{border-top:1px solid rgba(196,160,103,.2);padding-top:clamp(8px,1.5vh,16px)}.party>.cap{line-height:28px}
+.code{display:flex;align-items:baseline;gap:9px;position:absolute;right:0;top:clamp(8px,1.5vh,16px)}
+.code p{margin:0;font-size:13px;color:#a8987c}
+#roomCode{font:700 17px/1 Georgia,serif;letter-spacing:.1em;color:var(--paper);user-select:text;-webkit-user-select:text}
+#lobby .code button{padding:4px 9px;font-size:13px}
+.seats{display:flex;gap:12px}
+.seat{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:7px 10px 7px 7px;border:1px solid rgba(196,160,103,.2);border-radius:3px;background:rgba(57,43,34,.42);transition:border-color .25s,box-shadow .25s}
+.seat i{flex:none;width:42px;height:46px;border-radius:2px;background:#4a382b 50% 0/auto 100% no-repeat}
+.face-boy{background-image:url(art/alive.webp)!important;background-size:112% auto!important;background-position:50% 1%!important}
+.face-girl{background-image:url(art/girl-coat.webp)!important;background-size:122% auto!important;background-position:50% 2%!important}
+.face-ghost{background-color:#33424e!important;background-image:url(art/ghost.webp)!important;background-size:172% auto!important;background-position:50% 3%!important}
+.card3 .face-boy{background-size:auto 268%!important}.card3 .face-girl{background-size:auto 262%!important}.card3 .face-ghost{background-size:auto 214%!important;background-color:transparent!important}
+.seat div{min-width:0;font:13px/1.25 Georgia,serif;color:#b9ad95}
+.seat b{display:block;font:400 19px/1.1 FellItalic,Georgia,serif;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat.set{border-color:var(--gold);box-shadow:0 0 14px rgba(224,164,84,.16)}.seat.set em{color:var(--gold)}
+.seat em{font-style:normal;white-space:nowrap}
+.seat.empty{border-style:dashed}.seat.empty i{opacity:.35}
+#from{display:flex;align-items:center;gap:8px;font-size:15px}
+#from .cap{margin:0 6px 0 0}
+#lobby #from button{white-space:nowrap;padding:5px 12px 6px;font:400 17px/1.1 Fell,Georgia,serif;color:#b9ad95;border-color:transparent;background:none}
+#lobby #from button:hover{color:var(--paper);background:rgba(196,160,103,.12)}
+#lobby #from>button[aria-pressed=true]{color:var(--paper);border-color:rgba(196,160,103,.55)}
+#saves{position:absolute;z-index:3;right:0;bottom:calc(100% + 6px);width:min(350px,100%);padding:7px;background:#2c211a;border:1px solid rgba(196,160,103,.5);border-radius:3px;box-shadow:0 14px 40px rgba(12,8,5,.7);visibility:hidden;opacity:0;translate:0 6px;transition:opacity .2s,translate .2s,visibility .2s}
+#saves.open{visibility:visible;opacity:1;translate:0}
+#lobby #saves button{display:block;width:100%;text-align:left;padding:7px 12px 8px}
+#lobby #saves button[aria-pressed=true]{color:var(--gold)}
+.go{display:flex;align-items:stretch;gap:10px}
+#lobby .go button{flex:1;min-height:clamp(46px,6.8vh,58px);padding:6px 18px 9px;border:1px solid #8a6a3a;border-radius:3px;font:400 clamp(23px,3.2vh,28px)/1 Fell,Georgia,serif;color:#241a13;background:linear-gradient(#d2b07a,#b8925a);box-shadow:inset 0 0 0 2px rgba(120,86,42,.0),inset 0 0 0 3px rgba(90,62,30,.28),0 6px 18px rgba(12,8,5,.5);transition:filter .18s,box-shadow .25s,background .25s}
+#lobby .go button:hover{filter:brightness(1.1)}
+#lobby .go button:disabled,#lobby .go button.not{opacity:1;color:#8d7f69;border-color:rgba(196,160,103,.25);background:#30251d;box-shadow:none;filter:none}
+#lobby .go #ready.yes{color:var(--gold);background:rgba(57,43,34,.7);border-color:var(--gold);box-shadow:0 0 22px rgba(224,164,84,.22);animation:lit .9s}
+#lobby .go #ready.back{flex:0 1 auto;font-size:18px;color:#b9ad95;border-color:rgba(196,160,103,.3);box-shadow:none;animation:none}
+@keyframes lit{25%{box-shadow:0 0 46px 6px rgba(255,190,104,.55)}}
+#say{margin:7px 0 0;min-height:1.3em;text-align:center;font:17px/1.25 FellItalic,Georgia,serif;color:#cdbf9f}
+#say.ask{color:#e9b27c}
+.foot{position:absolute;z-index:2;left:0;bottom:0;width:55%;display:flex;align-items:center;gap:6px 10px;padding:0 20px calc(10px + env(safe-area-inset-bottom))}
+#lobby .foot button{flex:none;display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;border-color:transparent;font:400 18px/1 Fell,Georgia,serif;color:#cdbf9f}
+#lobby .foot button:hover{background:rgba(196,160,103,.14);color:var(--paper)}
+.foot svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.quiet.icon .off,.quiet.icon.mute .on{display:none}.quiet.icon.mute .off{display:inline}#lobby .quiet.icon.mute{color:#9b8d75}
+.foot .credits{flex:1;font-size:11px;line-height:1.3;color:#94876f;text-align:right}
+/* Coming in from the landing page: its picture moves towards the front door while the hall comes up and the book slides in */
 #bg,#menu::before,.front,.end{transition:transform 1.15s cubic-bezier(.5,.05,.3,1),opacity .4s}
 #menu.gone{overflow:hidden}
 #menu.gone :is(.front,.end),#menu.gone::before{opacity:0}
 #menu.gone #bg{transform:var(--door)}
-#lobby.out{--slide:.8s cubic-bezier(.6,0,.8,.4)}
-#lobby.out #sideAlive{translate:-101% 0}#lobby.out #sideGhost{translate:101% 0}
-#lobby.out #sideAlive .body{translate:-50vw 0}#lobby.out #sideGhost .body{translate:30vw -12vh;opacity:0}
-#lobby.out :is(#seam,.room,.pick,.foot,#toks,.who){opacity:0;transition-delay:0s;transition-duration:.25s}
-#lobby.out :is(.room,.pick){translate:0 14px}
-@media (max-width:640px){
-  #bg{overflow:hidden}#bg svg{width:calc(100% + 28vh)}#menu::before{background:rgba(18,17,15,.66)}
-  .code button{padding:4px 11px}
-  .tok{width:31.5vw;padding:9px 20px}.tok button{width:20px;font-size:13px}.tok b{font-size:15px}.tok span{font-size:12px}
-}
-/* tall screens: the middle's buttons go under both characters */
+#lobby.out{opacity:0}#lobby.out .book{translate:60px 0;opacity:0}
+@media (max-width:640px){#bg{overflow:hidden}#bg svg{width:calc(100% + 28vh)}#menu::before{background:rgba(18,17,15,.66)}}
+@media (max-width:1180px){.skills span{flex-direction:column;gap:3px;text-align:center;font-size:13px}.book{padding-left:7vw;padding-right:26px;width:49%}#lobby{--cx:26vw}.foot .credits{display:none}#from .cap,.code p{display:none}.seat{padding-right:6px}}
+@media (min-width:1600px) and (min-height:950px){.book>*{zoom:1.22}}
+@media (min-width:641px) and (max-width:900px){.party>.cap{letter-spacing:0;font-size:10px}.looks,.seats{gap:8px}}
+/* tall screens: the hall on top, the book under it, and the big button always in reach */
 @media (max-width:640px),(max-aspect-ratio:4/5){
-  #lobby{--mid:36vw;--foot:124px;--low:196px;--base:calc(var(--foot) + var(--low) + 92px)}
-  #lobby.sofa{--mid:0px;--foot:92px;--low:172px;--base:calc(var(--foot) + var(--low) + 162px)}
-  .side em{display:none}.side .body img{max-width:41vw;object-fit:contain;object-position:50% 100%}
-  .pick{bottom:calc(var(--foot) + var(--low) + 8px);flex-direction:column;align-items:center;gap:8px;padding:0 10px}
-  .pick .field{flex:none;width:100%;max-width:260px}.sofa .pick.ghost{padding-bottom:50px}
-  .looks{gap:6px}.looks button{height:42px;gap:6px;padding:0 9px 0 4px;font-size:15px}.looks i{width:28px;height:32px}
-  #lobby:not(.sofa) .looks{flex-direction:column;gap:3px}#lobby:not(.sofa) .looks button{height:22px;font-size:14px;padding:0 9px 0 3px}#lobby:not(.sofa) .looks i{height:18px;width:18px}
-  .room{width:100%;margin-left:-50%}.room::before,.sofa .room::before{inset:auto 0 0;top:auto;transform:none;height:calc(var(--low) + 10px);background:linear-gradient(transparent,rgba(17,14,12,.92) 22%)}
-  .sofa .room{justify-content:flex-end}.start{gap:10px}
-  #from{flex-direction:row;flex-wrap:wrap;justify-content:center}#saves>div{flex-direction:row;justify-content:center;gap:2px}.room #saves button,.room #saves button:first-child{margin:4px 0 0;font-size:16px;padding:5px 9px 6px;white-space:nowrap}
-  #seam{bottom:calc(var(--foot) + var(--low) - 20px)}#lobby:not(.sofa) #seam{top:126px}
-  .foot{flex-wrap:wrap;align-content:center;justify-content:center;padding:0 10px env(safe-area-inset-bottom);background:#110e0c}.foot .credits{flex:1 1 100%;text-align:center}.foot .field{order:0;flex:1 1 0}.foot>button{padding:7px 10px}
+  #lobby{--cx:50vw;--base:50px;--sh:37vh}
+  @supports (height:100dvh){#lobby{--sh:37dvh}}
+  .hallway::after{background:linear-gradient(transparent 72%,#1c1714 98%)}
+  .role{bottom:8px}.role span{display:none}
+  .sofa .soul,.sofa .role{left:28vw}.sofa .soul.cold,.sofa .role.cold{left:72vw}
+  .book{inset:var(--sh) 0 0;width:auto;overflow:auto;justify-content:flex-start;align-items:center;padding:4px max(18px,calc(50vw - 280px)) 0;background:#1c1714;gap:13px}
+  .book header{text-align:center}.book h2{font-size:27px}
+  #lobby .card3{height:104px}
+  .sealed{position:sticky!important;bottom:0;margin-top:auto;padding:8px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#1c1714 14%)}
+  .sign input{height:46px}#lobby .go button{min-height:50px}
+  .foot{top:0;bottom:auto;width:100%;justify-content:space-between;padding:8px 10px}#lobby .foot button{height:44px;min-width:44px;justify-content:center;background:rgba(28,23,20,.62)}
+  .skills span{flex-direction:column;gap:3px;text-align:center;font-size:13px}
+  .book>:nth-child(5),#from{order:1}.sealed{order:2}      /* your friend comes before the small print */
 }
-/* short screens, such as a phone on its side */
-@media (max-height:480px) and (min-aspect-ratio:4/5){
-  #lobby{--mid:clamp(250px,34vw,300px);--foot:42px;--base:134px}
-  #lobby:not(.sofa){--base:120px}
-  .side em{display:none}.side strong{font-size:24px}.side .who{top:calc(100% - var(--base) + 4px)}
-  .pick{bottom:calc(var(--foot) + 2px);gap:6px;padding:0 6px}.pick .field{font-size:13px}.pick .field input{padding:4px 9px;margin-top:1px;font-size:16px}.looks button{height:34px;font-size:14px;gap:5px;padding:0 8px 0 3px}.looks i{width:26px;height:28px}
-  .room{padding:6px 4px 2px}.code{display:flex;align-items:center;gap:10px}.code p{display:none}#roomCode{font-size:24px;margin:0}.code button{padding:2px 10px}
-  .start{gap:7px}.room #from button{font-size:19px;padding:2px 9px}.room #saves button{font-size:16px;padding:1px 12px 2px}.room #saves button:first-child{margin-top:3px}
-  #lobby:not(.sofa) #from{flex-direction:row;flex-wrap:wrap;justify-content:center}#lobby:not(.sofa) #from button{font-size:17px}#lobby:not(.sofa) #saves button{font-size:15px;padding:0 10px 1px}
-  .room .go button{padding:5px 16px;font-size:16px}.sofa .go #start{font-size:24px;padding:9px 26px 11px}
-  .tok{top:46px;padding:3px 34px}.tok+.tok{top:92px}.tok.alive,.tok.ghost,.tok+.tok.alive,.tok+.tok.ghost{top:8px;width:min(200px,calc(var(--cx)*2 - 10px))}.tok.alive+.tok.alive,.tok.ghost+.tok.ghost{top:54px}.tok b{font-size:15px}.tok span{display:block;font-size:12px;line-height:1.2}
-  .foot>button{padding:3px 12px;font-size:15px}.foot .field input{padding:3px 9px}
+@media (max-width:640px){.sofa .both,.sofa .sign{gap:10px}.party .cap{letter-spacing:.06em}.looks,.seats{gap:9px}.sofa .skills span{font-size:12px}.skills svg{width:26px;height:26px}}
+/* short screens, such as a phone on its side: the book scrolls, the big button doesn't */
+@media (max-height:560px) and (min-aspect-ratio:4/5){
+  #lobby{--base:62px}.role{bottom:34px}.role span{display:none}.role b{font-size:19px}
+  .book{overflow:auto;justify-content:flex-start;padding-top:12px;padding-bottom:0;gap:9px}.book h2{font-size:24px}
+  .book>:nth-child(5),#from{order:1}.sealed{order:2}
+  .sealed{position:sticky!important;bottom:0;margin-top:auto;padding:6px 0 8px;background:linear-gradient(transparent,#1c1714 16%)}
+  #lobby .go button{min-height:40px;font-size:21px}#say{font-size:15px;margin-top:4px}.foot{padding-bottom:2px}
 }
-@media (prefers-reduced-motion:reduce){#menu.gone #bg{transform:none}#lobby,#lobby.out{--slide:0s}#lobby{transition:opacity .4s}#lobby.out{opacity:0}#lobby :is(.side,.body){translate:none!important}.mist{transform:none}}
-@media (prefers-reduced-motion:no-preference){#opening[data-page="0"] .rain{animation:rain .55s linear infinite}.lamp{animation:lamp 5s infinite}.drift{animation:drift 9s ease-in-out infinite alternate}.breathe{animation:breathe 3s ease-in-out infinite}
-  .motes{animation:dust 26s linear infinite}#sideGhost .motes{animation:sparks 19s linear infinite}.mist{animation:mist 13s ease-in-out infinite alternate}.house::after{animation:lamp 6s infinite}
-  #sideAlive .body{animation:waddle .3s .5s 4 alternate ease-in-out}}
-@keyframes dust{to{transform:translateY(300px)}}
-@keyframes sparks{from{transform:translateY(300px)}}
-@keyframes mist{from{transform:translateX(-9%)}to{transform:translateX(9%)}}
-@keyframes waddle{0%,100%{rotate:0deg}30%{rotate:-3deg}70%{rotate:3deg}}
+/* the page that turns as the evening begins */
+#leaf{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#15120f;perspective:1700px;cursor:pointer;animation:appear .3s;transition:opacity .55s}
+#leaf.done{opacity:0;pointer-events:none}
+.spread{position:relative;width:min(760px,92vw);aspect-ratio:1.5;animation:shut .55s 2s forwards}
+.spread::before,.spread::after,.spread>div{content:"";position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,rgba(80,54,26,.5),transparent 16%),#e2d4b6}
+.spread::before{left:0;background:linear-gradient(270deg,rgba(80,54,26,.5),transparent 16%),#dccdac;border-radius:4px 0 0 4px}
+.spread::after{left:50%;border-radius:0 4px 4px 0}
+.spread>div{z-index:1;left:50%;border-radius:0 4px 4px 0;transform-origin:0 50%;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:.5em;padding:0 9%;text-align:center;color:#2b2018;animation:over .95s 1.2s cubic-bezier(.5,.05,.4,1) forwards}
+.spread small{font:700 clamp(9px,1.5vw,12px)/1.4 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#7b6242}
+.spread b{font:400 clamp(23px,4.4vw,40px)/1.15 FellItalic,Georgia,serif;border-bottom:1px solid #b39c75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spread b:nth-of-type(2){color:#3d5268}
+/* the back of that same page, which lands on the left */
+.spread>i{position:absolute;z-index:1;top:0;bottom:0;left:0;width:50%;border-radius:4px 0 0 4px;background:linear-gradient(270deg,rgba(80,54,26,.5),transparent 16%),#dccdac;transform:rotateY(180deg);transform-origin:100% 50%;backface-visibility:hidden;animation:lie .95s 1.2s cubic-bezier(.5,.05,.4,1) forwards}
+@keyframes lie{to{transform:none}}
+@keyframes over{70%{filter:brightness(.7)}to{transform:rotateY(-180deg);filter:brightness(.6)}}
+@media (max-width:640px){.spread>div{padding:0 5%}.spread b{font-size:5vw}}
+@keyframes shut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#menu.gone #bg{transform:none}#lobby :is(.book,.soul,img,.house){transition-duration:.01s;translate:none!important}.spread>div,.spread>i{animation:none}#lobby .go #ready.yes{animation:none}}
+@media (prefers-reduced-motion:no-preference){#opening[data-page="0"] .rain{animation:rain .55s linear infinite}.lamp{animation:lamp 5s infinite}.drift{animation:drift 5s ease-in-out infinite alternate}.breathe{animation:breathe 4s ease-in-out infinite}}
 @keyframes rain{to{transform:translate(-22px,160px)}}
 @keyframes lamp{0%,100%,46%,54%{opacity:1}50%{opacity:.72}78%{opacity:.88}}
-@keyframes drift{from{transform:translate(-5px,5px)}to{transform:translate(6px,-7px)}}
+@keyframes drift{from{transform:translateY(4px)}to{transform:translateY(-7px)}}
+.motes{position:absolute;inset:-300px 0 0;opacity:.75;background:radial-gradient(circle at 40px 60px,#ffd591 1.5px,transparent 2.6px),radial-gradient(circle at 190px 210px,rgba(255,213,145,.7) 1.2px,transparent 2.4px),radial-gradient(circle at 250px 110px,rgba(255,213,145,.5) 2px,transparent 3.6px);background-size:300px 300px}
+@media (prefers-reduced-motion:no-preference){.motes{animation:dust 26s linear infinite}}
+@keyframes dust{to{transform:translateY(300px)}}
 #win .card{text-align:center}
 #win button+button{margin-top:8px}
 .card{width:min(430px,100%);background:var(--card);border-radius:4px;padding:26px 28px}
@@ -511,60 +530,67 @@ form input::placeholder{text-transform:none;color:#86775f}
 </div>
 
 <div id="lobby" hidden>
-  <button class="side" id="sideAlive" type="button" data-side="alive">
-    <span class="house"><span class="motes"></span></span>
-    <span class="body">
-      <img class="breathe" id="humanArt" src="art/alive.webp" alt="" onerror="this.hidden=true">
-      <svg viewBox="0 0 120 170" aria-hidden="true"><rect x="22" y="8" width="76" height="154" rx="18" fill="#d98a3d"/><path fill="#2b1c10" d="M62 44h11v22H62zM82 44h11v22H82z"/></svg>
-    </span>
-    <span class="who"><strong>Human</strong><em>Jumps, climbs and turns heavy things</em></span>
-  </button>
-  <button class="side" id="sideGhost" type="button" data-side="ghost">
-    <span class="house"><span class="motes"></span><span class="mist"></span></span>
-    <span class="body">
-      <img class="drift" src="art/ghost.webp" alt="" onerror="this.hidden=true">
-      <svg class="drift" viewBox="0 0 120 170" aria-hidden="true"><path fill="#eef3ea" d="M18 158V56a42 42 0 0 1 84 0v102l-14-20-14 20-14-20-14 20-14-20z"/><g fill="#26343a"><ellipse cx="42" cy="58" rx="7" ry="12"/><ellipse cx="68" cy="58" rx="7" ry="12"/></g></svg>
-    </span>
-    <span class="who"><strong>Ghost</strong><em>Floats, slips through cracks and sees what humans can't</em></span>
-  </button>
-  <div id="seam"></div>
-  <div class="pick human">
-    <label class="field">Name<input id="name1" maxlength="16" autocomplete="off" placeholder="Player 1" aria-label="Human player's name"></label>
-    <div class="looks" role="group" aria-label="Human player's character" hidden>
-      <button type="button" data-look="boy"><i style="background-image:url(art/alive.webp)"></i>Boy</button>
-      <button type="button" data-look="girl"><i style="background-image:url(art/girl-coat.webp)"></i>Girl</button>
-    </div>
+  <div class="hallway" aria-hidden="true">
+    <div class="house"></div><div class="house cold"></div>
+    <div class="soul warm"><img class="breathe" id="artBoy" src="art/alive.webp" alt=""><img class="breathe off" id="artGirl" src="art/girl-coat.webp" alt=""></div>
+    <div class="soul cold"><img class="drift" src="art/ghost.webp" alt=""></div>
+    <p class="role warm"><b>Human</b><span>The feet on the ground</span></p>
+    <p class="role cold"><b>Ghost</b><span>The eyes beyond the veil</span></p>
   </div>
-  <div class="pick ghost">
-    <label class="field">Name<input id="name2" maxlength="16" autocomplete="off" placeholder="Player 2" aria-label="Ghost player's name"></label>
-  </div>
-  <div class="room">
-    <div class="code">
-      <p>Room code</p>
-      <div id="roomCode"></div>
-      <button id="copyRoom" type="button">Copy code</button>
-    </div>
-    <div class="start">
-      <div id="from" role="group" aria-label="Where to start">
-        <button id="fresh" type="button">New game</button>
-        <button id="load" type="button" aria-controls="saves">Load from chapters</button>
-        <div id="saves"><div role="group" aria-label="Chapters"></div></div>
+  <div class="book">
+    <header><p class="cap">The guest book</p><h2 id="bookTitle">Choose your guest</h2></header>
+    <div>
+      <p class="cap">Appearance</p>
+      <div class="looks" role="group" aria-label="Who you will be">
+        <button class="card3" type="button" data-look="boy"><i class="face-boy"></i><span>Boy</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg></button>
+        <button class="card3" type="button" data-look="girl"><i class="face-girl"></i><span>Girl</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg></button>
+        <button class="card3 cold solo1" id="sideGhost" type="button"><i class="face-ghost"></i><span>Ghost</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg></button>
       </div>
-      <p id="say" role="status"></p>
-      <div class="go"><button id="ready" type="button">Ready</button><button id="start" type="button">Start game</button></div>
     </div>
-  </div>
-  <div id="toks">
-    <div class="tok" id="tokMe"><button type="button" aria-label="Move left">&#9664;&#xFE0E;</button><b></b><span></span><button type="button" aria-label="Move right">&#9654;&#xFE0E;</button></div>
-    <div class="tok" id="tokFriend"><b></b><span></span></div>
+    <div class="sign solo1"><label><p class="cap">Sign your name</p><input id="myName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter your name" aria-describedby="say"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C11 4 7 10 6 17l-2 4M6 17c7 0 12-4 14-14M9 13l6-5"/></svg></label></div>
+    <div class="sign solo2">
+      <label><p class="cap">The human signs</p><input id="name1" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter a name" aria-label="Human player's name" aria-describedby="say"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C11 4 7 10 6 17l-2 4M6 17c7 0 12-4 14-14M9 13l6-5"/></svg></label>
+      <label class="cold"><p class="cap">The ghost signs</p><input id="name2" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter a name" aria-label="Ghost player's name" aria-describedby="say"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C11 4 7 10 6 17l-2 4M6 17c7 0 12-4 14-14M9 13l6-5"/></svg></label>
+    </div>
+    <div>
+      <p class="cap">Abilities</p>
+      <div class="both">
+        <div class="skills warm">
+          <span title="Hop over gaps and up onto things"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5v10l-1 3c4 0 6 2 9 3 2 .6 3 1.500 3 3.500H8V5zM8 21.500h14M12 9H9.500M12 12H9.500M9 28.500h4M17 28.500h6"/></svg>Jump</span>
+          <span title="Go up ladders and shelves"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3L8 29M22 3l2 26M9.700 8h12.600M9.300 13.500h13.400M8.900 19h14.200M8.500 24.500h15"/></svg>Climb</span>
+          <span title="Push, pull and turn heavy things"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 9h16v17H12zM12 9l16 17M28 9L12 26M14.500 6.500L12 9M2.500 13h6M1.500 18h7M3.500 23h5"/></svg>Move objects</span>
+        </div>
+        <div class="skills cold">
+          <span title="Drift anywhere, up to the ceiling"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 22V11a7 7 0 0 1 14 0v11l-2.500-2.500L18 22l-2-2.500L14 22l-2.500-2.500zM13.500 10.500v2M18.500 10.500v2M10 27.500c2-1.500 3-1.500 5 0s4 1.500 7 0"/></svg>Float</span>
+          <span title="See what the living can't"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 18c4-6 8-8.500 13-8.500S25 12 29 18c-4 5-8 7.500-13 7.500S7 23 3 18zM16 13.500a4.200 4.200 0 1 0 .1 0M16 17v1.500M16 3v3M7 5.500l1.700 3M25 5.500l-1.700 3"/></svg>Reveal</span>
+          <span title="Pass through gaps in walls and floors"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 3l-4 6 4 4-5 6 4 4-3 6M23 3l-3.500 6 4 4-5 6 4 4-3 6M2.500 13c3-2 4 2 7 0M2.500 18c2.500-2 3.500 1.500 6 0M26 16h3.500"/></svg>Slip through cracks</span>
+        </div>
+      </div>
+    </div>
+    <div class="party solo1">
+      <p class="cap">Two guests for midnight</p>
+      <div class="code"><p>Room</p><span id="roomCode"></span><button id="copyRoom" type="button">Copy code</button></div>
+      <div class="seats"><div class="seat" id="seatMe"><i></i><div><b></b><span></span> <em></em></div></div><div class="seat" id="seatFriend"><i></i><div><b></b><span></span> <em></em></div></div></div>
+    </div>
+    <div id="from" role="group" aria-label="Where to start">
+      <p class="cap">Begin with</p>
+      <button id="fresh" type="button">New game</button>
+      <button id="load" type="button" aria-controls="saves" aria-expanded="false">Load from chapters</button>
+      <div id="saves"><div role="group" aria-label="Chapters"></div></div>
+    </div>
+    <div class="sealed">
+      <div class="go"><button id="ready" type="button">I’m ready</button><button id="start" type="button">Enter the house</button></div>
+      <p id="say" role="status"></p>
+    </div>
   </div>
   <div class="foot">
-    <button id="lobbyLeave" type="button">Leave</button>
-    <button class="quiet" type="button"></button>
-    <label class="field">Your name<input id="myName" maxlength="16" autocomplete="off"></label>
+    <button id="lobbyLeave" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><span>Back</span></button>
+    <button class="quiet icon" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9.200c1.300 1.700 1.300 3.900 0 5.600M18.300 6.700c2.700 3.200 2.700 7.400 0 10.600"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
     <p class="credits"></p>
   </div>
 </div>
+
+<div id="leaf" hidden aria-hidden="true"><div class="spread"><div><small>Two guests for midnight</small><b></b><b></b></div><i></i></div></div>
 
 <div id="win" hidden>
   <div class="card">
@@ -1179,6 +1205,7 @@ function turnPage(now) {
   if (page.i !== S.i) page = { i: S.i, at: now, alive: true, ghost: true };             // a press left over from the last page doesn't count
   let pressed = false;
   for (const r of ['alive', 'ghost']) { const on = act[r] === TURN; if (on && !page[r]) pressed = true; page[r] = on; }
+  if ($('leaf').end) page.at = now;       // not while the guest book's page is still turning
   const waited = (now - page.at) / 1000;
   if (signing() ? pen.n >= 1 : (pressed && waited > (held3() ? 4.6 : .6)) || waited > (scene() === 4 ? 4.4 : 2.6 + tale()[S.i][2].length * .062)) S.i = S.i + 1 < tale().length ? S.i + 1 : DONE;
 }
@@ -1629,14 +1656,14 @@ async function joinRoom(code) {
 const flip = side => side === 'alive' ? 'ghost' : 'alive';
 async function enter(code, isHost) {
   const room = db.ref('rooms/' + code);
-  const [state, mine] = (await Promise.all([room.child('state').get(), room.child('lobby/' + uid).get()])).map(s => s.val());
+  const [state, cards] = (await Promise.all([room.child('state').get(), room.child('lobby').get()])).map(s => s.val()), mine = cards && cards[uid], other = cards && Object.keys(cards).find(k => k !== uid);
   const n = {
     code, room, isHost, joined: false, up: true, friend: false, seen: false,
-    lobby: {}, hostId: isHost ? uid : '', side: mine ? mine.s : 'none', ready: !!(mine && mine.r),
+    lobby: {}, hostId: isHost ? uid : '', side: mine && mine.s !== 'none' ? mine.s : other && cards[other].s !== 'none' ? flip(cards[other].s) : isHost ? 'alive' : 'ghost', ready: !!(mine && mine.r), resumed: !!state,
     role: '', other: '', saved: null, refs: [], posRef: null, over: false
   };
   if (state) n.saved = (await room.child('pos/' + (isHost ? state.h : flip(state.h))).get()).val();
-  if (mine && !cleanName($('myName').value)) $('myName').value = mine.n;
+  if (mine && !cleanName($('myName').value) && !/^Player [12]$/.test(mine.n)) $('myName').value = mine.n;
   await room.child('lobby/' + uid).set(myCard(n));
   net = n;
   history.replaceState(null, '', '#' + code);
@@ -1668,6 +1695,7 @@ async function enter(code, isHost) {
   });
 }
 function begin(n, d) {                     // a round starts: take your side and listen for your friend
+  const fresh = mode === 'lobby' && !n.resumed; n.resumed = false;
   if (n.posRef) n.posRef.off();
   n.role = n.isHost ? d.h : flip(d.h); n.other = flip(n.role); n.side = n.role;
   Object.assign(n, { buf: [], gaps: [], base: 0, lag: null, placed: false, heard: false, away: false, lastSent: 0, lastKey: '', act: 0, mask: 0 });
@@ -1675,7 +1703,7 @@ function begin(n, d) {                     // a round starts: take your side and
   const w = n.saved; n.saved = null;                            // after a refresh, back to where you stood
   if (w && w.g === S.g) { Object.assign(P[n.role], { x: w.x, y: w.y, f: w.f }); mask[n.role] = w.b || 0; stove.boils = stove.seen = w.v || 0; if (S.k === 1 && n.role === 'alive' && w.q) { table.x = hauled.to = Math.floor(w.q); hauled.down = w.q % 1 > 0; } }
   setNames();
-  play('online');
+  play('online'); if (fresh) turnLeaf();
   n.posRef = n.room.child('pos/' + n.other);
   n.posRef.on('value', s => { if (s.val()) hear(n, s.val()); }, () => {});
 }
@@ -1781,29 +1809,37 @@ function humanLook() {
   return canChoose() ? look : 'boy';
 }
 function showLooks() {
-  const can = canChoose(), look = humanLook(), art = look === 'girl' ? 'art/girl-coat.webp' : 'art/alive.webp';
-  document.querySelector('.looks').hidden = !can || !!net && net.side !== 'alive';
-  document.querySelectorAll('.looks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === myLook));
-  if ($('humanArt').getAttribute('src') !== art) $('humanArt').src = art;
+  const can = canChoose(), look = humanLook(), ghost = !!net && net.side === 'ghost', on = [...document.querySelectorAll('.card3')];
+  $('lobby').classList.toggle('ghostly', ghost);
+  on[1].hidden = !can; on[1].disabled = !can;
+  on.forEach(b => b.setAttribute('aria-pressed', b.dataset.look ? !ghost && b.dataset.look === (can ? myLook : 'boy') : ghost));
+  $('artBoy').classList.toggle('off', look === 'girl'); $('artGirl').classList.toggle('off', look !== 'girl');
 }
-document.querySelectorAll('.looks button').forEach(b => {
-  b.onclick = () => { myLook = b.dataset.look; store.set('look', myLook); showLooks(); if (mode === 'lobby') sendCard(); };
-});
+function pickGuest(who) {                  // the boy, the girl or the ghost. A change takes your Ready back
+  const n = net, side = who === 'ghost' ? who : 'alive', same = who === 'ghost' ? n && n.side === side : who === myLook && (!n || n.side === side);
+  if (same) return;
+  hit('tap');
+  if (who !== 'ghost') { myLook = who; store.set('look', who); }
+  if (n && mode === 'lobby') { n.side = side; n.ready = false; sendCard(); } else showLooks();
+}
+document.querySelectorAll('.card3').forEach(b => { b.onclick = () => pickGuest(b.dataset.look || 'ghost'); });
 
 /* ---------- a new game, or a chapter to load ---------- */
 let myChapter = 1;
-function pickChapter(k, load = k > 1) {
-  myChapter = k; store.set('chapter', k);
-  $('fresh').setAttribute('aria-pressed', !load); $('load').setAttribute('aria-pressed', load); $('load').setAttribute('aria-expanded', load);
-  $('saves').classList.toggle('open', load);
+const shelf = open => { $('saves').classList.toggle('open', open); $('load').setAttribute('aria-expanded', open); };
+function pickChapter(k) {
+  myChapter = k; store.set('chapter', k); shelf(false);
+  $('fresh').setAttribute('aria-pressed', k === 1); $('load').setAttribute('aria-pressed', k > 1);
+  $('load').textContent = k > 1 ? TITLES[k].split(': ')[1] : 'Load from chapters';
   document.querySelectorAll('#saves button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k));
 }
 for (const k in TITLES) {
-  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = TITLES[k].split(': ')[1];
-  b.onclick = () => pickChapter(+k, true); $('saves').firstElementChild.append(b);
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = TITLES[k];
+  b.onclick = () => { hit('tap'); pickChapter(+k); $('load').focus(); }; $('saves').firstElementChild.append(b);
 }
-$('fresh').onclick = () => pickChapter(1);
-$('load').onclick = () => pickChapter(myChapter, true);
+$('fresh').onclick = () => { hit('tap'); pickChapter(1); };
+$('load').onclick = () => shelf(!$('saves').classList.contains('open'));
+document.addEventListener('pointerdown', e => { if (!$('from').contains(e.target)) shelf(false); });
 pickChapter(TITLES[store.get('chapter')] ? +store.get('chapter') : 1);
 
 /* ---------- between the landing page and the setup screen ---------- */
@@ -1818,7 +1854,6 @@ function showSetup(sofa) {                 // sofa: both players here, sharing o
   const menu = $('menu'), el = $('lobby');
   clearTimeout(sliding);
   el.classList.toggle('sofa', sofa);
-  $('sideAlive').disabled = $('sideGhost').disabled = sofa;
   if (el.hidden) { el.classList.add('out'); el.hidden = false; el.offsetWidth; }
   el.classList.remove('out'); el.inert = false;
   if (menu.hidden) return;
@@ -1834,10 +1869,15 @@ function showMenu() {
   el.classList.add('out'); el.inert = true;
   sliding = setTimeout(() => { el.hidden = true; }, 900);
 }
+const SIGN = 'Sign your name in the book first.';
+const tell1 = (words, ask) => { const e = $('say'); if (e.textContent !== words) e.textContent = words; e.classList.toggle('ask', !!ask); };
+function showSofa() {
+  const both = ['name1', 'name2'].every(i => cleanName($(i).value));
+  $('start').classList.toggle('not', !both); if (both || !$('say').classList.contains('ask')) tell1(both ? 'The house is waiting for both of you.' : 'Sign both names, and the door will open.');
+}
 function openSofa() {
-  document.querySelectorAll('.side').forEach(b => b.removeAttribute('aria-pressed'));
-  $('lobbyLeave').textContent = 'Back'; $('from').hidden = $('start').hidden = $('start').disabled = false;
-  showLooks(); showSetup(true); $('start').focus({ preventScroll: true });
+  $('bookTitle').textContent = 'Choose your guests'; $('lobbyLeave').lastChild.textContent = 'Back'; $('from').hidden = $('start').hidden = $('start').disabled = false; $('ready').hidden = true; $('ready').className = '';
+  tell1(''); showSofa(); showLooks(); showSetup(true); hit('page'); $($('start').classList.contains('not') && !matchMedia('(pointer: coarse)').matches ? 'name1' : 'start').focus({ preventScroll: true });
 }
 function closeSofa() { panel('home'); showMenu(); $('toLocal').focus({ preventScroll: true }); }
 
@@ -1852,14 +1892,14 @@ function setNames() {
 function sendCard() { const n = net; if (n && !n.over) { showLobby(); n.room.child('lobby/' + uid).set(myCard(n)).catch(() => {}); } }
 function setSide(side) {
   const n = net; if (!n || n.side === side) return;
-  n.side = side; n.ready = false; sendCard();                   // moving takes your Ready back
+  n.side = side; n.ready = false; sendCard();                   // changing takes your Ready back
 }
-const SIDES = ['alive', 'none', 'ghost'];
-const nudge = by => setSide(SIDES[clamp(SIDES.indexOf(net.side) + by, 0, 2)]);
-function lobbyKey(e) {
+function lobbyKey(e) {                     // left and right go along the three portraits
   if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = KEYS[e.code]; if (!k || e.repeat) return;
-  if (k[1] === 'left' || k[1] === 'right') { nudge(k[1] === 'left' ? -1 : 1); e.preventDefault(); }
+  const k = KEYS[e.code], by = k && !e.repeat ? k[1] === 'left' ? -1 : k[1] === 'right' ? 1 : 0 : 0; if (!by) return;
+  const all = [...document.querySelectorAll('.card3')].filter(b => !b.hidden), i = clamp(all.findIndex(b => b.getAttribute('aria-pressed') === 'true') + by, 0, all.length - 1);
+  if (all.includes(document.activeElement)) all[i].focus();
+  all[i].click(); e.preventDefault();
 }
 function lobbyFacts(n) {
   const f = friendCard(n), here = !!f && n.friend && n.up, clash = here && f.s === n.side && n.side !== 'none';
@@ -1867,35 +1907,34 @@ function lobbyFacts(n) {
 }
 function showLobby() {
   const n = net; if (!n || mode !== 'lobby') return;
-  const { f, here, clash, canReady, go } = lobbyFacts(n), who = f ? f.n : 'your friend';
-  const fill = (el, side, ready, name, note, empty) => {
-    el.className = 'tok ' + side + (ready ? ' ready' : '') + (empty ? ' empty' : '');
-    el.querySelector('b').textContent = name; el.querySelector('span').textContent = note;
+  const { f, here, clash, canReady, go } = lobbyFacts(n), who = f ? f.n : 'your friend', signed = !!cleanName($('myName').value);
+  const seat = (el, face, name, note, set, empty) => {
+    const put = (e, v) => { if (e.textContent !== v) e.textContent = v; };
+    el.className = 'seat' + (set ? ' set' : '') + (empty ? ' empty' : ''); el.firstElementChild.className = face && 'face-' + face;
+    put(el.querySelector('b'), name); put(el.querySelector('span'), note); put(el.querySelector('em'), empty ? '' : set ? '\u2713 Ready' : 'Choosing');
   };
-  const note = (ready, host) => ready ? 'Ready' : host ? 'Host' : 'Guest';
-  fill($('tokMe'), n.side, n.ready, myName(n.isHost), 'You, ' + note(n.ready, n.isHost).toLowerCase());
-  if (here) fill($('tokFriend'), f.s, f.r, f.n, note(f.r, !n.isHost));
-  else fill($('tokFriend'), 'none', false, f ? f.n : 'Empty seat', f ? 'Dropped out' : 'Waiting for a friend', true);
-  const [l, r] = $('tokMe').querySelectorAll('button'); l.disabled = n.side === 'alive'; r.disabled = n.side === 'ghost';
-  for (const b of document.querySelectorAll('.side')) {
-    const s = b.dataset.side; b.classList.toggle('on', n.side === s || (here && f.s === s)); b.setAttribute('aria-pressed', n.side === s);
-  }
+  const face = (side, look) => side === 'ghost' ? 'ghost' : side === 'alive' ? canChoose() ? look : 'boy' : '', role = side => side === 'ghost' ? 'Ghost' : side === 'alive' ? 'Human' : 'Guest';
+  seat($('seatMe'), face(n.side, myLook), signed ? myName(n.isHost) : 'Not signed yet', `You, ${role(n.side).toLowerCase()} \u00b7`, n.ready);
+  if (here) seat($('seatFriend'), face(f.s, goodLook(f.look)), f.n, role(f.s) + ' \u00b7', f.r);
+  else seat($('seatFriend'), f ? face(f.s, goodLook(f.look)) : '', f ? f.n : 'An empty chair', f ? 'Stepped away' : 'Send them the room code', false, true);
   showLooks();
-  $('ready').textContent = n.ready ? 'Not ready' : 'Ready'; $('ready').disabled = !n.ready && !canReady;
-  $('start').hidden = $('from').hidden = !n.isHost; $('start').disabled = !go;
-  $('say').textContent = !n.up ? 'Connection lost, trying again…'
-    : n.side === 'none' ? 'Pick your side.'
-    : clash ? 'You both picked the ' + (n.side === 'ghost' ? 'ghost' : 'human') + ' side. One of you has to switch.'
-    : !here ? (f ? who + ' dropped out. Their seat is saved.' : 'Send your friend the room code.')
-    : !n.ready ? 'Press Ready when you are set.'
-    : !f.r ? 'Waiting for ' + who + ' to get ready.'
-    : n.isHost ? 'You are both ready.' : 'Waiting for ' + who + ' to start the game.';
+  const r = $('ready');
+  r.className = go && n.isHost ? 'yes back' : n.ready ? 'yes' : signed ? '' : 'not';
+  r.textContent = !n.ready ? 'I\u2019m ready' : go && n.isHost ? 'Not yet' : '\u2713 Ready'; r.title = n.ready ? 'Press again if you want to change something' : '';
+  r.hidden = false; r.disabled = !n.ready && !canReady; r.setAttribute('aria-pressed', n.ready);
+  $('from').hidden = !n.isHost; $('start').hidden = !go || !n.isHost; $('start').disabled = !go; $('start').className = '';
+  if (signed || !$('say').classList.contains('ask')) tell1(!n.up ? 'Connection lost, trying again\u2026'
+    : clash ? `You both picked the ${n.side === 'ghost' ? 'ghost' : 'human'}. One of you has to change.`
+    : !n.ready ? signed ? f && f.r && here ? who + ' is ready and waiting for you.' : 'The house is waiting for both of you.' : 'Sign the book, then say you\u2019re ready.'
+    : !here ? f ? who + ' stepped away. Their chair is saved.' : 'Waiting for your friend to join the party\u2026'
+    : !f.r ? `Waiting for ${who} to get ready.`
+    : n.isHost ? 'You are both ready.' : `Waiting for ${who} to open the door.`);
 }
 function toLobby() {
   mode = 'lobby'; letGo();
-  $('win').hidden = $('bar').hidden = $('pads').hidden = true; $('err').hidden = true; $('lobbyLeave').textContent = 'Leave';
+  $('win').hidden = $('bar').hidden = $('pads').hidden = true; $('err').hidden = true; $('lobbyLeave').lastChild.textContent = 'Leave'; $('bookTitle').textContent = 'Choose your guest'; net.starting = false; tell1('');
   $('roomCode').textContent = net.code; $('copyRoom').textContent = canLink ? 'Copy link' : 'Copy code';
-  showLobby(); showSetup(false);
+  showLobby(); showSetup(false); hit('page');
 }
 function showStatus() {                    // the code shows only while someone is missing; after that, just the controls
   if (mode === 'lobby') return showLobby();
@@ -1935,6 +1974,16 @@ function play(m) {
   }
   showStatus();
 }
+/* A page of the guest book turns between the setup screen and the story. Any key or click skips it, and the story waits underneath */
+let leafTime = 0;
+function turnLeaf() {
+  const el = $('leaf'), [a, b] = el.querySelectorAll('b'); a.textContent = names.alive || 'Human'; b.textContent = names.ghost || 'Ghost';
+  const later = (f, ms) => { clearTimeout(leafTime); leafTime = setTimeout(f, ms); };
+  el.hidden = true; el.offsetWidth; el.classList.remove('done'); el.hidden = false; hit('chime');
+  el.end = () => { el.end = null; el.classList.add('done'); later(() => { el.hidden = true; }, 600); };
+  later(() => { hit('page'); later(() => el.end && el.end(), 1250); }, 1200);
+}
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, k => { if (!k.repeat && $('leaf').end) { $('leaf').end(); k.stopPropagation(); } }, true);
 function tags() {                          // each half says who it belongs to and which room they're in
   for (const r of ['alive', 'ghost']) {
     const t = $('tag' + r), on = playing() && !opening(); if (t.hidden === on) t.hidden = !on;
@@ -2007,18 +2056,39 @@ $('menu').addEventListener('keydown', e => {                    // up and down m
   const by = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0, all = [...document.querySelectorAll('.item')];
   if (by && !$('home').hidden) { const i = all.indexOf(document.activeElement); all[i < 0 ? 0 : (i + by + all.length) % all.length].focus(); e.preventDefault(); }
 });
-document.querySelectorAll('.side').forEach(b => { b.onclick = () => setSide(b.dataset.side); });
-$('tokMe').querySelectorAll('button').forEach((b, i) => { b.onclick = () => nudge(i ? 1 : -1); });
-$('ready').onclick = () => { if (net.ready || lobbyFacts(net).canReady) { net.ready = !net.ready; sendCard(); } };
+$('ready').onclick = () => {
+  const n = net; if (!n) return;
+  if (!n.ready && !cleanName($('myName').value)) { tell1(SIGN, true); return $('myName').focus(); }
+  if (n.ready || lobbyFacts(n).canReady) { n.ready = !n.ready; hit(n.ready ? 'chime' : 'tap'); sendCard(); if (n.ready && !$('start').hidden) $('start').focus({ preventScroll: true }); }
+};
 $('start').onclick = () => {
-  const n = net; if (!n) return play('local');
-  if (!lobbyFacts(n).go) return;
-  n.room.child('state').set(newRound(n.side, false, myChapter)).catch(() => { $('say').textContent = 'The game could not start. The database rules may need updating.'; });
+  const n = net;
+  if (!n) {
+    const empty = ['name1', 'name2'].find(i => !cleanName($(i).value));
+    if (empty) { tell1(empty === 'name1' ? 'The human still has to sign.' : 'The ghost still has to sign.', true); return $(empty).focus(); }
+    play('local'); return turnLeaf();
+  }
+  if (n.starting || !lobbyFacts(n).go) return;
+  n.starting = true;
+  n.room.child('state').set(newRound(n.side, false, myChapter)).catch(() => { n.starting = false; tell1('The game could not start. The database rules may need updating.'); });
 };
 let typing = 0;
-$('myName').oninput = () => { store.set('me', cleanName($('myName').value)); showLobby(); clearTimeout(typing); typing = setTimeout(sendCard, 350); };
+$('myName').oninput = () => {              // a new name takes your Ready back too
+  const n = net; store.set('me', cleanName($('myName').value)); if (n) n.ready = false; $('say').classList.remove('ask'); showLobby(); clearTimeout(typing); typing = setTimeout(sendCard, 350);
+};
+$('name1').oninput = $('name2').oninput = () => { $('say').classList.remove('ask'); showSofa(); };
+for (const i of ['myName', 'name1', 'name2']) {
+  $(i).onchange = () => { $(i).value = cleanName($(i).value); if ($(i).value) hit('quill'); };
+  $(i).onkeydown = e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    if (i === 'name1' && cleanName($(i).value) && !cleanName($('name2').value)) $('name2').focus();
+    else if (i !== 'myName') $('start').click();
+    else if (net && !net.ready) $('ready').click();
+  };
+}
 $('lobbyLeave').onclick = () => net ? leave() : closeSofa();
-$('lobby').addEventListener('keydown', e => { if (e.key === 'Escape' && !net) closeSofa(); });
+$('lobby').addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('saves').classList.contains('open')) { shelf(false); $('load').focus(); } else if (!net) closeSofa(); });
 $('joinForm').onsubmit = e => {
   e.preventDefault();
   const code = $('joinCode').value.trim().toUpperCase();
@@ -3202,7 +3272,7 @@ function clock(spirit) {
   }
   g.restore();
   const say = S.k > 1 || !S.f || S.s === 3 ? '' : S.c === 2 ? 'It heard one of you, then the other. Let go, then together.' : S.c === 3 ? 'It struck! Let go, and ask it again.' : S.c === 1 ? 'It’s moving. Hold on!' : '';
-  if (say) note(say, x + 78, y + 92, 'left');
+  sign('clock' + (spirit ? 2 : 1), say, x + 78, y + 92, spirit, 'left');
 }
 function clockHand(x, y, a, long, wide, c) { // an old iron hand: a tail, a ring near the tip and a point
   g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = g.strokeStyle = c;
@@ -3221,18 +3291,47 @@ function plainClock(x, y, spirit, line, swing, a) {
   g.beginPath(); g.arc(x + Math.sin(swing) * 90, y + 70 + Math.cos(swing) * 90, 9, 0, 7); g.fillStyle = line; g.fill();
   g.lineWidth = 6; g.strokeStyle = spirit ? '#d9b36a' : 'rgba(45,28,17,.75)'; path([[x, y - 4], [x + Math.sin(a) * 38, y - 4 - Math.cos(a) * 38]]);
 }
-function note(t, x, y, align) {
-  const u = 1 / zoom;                       // the same size on screen however close the view is
-  g.font = `${17 * u}px Georgia,serif`; const w = g.measureText(t).width + 18 * u;
+/* The little signs that pop up over a player's head: a dark plaque with a brass edge, cool slate on the ghost's side, and the key to press drawn as a key.
+   Words in [brackets] are keys. Each sign (by) remembers what it said, so it can fade in, fade out, and never change its words while it shows. */
+const signs = {}, still = matchMedia('(prefers-reduced-motion:reduce)');
+function sign(by, say, x, y, spirit, align) {
+  const now = performance.now(), m = signs[by] || (signs[by] = { say: '', a: 0, t: 0 }), dt = (now - m.t) / 1000;
+  if (dt > .4) { m.a = 0; m.say = say; }
+  m.t = now;
+  if (say && !m.a) m.say = say;
+  m.a = clamp(m.a + (say && say === m.say ? dt / .22 : -dt / (say ? .1 : .3)), 0, 1);
+  if (say && !m.a) m.say = say;
+  if (!m.a || !m.say) return;
+  const u = 1 / zoom, a = m.a * m.a * (3 - 2 * m.a), h = 32 * u, words = `${18.5 * u}px FellItalic,Georgia,serif`, caps = `${15 * u}px Fell,Georgia,serif`, bits = [];      // the same size on screen however close the view is
+  let w = 24 * u;
+  for (const b of m.say.split(/(\[[^\]]+\])/)) if (b) {
+    const cap = b[0] === '[', t = cap ? b.slice(1, -1) : b; g.font = cap ? caps : words;
+    const wide = g.measureText(t).width, box = cap ? Math.max(wide + 13 * u, 22 * u) : wide; bits.push([cap, t, box]); w += box;
+  }
   if (align !== 'left') x -= w / 2;
-  x = clamp(x, seen.x + 5 * u, Math.max(seen.x + 5 * u, seen.x + seen.w - w - 5 * u));
-  g.fillStyle = '#e9dfc8'; g.beginPath(); g.roundRect(x, y - 19 * u, w, 28 * u, 3 * u); g.fill();
-  g.fillStyle = '#2b2420'; g.textAlign = 'left'; g.fillText(t, x + 9 * u, y);
+  x = clamp(x, seen.x + 5 * u, Math.max(seen.x + 5 * u, seen.x + seen.w - w - 5 * u)); y += -h * .68 + (still.matches ? 0 : (1 - a) * 7 * u);
+  g.save(); g.globalAlpha *= a; g.textAlign = 'left';
+  const plate = (d, c) => { const l = x + d, o = y + d, e = x + w - d, f = y + h - d; c = c * u; g.beginPath(); g.moveTo(l + c, o); g.lineTo(e - c, o); g.lineTo(e, o + c); g.lineTo(e, f - c); g.lineTo(e - c, f); g.lineTo(l + c, f); g.lineTo(l, f - c); g.lineTo(l, o + c); g.closePath(); };
+  const wood = g.createLinearGradient(0, y, 0, y + h); wood.addColorStop(0, spirit ? '#2b3942' : '#3e2c20'); wood.addColorStop(1, spirit ? '#18222a' : '#241812');
+  plate(-1.5 * u, 6); g.fillStyle = 'rgba(12,8,5,.5)'; g.fill(); plate(0, 5); g.fillStyle = wood; g.fill(); g.lineWidth = 1.5 * u; g.strokeStyle = spirit ? '#8da5be' : '#b08a4e'; g.stroke();
+  plate(3 * u, 4); g.lineWidth = .7 * u; g.strokeStyle = spirit ? 'rgba(141,165,190,.35)' : 'rgba(196,160,103,.35)'; g.stroke();
+  let at = x + 12 * u;
+  for (const [cap, t, box] of bits) {
+    if (cap) {                             // a worn brass key, raised a little off the plaque
+      const k = 21 * u, top = y + (h - k) / 2 - .5 * u;
+      g.fillStyle = spirit ? '#0f171c' : '#160e09'; g.beginPath(); g.roundRect(at, top + 2 * u, box, k, 3.5 * u); g.fill();
+      const face = g.createLinearGradient(0, top, 0, top + k); face.addColorStop(0, spirit ? '#c3d3e0' : '#e0c48e'); face.addColorStop(1, spirit ? '#8099ae' : '#ad8748');
+      g.fillStyle = face; g.beginPath(); g.roundRect(at, top, box, k, 3.5 * u); g.fill();
+      g.font = caps; g.fillStyle = spirit ? '#17212a' : '#2a1b10'; g.fillText(t, at + (box - g.measureText(t).width) / 2, top + 15.5 * u);
+    } else { g.font = words; g.fillStyle = spirit ? '#dfe8ee' : '#efe4cb'; g.fillText(t, at, y + 21.5 * u); }
+    at += box;
+  }
+  g.restore();
 }
 function prompt(role) {
-  const p = P[role], t = target(role), key = !$('pads').hidden ? 'Use' : mode === 'local' && role === 'ghost' ? 'Enter' : 'E';
+  const p = P[role], t = target(role), key = !$('pads').hidden ? '[Use]' : mode === 'local' && role === 'ghost' ? '[Enter]' : '[E]';
   let say = '';
-  if (S.k === 2 && p.holding === NOZZLE.id && !stove.aimed) say = !$('pads').hidden ? 'Up and down to aim' : mode === 'local' ? '\u2191 \u2193 to aim' : 'W S to aim';
+  if (S.k === 2 && p.holding === NOZZLE.id && !stove.aimed) say = !$('pads').hidden ? 'Up and down to aim' : mode === 'local' ? '[\u2191] [\u2193] to aim' : '[W] [S] to aim';
   if (S.k === 6 && S.n === 3 && p.holding && S.c > 1) say = S.c === 2 ? act[flip(role)] ? 'Now let go, together' : 'Let go! Quick!' : 'Not quite together. Let go';
   else if (S.k === 5 && p.holding === LAMP.id && homing()) say = 'Let go now!';
   else if (S.k === 5 && S.n === 5 && p.holding === LAMP.id) say = ready() ? 'Wait until you swing to the mirror' : act.alive === RING.id || swell() > .15 ? 'Hold on. Higher!' : 'Hold on';
@@ -3242,7 +3341,7 @@ function prompt(role) {
   else if (!t && role === 'ghost') { const i = markable(p); if (i >= 0 && !bit(mask.alive, i)) say = key + (bit(mask.ghost, i) ? ' to rub out' : ' to mark'); }
   const over = p.y - SIZE[role].h - 22;
   const top = Math.max(seen.y, cams[role].y) + 21 / zoom;
-  if (say) note(say, p.x, over < top + 9 / zoom && role === 'ghost' ? p.y + 28 / zoom : Math.max(over, top));     // up by the ceiling it goes underneath, so it hides nobody's face
+  sign(role, say, p.x, over < top + 9 / zoom && role === 'ghost' ? p.y + 28 / zoom : Math.max(over, top), role === 'ghost');     // up by the ceiling it goes underneath, so it hides nobody's face
 }
 function path(a) { g.beginPath(); a.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
 
@@ -3331,6 +3430,7 @@ const HITS = {                             // how loud each one is; a list means
   step: [.3, 'step_1', 'step_2', 'step_3'], land: [.4, 'jump_land_1', 'jump_land_2'], rung: [.3, 'ladder_1', 'ladder_2', 'ladder_3'],
   whoosh: [.16, 'ghost_whoosh'], chalk: [.35, 'chalk'], bolt: [.6, 'bolt'], door: [.4, 'door'], snap: [.7, 'wood_snap'],
   strike: [.6, 'clock_strike_once'], twelve: [.45, 'clock_strike_12'],
+  tap: [.4, 'tap'], page: [.45, 'page_turn'], quill: [.28, 'quill'], chime: [.34, 'chime'],
   waltz: [.8, 'waltz_last'], bell: [.6, 'coach_bell'], coach: [.7, 'coach']
 };
 let air = null, master = null, muted = store.get('quiet') === 'yes';
@@ -3494,7 +3594,7 @@ const quietButtons = document.querySelectorAll('.quiet');
 function setQuiet(q) {
   muted = q; store.set('quiet', q ? 'yes' : '');
   if (master) master.gain.value = q ? 0 : 1;
-  quietButtons.forEach(b => { b.textContent = q ? 'Sound off' : 'Sound on'; });
+  quietButtons.forEach(b => { const t = q ? 'Sound off' : 'Sound on'; if (b.classList.contains('icon')) { b.classList.toggle('mute', q); b.title = t; b.setAttribute('aria-label', t); } else b.textContent = t; });
 }
 quietButtons.forEach(b => { b.onclick = () => { setQuiet(!muted); b.blur(); }; });
 setQuiet(muted);
